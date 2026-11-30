@@ -1393,7 +1393,8 @@
       position: sticky;
       z-index: 30;
       height: 112px;
-      flex-direction: row;
+      display: grid;
+      grid-template-columns: 310px minmax(280px, 1fr) 180px 60px;
       align-items: center;
       gap: 26px;
       padding: 14px 28px 10px;
@@ -1432,15 +1433,15 @@
     }
 
     .topmeril {
-      position: absolute;
-      top: 20px;
-      right: 28px;
+      position: relative;
+      justify-self: end;
       z-index: 2
     }
 
     .topmeril img {
-      height: 34px;
-      width: auto;
+      height: 30px;
+      width: 84px;
+      object-fit: contain;
       display: block
     }
 
@@ -1470,10 +1471,9 @@
     }
 
     .sidefoot {
-      position: absolute;
-      top: 16px;
-      right: 180px;
-      width: 190px;
+      position: relative;
+      width: 180px;
+      justify-self: end
       flex: none;
       margin: 0;
       flex-direction: row;
@@ -1672,15 +1672,17 @@
     .authlogos .authsleep {
       width: 150px;
       height: 42px;
-      object-fit: contain
+      object-fit: contain;
+      filter: brightness(0) invert(1)
     }
 
     .authlogos .authmeril {
-      height: 30px;
-      width: auto;
+      height: 34px;
+      width: 96px;
+      object-fit: contain;
       background: #fff;
-      border-radius: 5px;
-      padding: 4px 6px
+      border-radius: 6px;
+      padding: 4px 8px
     }
 
     .authbrand .authtag {
@@ -1695,6 +1697,7 @@
 
     @media(max-width:900px) {
       .side {
+        display: flex;
         height: auto;
         min-height: 96px;
         flex-wrap: wrap;
@@ -1720,6 +1723,7 @@
       }
 
       .topmeril {
+        position: absolute;
         top: 12px;
         right: 12px
       }
@@ -1745,7 +1749,6 @@
 <body class="out">
   <div class="shell">
     <aside class="side">
-      <div class="topmeril"><img src="meril-logo.png" alt="Meril"></div>
       <div class="brand">
         <div class="logo"><img src="SleepHealth_Logo_Color.png" alt="SleepHealth Solutions"
             onerror="this.outerHTML='<span class=txt>SleepHealth <br>Solutions</span>'"></div>
@@ -1777,10 +1780,11 @@
       </nav>
       <div class="sidefoot">
         <div class="who" id="who"></div>
-        <div class="meril"><img src="meril-logo.png" alt="Meril"
+        <div class="meril"><img src="meril-logo.svg" alt="Meril"
             onerror="this.outerHTML='<span class=txt>Meril</span>'"></div>
         <div class="credit">Meril providing complete solutions for sleep health tech</div>
       </div>
+      <div class="topmeril"><img src="meril-logo.svg" alt="Meril"></div>
     </aside>
     <div class="content">
       <div id="note" class="note" hidden></div>
@@ -1837,7 +1841,7 @@
         }
         function renderAuth() {
           const t = authMode;
-          view.innerHTML = `<div class="auth"><div class="authbrand"><div class="authlogos"><img class="authsleep" src="SleepHealth_Logo_Color.png" alt="SleepHealth Solutions" onerror="this.outerHTML=\'<span class=txt>SleepHealth Solutions</span>\'"><img class="authmeril" src="meril-logo.png" alt="Meril"></div><div class="authtag">Engineered For Each Breath</div></div><div class="card"><h1 style="font-size:26px">${t === 'up' ? 'Create your password' : t === 'reset' ? 'Reset password' : 'Sign in'}</h1>
+          view.innerHTML = `<div class="auth"><div class="authbrand"><div class="authlogos"><img class="authsleep" src="SleepHealth_Logo_Color.png" alt="SleepHealth Solutions" onerror="this.outerHTML=\'<span class=txt>SleepHealth Solutions</span>\'"><img class="authmeril" src="meril-logo.svg" alt="Meril"></div><div class="authtag">Engineered For Each Breath</div></div><div class="card"><h1 style="font-size:26px">${t === 'up' ? 'Create your password' : t === 'reset' ? 'Reset password' : 'Sign in'}</h1>
   <p class="sub">${t === 'up' ? 'Use the work email your admin added to the team.' : t === 'reset' ? 'We will email you a link to set a new password.' : 'SleepHealth service team only.'}</p>
   <form id="authf" novalidate><label for="ae">Email</label><input id="ae" type="email" autocomplete="email" required>
   ${t !== 'reset' ? `<label for="ap" style="margin-top:10px">Password</label><input id="ap" type="password" autocomplete="${t === 'up' ? 'new-password' : 'current-password'}" minlength="8" required>` : ''}
