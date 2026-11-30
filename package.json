@@ -1,0 +1,42 @@
+{
+  "name": "sleephealth-service-desk",
+  "version": "1.0.0",
+  "description": "SleepHealth Service Desk",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.sleephealth.servicedesk",
+    "productName": "SleepHealth",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "config.js",
+      "meril-logo.png",
+      "Meril_Logo_Color.svg",
+      "SleepHealth_Logo_Color.png",
+      "SleepHealth_Logo_Color.svg"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "SleepHealth_Logo_Color.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  }
+}
