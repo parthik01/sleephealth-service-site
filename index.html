@@ -2131,7 +2131,7 @@
         let loaded = false, busy = false, pending = false;
         let filter = {status: '', cat: '', q: '', deleted: false}, libFilter = {q: '', cat: ''};
         let form = null, libEdit = null, authMode = 'in', authMsg = '', recovery = false;
-        const dd = {}, hist = {}, photoUrls = {};
+        const dd = {}, hist = {}, histError = {}, photoUrls = {};
         const isAdmin = () => me && me.role === 'Admin';
         const canWrite = () => me && (me.role === 'Admin' || me.role === 'Engineer');
 
@@ -2167,14 +2167,14 @@
         function renderRecovery() {view.innerHTML = `<div class="auth card"><h2>Set a new password</h2><form id="recf" novalidate><label for="np">New password (8+ characters)</label><input id="np" type="password" autocomplete="new-password" minlength="8"><button class="btn" style="margin-top:12px" type="submit">Save password</button>${authMsg ? `<div class="err">${esc(authMsg)}</div>` : ''}</form></div>`}
 
         /* ---------- Data ---------- */
-        const TSEL = 'ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
+        const TSEL = 'ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_by,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
         function catName(id) {const c = cats.find(x => x.id === id); return c ? c.name : ''}
         function norm(r) {
           const d = r.device_units || {}, p = d.products || {}, c = d.customers || {}; const ch = {}; for (const x of r.check_results || []) ch[x.check_code] = x.result;
           return {
             id: r.ticket_no, category: catName(p.category_id), categoryId: p.category_id, product: p.name || '', productId: p.id, serial: d.serial_no || '', version: d.version || '', installDate: d.install_date || '', warrantyTill: d.warranty_till || '',
             customerName: c.name || '', phone: c.phone || '', city: c.city || '', dealer: c.dealer_or_doctor || '', issueCode: r.issue_code || '', issueOther: r.issue_other || '', description: r.description || '', priority: r.priority, route: r.route, status: r.status,
-            rootCause: r.root_cause || '', solution: r.solution || '', sparePart: r.spare_part || 'None', calibrationDone: !!r.calibration_done, deleted: !!r.is_deleted, createdAt: r.created_at, updatedAt: r.updated_at, closedAt: r.closed_at, checks: ch,
+            rootCause: r.root_cause || '', solution: r.solution || '', sparePart: r.spare_part || 'None', calibrationDone: !!r.calibration_done, deleted: !!r.is_deleted, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at, closedAt: r.closed_at, checks: ch,
             photos: (r.issue_photos || []).filter(x => !x.is_deleted).map(x => x.file_url)
           }
         }
@@ -2195,11 +2195,13 @@
         async function loadTeam() {team = await q(sb.from('app_users').select('id,full_name,email,role,is_active,auth_user_id').order('full_name'))}
         async function refreshTicket(id) {
           const rows = await q(sb.from('issues').select(TSEL).eq('ticket_no', id)); const t = rows[0] && norm(rows[0]);
-          const i = tickets.findIndex(x => x.id === id); if (t) {if (i >= 0) tickets[i] = t; else tickets.unshift(t)} delete hist[id]; return t
+          const i = tickets.findIndex(x => x.id === id); if (t) {if (i >= 0) tickets[i] = t; else tickets.unshift(t)} delete hist[id]; delete histError[id]; return t
         }
         async function loadHist(id) {
-          if (hist[id]) return; hist[id] = 'loading';
-          try {hist[id] = await q(sb.from('issue_updates').select('id,at,old_status,new_status,note,app_users(full_name)').eq('ticket_no', id).order('at'))} catch (e) {hist[id] = []} schedule()
+          if (hist[id] || histError[id]) return; hist[id] = 'loading';
+          try {hist[id] = await q(sb.from('issue_updates').select('id,at,old_status,new_status,note,app_users(full_name)').eq('ticket_no', id).order('at')); delete histError[id]}
+          catch (e) {hist[id] = []; histError[id] = e.message || String(e)}
+          schedule()
         }
         async function loadPhotos(t) {
           const paths = t.photos.filter(p => !p.startsWith('artifact-asset/') && !(p in photoUrls)); if (!paths.length) return;
@@ -2310,6 +2312,11 @@
         function renderTicket(id) {
           const t = tickets.find(x => x.id === id); if (!t) {view.innerHTML = `<h1>Ticket not found</h1><p class="sub"><a href="#tickets">Back to tickets</a></p>`; return }
           const d = draft(t), L = lib(t.issueCode); loadHist(id); loadPhotos(t); const H = Array.isArray(hist[id]) ? hist[id] : null;
+          const creatorEvent = H && H.find(h => h.note === 'Ticket created');
+          const creator = team.find(u => String(u.id) === String(t.createdBy));
+          const createdBy = creator && creator.full_name || (creatorEvent && creatorEvent.app_users && creatorEvent.app_users.full_name) || 'Not recorded';
+          const latestEvent = H && H.length ? H[H.length - 1] : null;
+          const latestActor = latestEvent && latestEvent.app_users && latestEvent.app_users.full_name || 'System';
           view.innerHTML = `<p style="margin:0 0 6px"><a href="#tickets">← All tickets</a></p>
   <div class="row" style="justify-content:space-between"><div><h1 class="mono">${esc(t.id)}</h1><div class="row"><span class="pill ${sCls(t.status)}">${esc(t.status)}</span><span class="pill p-${t.route}">${t.route === 'advice' ? 'Patient / doctor advice' : 'Repair'}</span>${t.deleted ? '<span class="pill s-Closed">Removed</span>' : ''}<span class="sub" style="margin:0;font-size:14px">${esc(t.priority)} priority · opened ${esc(fmt(t.createdAt))}</span></div></div>
   ${canWrite() && !t.deleted ? `<a class="btn alt" href="#edit-${esc(t.id)}">Edit details</a>` : ''}</div>
@@ -2319,8 +2326,10 @@
     <h3 style="margin-top:14px">Photos</h3><div class="photos">${t.photos.map(p => p.startsWith('artifact-asset/') ? '<span class="sub" style="font-size:13px">1 photo kept in the old app</span>' : photoUrls[p] ? `<a href="${esc(photoUrls[p])}" target="_blank" rel="noopener"><img src="${esc(photoUrls[p])}" alt="Issue photo"></a>` : '<span class="sub" style="font-size:13px">Loading…</span>').join('') || '<span class="sub" style="font-size:14px">No photos.</span>'}</div>
     ${canWrite() && !t.deleted ? `<div style="margin-top:10px"><input type="file" id="tfiles" data-id="${esc(t.id)}" accept="image/*" multiple aria-label="Add photos"></div>` : ''}</div>
    <div class="card"><h2>Customer and device</h2><table><tbody>${[['Category', t.category], ['Product', t.product], ['Serial no.', t.serial], ['Version', t.version], ['Install date', t.installDate], ['Warranty till', t.warrantyTill], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]].filter(r => r[1]).map(r => `<tr><th style="width:40%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
-  </div><div>${actionsHtml(t, d)}
-   <div class="card"><h2>History</h2>${H ? `<ul class="hist">${[...H].reverse().map(h => `<li>${h.new_status ? `<span class="pill ${sCls(h.new_status)}">${esc(h.new_status)}</span> ` : ''}${esc(h.note || '')}<div class="when">${esc((h.app_users && h.app_users.full_name) || 'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>` : '<p class="sub">Loading…</p>'}
+  </div><div>
+   ${isAdmin() ? `<div class="card"><h2>Audit summary</h2><p><b>Created by:</b> ${esc(createdBy)}</p><p class="when">Created ${esc(fmt(t.createdAt))}</p>${latestEvent ? `<p><b>Latest action:</b> ${esc(latestEvent.note || (latestEvent.new_status ? 'Status changed' : 'Ticket updated'))}</p><p class="when">${esc(latestActor)} · ${esc(fmt(latestEvent.at))}</p>` : ''}</div>` : ''}
+   ${actionsHtml(t, d)}
+   <div class="card"><h2>${isAdmin() ? 'Audit trail' : 'History'}</h2>${histError[id] ? `<div class="err">Could not load ticket history: ${esc(histError[id])}</div>` : H ? H.length ? `<ul class="hist">${[...H].reverse().map(h => `<li>${h.new_status ? `<span class="pill ${sCls(h.new_status)}">${esc(h.new_status)}</span> ` : ''}${esc(h.note || '')}<div class="when">${esc((h.app_users && h.app_users.full_name) || 'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>` : '<p class="sub">No activity recorded yet.</p>' : '<p class="sub">Loading…</p>'}
    ${canWrite() && !t.deleted ? `<div style="margin-top:10px"><label for="dnote">Add a note</label><textarea id="dnote" data-f="note">${esc(d.note)}</textarea><button class="btn alt sm" style="margin-top:8px" data-act="note" data-id="${esc(t.id)}">Add note</button></div>` : ''}</div>
    ${isAdmin() ? `<div class="card">${t.deleted ? `<button class="btn alt" data-act="restore" data-id="${esc(t.id)}">Restore ticket</button>` : `<button class="btn warn" data-act="remove" data-id="${esc(t.id)}">Remove ticket</button><div class="sub" style="font-size:13px;margin:6px 0 0">Removed tickets are hidden, never erased.</div>`}</div>` : ''}
   </div></div>`}
