@@ -4,10 +4,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10283d">
   <title>SleepHealth Service Desk</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <style>
     /* SleepHealth Solutions · glass theme (deep blue → teal, frosted panels) */
     :root {
@@ -817,6 +818,281 @@
       margin-bottom: 4px
     }
 
+    /* Refined operations-console theme */
+    :root {
+      --navy: #10283d;
+      --blue: #1c5d82;
+      --blue2: #2f79a2;
+      --teal: #1a9d8b;
+      --teal2: #39bca9;
+      --ink: #173044;
+      --mute: #6d7f8b;
+      --line: #e6ecef;
+      --shadow: 0 12px 32px rgba(25, 58, 79, .08);
+      --r: 14px
+    }
+
+    body {
+      font-family: "Manrope", system-ui, sans-serif;
+      background: #f3f6f7;
+      color: var(--ink)
+    }
+
+    .shell {
+      grid-template-columns: 236px minmax(0, 1fr)
+    }
+
+    .side {
+      background: #10283d;
+      border-right: 0;
+      box-shadow: none;
+      padding: 20px 14px 16px;
+    }
+
+    .brand {
+      padding: 2px 8px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, .10)
+    }
+
+    .brand .logo .txt {
+      color: #fff;
+      font-size: 18px;
+      letter-spacing: -.02em
+    }
+
+    .brand .tag {
+      color: #aebcca;
+      font-size: 11.5px;
+      margin-top: 6px
+    }
+
+    nav {
+      gap: 5px
+    }
+
+    nav a {
+      min-height: 44px;
+      padding: 10px 12px;
+      color: #b9c6d1;
+      border: 1px solid transparent;
+      border-radius: 9px
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, .07);
+      color: #fff
+    }
+
+    nav a.on {
+      background: #eef7f5;
+      color: #0f7569;
+      box-shadow: none
+    }
+
+    nav a svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .who {
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: rgba(255, 255, 255, .055);
+      border-radius: 10px
+    }
+
+    .avatar {
+      background: #1a9d8b;
+      box-shadow: none
+    }
+
+    .meril {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .meril img {
+      height: 20px
+    }
+
+    .credit {
+      padding: 0 8px;
+      color: #8fa1af
+    }
+
+    main {
+      max-width: 1320px;
+      padding: 32px clamp(20px, 3vw, 48px) 56px
+    }
+
+    main h1 {
+      color: #10283d;
+      font-size: clamp(26px, 2.4vw, 34px);
+      letter-spacing: -.035em
+    }
+
+    h2 {
+      color: #18364a;
+      letter-spacing: -.02em
+    }
+
+    .sub {
+      color: #758895
+    }
+
+    .card,
+    .stat,
+    .empty,
+    .auth .card,
+    .scroll {
+      border: 1px solid #e3eaed;
+      background: #fff;
+      box-shadow: 0 5px 18px rgba(23, 48, 68, .055);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none
+    }
+
+    .card {
+      border-radius: 14px;
+      padding: 20px
+    }
+
+    .stats {
+      gap: 12px
+    }
+
+    .stat {
+      border-radius: 12px;
+      padding: 16px 18px
+    }
+
+    .stat::after {
+      display: none
+    }
+
+    .stat:hover {
+      border-color: #bfd8d4;
+      box-shadow: 0 8px 22px rgba(23, 48, 68, .08);
+      transform: translateY(-1px)
+    }
+
+    .stat.on {
+      outline: 2px solid #88beb5;
+      outline-offset: 1px
+    }
+
+    .stat .n {
+      font-size: 36px
+    }
+
+    .scroll {
+      border-radius: 14px;
+      overflow: hidden
+    }
+
+    .scroll table th {
+      background: #f7f9fa
+    }
+
+    th {
+      color: #71828d;
+      border-bottom: 1px solid #edf1f2
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: .055em
+    }
+
+    td {
+      border-bottom: 1px solid #edf1f2
+    }
+
+    tbody tr.click:hover {
+      background: #f4faf9
+    }
+
+    input,
+    select,
+    textarea {
+      border: 1px solid #dce5e8;
+      background: #fff;
+      border-radius: 9px;
+      min-height: 42px
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #42a996;
+      box-shadow: 0 0 0 3px rgba(26, 157, 139, .10)
+    }
+
+    label {
+      color: #526975
+    }
+
+    .btn {
+      border-radius: 9px;
+      min-height: 42px;
+      background: #147e71;
+      box-shadow: 0 5px 12px rgba(20, 126, 113, .16)
+    }
+
+    .btn:hover {
+      background: #106d62;
+      box-shadow: 0 7px 16px rgba(20, 126, 113, .20)
+    }
+
+    .btn.alt {
+      background: #fff;
+      color: #24566a;
+      border: 1px solid #dbe5e8;
+      box-shadow: none
+    }
+
+    .btn.alt:hover {
+      background: #f7fafb
+    }
+
+    .btn.warn {
+      background: #a94b36
+    }
+
+    .pill {
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px
+    }
+
+    .hint {
+      background: #edf7f5;
+      border: 1px solid #d2e9e5;
+      border-radius: 9px
+    }
+
+    .note {
+      border-radius: 10px
+    }
+
+    .authbrand {
+      background: #10283d;
+      border-radius: 14px
+    }
+
+    .auth .card {
+      border-radius: 14px
+    }
+
+    .authfoot {
+      color: #7b8d97
+    }
+
+    body.out main {
+      background:
+        radial-gradient(circle at 12% 15%, rgba(26, 157, 139, .09), transparent 24rem),
+        radial-gradient(circle at 88% 85%, rgba(47, 121, 162, .08), transparent 25rem),
+        #f3f6f7
+    }
+
     @media(max-width:900px) {
       .shell {
         grid-template-columns: minmax(0, 1fr)
@@ -979,6 +1255,75 @@
 
       .stack td:empty {
         display: none
+      }
+    }
+
+    @media(max-width:900px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .side {
+        background: #10283d;
+        box-shadow: 0 8px 24px rgba(16, 40, 61, .12);
+        height: auto;
+        padding: 10px 12px 8px
+      }
+
+      .brand {
+        min-height: 34px
+      }
+
+      nav {
+        padding: 2px 0
+      }
+
+      nav a {
+        min-height: 38px;
+        padding: 7px 10px
+      }
+
+      nav a.on {
+        background: #eef7f5
+      }
+
+      main {
+        padding: 20px 14px 36px
+      }
+
+      .sidefoot {
+        top: 8px;
+        right: 12px
+      }
+    }
+
+    @media(max-width:600px) {
+      .stats {
+        gap: 8px
+      }
+
+      .stat {
+        padding: 13px
+      }
+
+      .stat .n {
+        font-size: 30px
+      }
+
+      .card {
+        padding: 16px
+      }
+
+      main>.row:first-child {
+        align-items: flex-start
+      }
+
+      main>.row:first-child>.row {
+        width: 100%
+      }
+
+      main>.row:first-child>.row .btn {
+        flex: 1
       }
     }
   </style>
