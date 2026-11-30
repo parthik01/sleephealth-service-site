@@ -1830,6 +1830,7 @@
         sb.auth.onAuthStateChange((ev, s) => {session = s; if (ev === 'PASSWORD_RECOVERY') {recovery = true} start()});
         async function start() {
           if (!session) {me = null; $('#nav').hidden = true; document.body.classList.add('out'); $('#who').innerHTML = ''; renderAuth(); return }
+          const wasAuthView = !!$('#authf');
           document.body.classList.remove('out'); $('#who').innerHTML = `<div class="wname">${esc(session.user.email)}</div><button id="signout">Sign out</button>`;
           if (recovery) {renderRecovery(); return }
           if (!me) {
@@ -1840,7 +1841,8 @@
           if (!me) {$('#nav').hidden = true; document.body.classList.add('out'); view.innerHTML = `<div class="auth card"><h2>Waiting for access</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but this email isn't on the service team list yet.</p><p class="sub" style="margin:0">Ask your admin to add this email under Team, then refresh this page.</p></div>`; return }
           $('#nav').hidden = false; document.body.classList.remove('out'); $('#navteam').hidden = !isAdmin();
           $('#who').innerHTML = `<div class="avatar">${esc((me.full_name || '?').trim().charAt(0).toUpperCase())}</div><div><div class="wname">${esc(me.full_name)}</div><div class="wrole">${esc(me.role)}</div></div><button id="signout" title="Sign out">Sign out</button>`;
-          if (!loaded) await loadAll(); schedule()
+          if (!loaded) await loadAll();
+          if (wasAuthView) render(); else schedule()
         }
         function renderAuth() {
           const t = authMode;
