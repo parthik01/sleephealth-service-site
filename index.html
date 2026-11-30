@@ -1394,7 +1394,7 @@
       z-index: 30;
       height: 112px;
       display: grid;
-      grid-template-columns: 310px minmax(280px, 1fr) 180px 60px;
+      grid-template-columns: 240px minmax(240px, 1fr) 260px 60px;
       align-items: center;
       gap: 26px;
       padding: 14px 28px 10px;
@@ -1408,7 +1408,7 @@
     }
 
     .brand {
-      width: 310px;
+      width: 240px;
       flex: none;
       padding: 0;
       border: 0
@@ -1455,6 +1455,7 @@
 
     nav a {
       min-height: 42px;
+      padding-inline: 9px;
       color: #595a5c;
       border-radius: 999px
     }
@@ -1472,7 +1473,7 @@
 
     .sidefoot {
       position: relative;
-      width: 180px;
+      width: 260px;
       justify-self: end;
       flex: none;
       margin: 0;
@@ -1495,7 +1496,8 @@
 
     .who {
       height: 38px;
-      min-width: 180px;
+      width: 100%;
+      min-width: 0;
       color: #231f20;
       background: #f7faf9;
       border: 1px solid rgba(88, 89, 91, .12)
@@ -1793,16 +1795,21 @@
 
       .sidefoot {
         position: static;
-        width: auto;
-        flex: 0 1 auto;
+        width: 260px;
+        flex: 0 1 260px;
         margin: 0 0 0 auto;
         justify-self: auto
       }
 
       .who {
+        width: 100%;
         min-width: 0;
         max-width: 100%;
         height: auto
+      }
+
+      .who>div:nth-child(2) {
+        display: block
       }
 
       .topmeril {
@@ -1873,6 +1880,8 @@
       }
 
       .sidefoot {
+        width: 250px;
+        flex: 0 1 250px;
         margin-left: auto
       }
 
@@ -1889,7 +1898,14 @@
       }
 
       .who>div:nth-child(2) {
-        display: none
+        display: block
+      }
+
+      .wname {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.2
       }
 
       .who button {
@@ -2006,11 +2022,14 @@
       }
     }
 
-    @media (max-width: 420px) {
+    @media (max-width: 520px) {
       .topmeril {
         display: none
       }
 
+    }
+
+    @media (max-width: 420px) {
       .brand {
         flex: 0 1 145px
       }
@@ -2121,7 +2140,7 @@
         async function start() {
           if (!session) {me = null; $('#nav').hidden = true; document.body.classList.add('out'); $('#who').innerHTML = ''; renderAuth(); return }
           const wasAuthView = !!$('#authf');
-          document.body.classList.remove('out'); $('#who').innerHTML = `<div class="wname">${esc(session.user.email)}</div><button id="signout">Sign out</button>`;
+          document.body.classList.remove('out'); $('#who').innerHTML = `<div class="wname" title="${esc(session.user.email)}">${esc(session.user.email)}</div><button id="signout">Sign out</button>`;
           if (recovery) {renderRecovery(); return }
           if (!me) {
             const {data, error} = await sb.rpc('my_profile');
@@ -2130,7 +2149,7 @@
           }
           if (!me) {$('#nav').hidden = true; document.body.classList.add('out'); view.innerHTML = `<div class="auth card"><h2>Waiting for access</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but this email isn't on the service team list yet.</p><p class="sub" style="margin:0">Ask your admin to add this email under Team, then refresh this page.</p></div>`; return }
           $('#nav').hidden = false; document.body.classList.remove('out'); $('#navteam').hidden = !isAdmin();
-          $('#who').innerHTML = `<div class="avatar">${esc((me.full_name || '?').trim().charAt(0).toUpperCase())}</div><div><div class="wname">${esc(me.full_name)}</div><div class="wrole">${esc(me.role)}</div></div><button id="signout" title="Sign out">Sign out</button>`;
+          $('#who').innerHTML = `<div class="avatar">${esc((me.full_name || '?').trim().charAt(0).toUpperCase())}</div><div><div class="wname" title="${esc(me.full_name)}">${esc(me.full_name)}</div><div class="wrole">${esc(me.role)}</div></div><button id="signout" title="Sign out">Sign out</button>`;
           if (!loaded) await loadAll();
           if (wasAuthView) render(); else schedule()
         }
