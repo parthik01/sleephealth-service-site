@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10283d">
   <title>SleepHealth Service Desk</title>
+  <link rel="icon" type="image/png" href="SleepHealth_Logo_Color.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -567,7 +568,11 @@
 
     .brand .logo img {
       max-height: 52px;
-      max-width: 190px
+      max-width: 190px;
+      width: 190px;
+      height: 52px;
+      object-fit: contain;
+      object-position: left center
     }
 
     .brand .logo .txt {
@@ -783,7 +788,9 @@
 
     .authbrand .logo img {
       max-height: 56px;
-      max-width: 240px
+      width: 240px;
+      height: 56px;
+      object-fit: contain
     }
 
     .authbrand .logo .txt {
@@ -1123,7 +1130,9 @@
       }
 
       .brand .logo img {
-        max-height: 34px
+        max-height: 34px;
+        width: auto;
+        height: 34px
       }
 
       .brand .logo .txt {
@@ -1334,7 +1343,7 @@
   <div class="shell">
     <aside class="side">
       <div class="brand">
-        <div class="logo"><img src="sleephealth-logo.png" alt="SleepHealth Solutions"
+        <div class="logo"><img src="SleepHealth_Logo_Color.png" alt="SleepHealth Solutions"
             onerror="this.outerHTML='<span class=txt>SleepHealth <br>Solutions</span>'"></div>
         <div class="tag">Service desk · Engineered for each breath</div>
       </div>
@@ -1424,7 +1433,7 @@
         }
         function renderAuth() {
           const t = authMode;
-          view.innerHTML = `<div class="auth"><div class="authbrand"><div class="logo"><img src="sleephealth-logo.png" alt="SleepHealth Solutions" onerror="this.outerHTML=\'<span class=txt>SleepHealth Solutions</span>\'"></div><div class="authtag">Service desk</div></div><div class="card"><h1 style="font-size:26px">${t === 'up' ? 'Create your password' : t === 'reset' ? 'Reset password' : 'Sign in'}</h1>
+          view.innerHTML = `<div class="auth"><div class="authbrand"><div class="logo"><img src="SleepHealth_Logo_Color.png" alt="SleepHealth Solutions" onerror="this.outerHTML=\'<span class=txt>SleepHealth Solutions</span>\'"></div><div class="authtag">Service desk</div></div><div class="card"><h1 style="font-size:26px">${t === 'up' ? 'Create your password' : t === 'reset' ? 'Reset password' : 'Sign in'}</h1>
   <p class="sub">${t === 'up' ? 'Use the work email your admin added to the team.' : t === 'reset' ? 'We will email you a link to set a new password.' : 'SleepHealth service team only.'}</p>
   <form id="authf" novalidate><label for="ae">Email</label><input id="ae" type="email" autocomplete="email" required>
   ${t !== 'reset' ? `<label for="ap" style="margin-top:10px">Password</label><input id="ap" type="password" autocomplete="${t === 'up' ? 'new-password' : 'current-password'}" minlength="8" required>` : ''}
