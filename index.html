@@ -2142,6 +2142,7 @@
           const wasAuthView = !!$('#authf');
           document.body.classList.remove('out'); $('#who').innerHTML = `<div class="wname" title="${esc(session.user.email)}">${esc(session.user.email)}</div><button id="signout">Sign out</button>`;
           if (recovery) {renderRecovery(); return }
+          if (wasAuthView) view.innerHTML = '<div class="empty" role="status">Signing in…</div>';
           if (!me) {
             const {data, error} = await sb.rpc('my_profile');
             if (error) {view.innerHTML = `<div class="empty">Could not check your access: ${esc(error.message)}</div>`; return }
@@ -2150,6 +2151,7 @@
           if (!me) {$('#nav').hidden = true; document.body.classList.add('out'); view.innerHTML = `<div class="auth card"><h2>Waiting for access</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but this email isn't on the service team list yet.</p><p class="sub" style="margin:0">Ask your admin to add this email under Team, then refresh this page.</p></div>`; return }
           $('#nav').hidden = false; document.body.classList.remove('out'); $('#navteam').hidden = !isAdmin();
           $('#who').innerHTML = `<div class="avatar">${esc((me.full_name || '?').trim().charAt(0).toUpperCase())}</div><div><div class="wname" title="${esc(me.full_name)}">${esc(me.full_name)}</div><div class="wrole">${esc(me.role)}</div></div><button id="signout" title="Sign out">Sign out</button>`;
+          if (wasAuthView) render();
           if (!loaded) await loadAll();
           if (wasAuthView) render(); else schedule()
         }
