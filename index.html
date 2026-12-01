@@ -522,6 +522,79 @@
       background: linear-gradient(90deg, var(--teal2), var(--blue2))
     }
 
+    .issue-insight {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--teal);
+      border-radius: 12px;
+      background: var(--tealbg)
+    }
+
+    .issue-insight.is-repeat {
+      border-left-color: var(--amber);
+      background: var(--amberbg)
+    }
+
+    .issue-insight strong,
+    .issue-insight span {
+      display: block
+    }
+
+    .issue-insight strong {
+      color: var(--navy)
+    }
+
+    .issue-insight small {
+      grid-column: 1 / -1;
+      color: var(--mute)
+    }
+
+    .frequency-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .frequency-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 12px
+    }
+
+    .frequency-product {
+      color: var(--navy);
+      font-weight: 700
+    }
+
+    .frequency-meta {
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .frequency-issue {
+      margin: 3px 0 7px;
+      overflow-wrap: anywhere
+    }
+
+    .frequency-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: var(--bluebg)
+    }
+
+    .frequency-track i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal2), var(--blue2))
+    }
+
     .empty {
       padding: 32px;
       text-align: center;
@@ -1965,6 +2038,128 @@
         width: min(150px, 52vw)
       }
     }
+
+    .brand-logos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .brand-logos .logo {
+      flex: 1 1 auto;
+      min-width: 0
+    }
+
+    .brand-logos .logo img {
+      display: block;
+      width: min(150px, 100%);
+      max-width: 100%;
+      height: auto;
+      max-height: 46px;
+      object-fit: contain;
+      object-position: left center
+    }
+
+    .brand-logos .meril-logo {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center
+    }
+
+    .brand-logos .meril-logo img {
+      display: block;
+      width: 64px;
+      max-width: 100%;
+      height: auto;
+      max-height: 30px;
+      object-fit: contain
+    }
+
+    .ticket-cards {
+      display: none
+    }
+
+    .ticket-card {
+      display: grid;
+      gap: 7px;
+      padding: 12px;
+      border: 1px solid rgba(36, 60, 150, .14);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(18, 38, 63, .05)
+    }
+
+    .ticket-card-head,
+    .ticket-card-product,
+    .ticket-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0
+    }
+
+    .ticket-card-id,
+    .ticket-card-meta span,
+    .ticket-card-meta time {
+      overflow-wrap: anywhere
+    }
+
+    .ticket-card-issue {
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere
+    }
+
+    .ticket-card-product {
+      font-size: 13px
+    }
+
+    .ticket-card-category,
+    .ticket-card-meta {
+      color: var(--mute);
+      font-size: 12px
+    }
+
+    .ticket-card-product span,
+    .ticket-card-meta span,
+    .ticket-card-meta time {
+      min-width: 0
+    }
+
+    .ticket-card-meta {
+      border-top: 1px solid rgba(36, 60, 150, .12);
+      padding-top: 6px
+    }
+
+    @media (max-width: 600px) {
+      .brand {
+        flex: 1 1 100%;
+        padding: 0
+      }
+
+      .brand-logos .logo img {
+        width: min(150px, 100%);
+        max-height: 38px
+      }
+
+      .brand-logos .meril-logo img {
+        width: 58px;
+        max-height: 26px
+      }
+
+      .ticket-table {
+        display: none
+      }
+
+      .ticket-cards {
+        display: grid;
+        gap: 8px
+      }
+    }
   </style>
   <script>new MutationObserver(() => {for (const c of document.querySelectorAll('.stack td:not([data-l])')) {let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''} }).observe(document, {childList: true, subtree: true})</script>
 </head>
@@ -1973,8 +2168,11 @@
   <div class="shell">
     <aside class="side">
       <div class="brand">
-        <div class="logo"><img src="SleepHealth_Logo_Color.svg" alt="SleepHealth Solutions"
-            onerror="this.outerHTML='<span class=txt>SleepHealth <br>Solutions</span>'"></div>
+        <div class="brand-logos">
+          <div class="logo"><img src="SleepHealth_Logo_Color.svg" alt="SleepHealth Solutions"
+              onerror="this.outerHTML='<span class=txt>SleepHealth <br>Solutions</span>'"></div>
+          <div class="meril-logo"><img src="Meril_Logo_Color.svg" alt="Meril"></div>
+        </div>
         <div class="tag">Engineered For Each Breath</div>
       </div>
       <nav id="nav" hidden>
@@ -2035,7 +2233,8 @@
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let session = null, me = null;
-        let cats = [], products = [], library = [], spares = [], checks = [], tickets = [], team = [];
+        let cats = [], products = [], library = [], spares = [], checks = [], tickets = [], team = [], issueHistory = null;
+        let issueHistoryLoading = false, issueHistoryError = '', issueStatsCache = null;
         let loaded = false, busy = false, pending = false;
         let filter = {status: '', cat: '', q: '', deleted: false}, libFilter = {q: '', cat: ''};
         let form = null, libEdit = null, authMode = 'in', authMsg = '', recovery = false;
@@ -2077,18 +2276,133 @@
         function renderRecovery() {view.innerHTML = `<div class="auth card"><h2>Set a new password</h2><form id="recf" novalidate><label for="np">New password (8+ characters)</label><input id="np" type="password" autocomplete="new-password" minlength="8"><button class="btn" style="margin-top:12px" type="submit">Save password</button>${authMsg ? `<div class="err">${esc(authMsg)}</div>` : ''}</form></div>`}
 
         /* ---------- Data ---------- */
-        const TSEL = 'ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_by,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
+        const TSEL_LEGACY = 'ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_by,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id,product_type),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
+        const TSEL = TSEL_LEGACY.replace('issue_other,', 'issue_other,technician_name,technician_email,date_extracted,');
+        let appFieldsAvailable = null;
+        function missingAppFieldsError(error) {
+          const message = error && error.message || String(error);
+          return /column issues\.(technician_name|technician_email|date_extracted) does not exist/i.test(message)
+            || /could not find the '(technician_name|technician_email|date_extracted)' column of 'issues' in the schema cache/i.test(message)
+        }
         function catName(id) {const c = cats.find(x => x.id === id); return c ? c.name : ''}
         function norm(r) {
           const d = r.device_units || {}, p = d.products || {}, c = d.customers || {}; const ch = {}; for (const x of r.check_results || []) ch[x.check_code] = x.result;
           return {
-            id: r.ticket_no, category: catName(p.category_id), categoryId: p.category_id, product: p.name || '', productId: p.id, serial: d.serial_no || '', version: d.version || '', installDate: d.install_date || '', warrantyTill: d.warranty_till || '',
-            customerName: c.name || '', phone: c.phone || '', city: c.city || '', dealer: c.dealer_or_doctor || '', issueCode: r.issue_code || '', issueOther: r.issue_other || '', description: r.description || '', priority: r.priority, route: r.route, status: r.status,
+            id: r.ticket_no, category: catName(p.category_id), categoryId: p.category_id, product: p.name || '', productId: p.id, productType: p.product_type || 'Device', serial: d.serial_no || '', version: d.version || '', installDate: d.install_date || '', warrantyTill: d.warranty_till || '',
+            customerName: c.name || '', phone: c.phone || '', city: c.city || '', dealer: c.dealer_or_doctor || '', technicianName: r.technician_name || '', technicianEmail: r.technician_email || '', dateExtracted: r.date_extracted || '', issueCode: r.issue_code || '', issueOther: r.issue_other || '', description: r.description || '', priority: r.priority, route: r.route, status: r.status,
             rootCause: r.root_cause || '', solution: r.solution || '', sparePart: r.spare_part || 'None', calibrationDone: !!r.calibration_done, deleted: !!r.is_deleted, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at, closedAt: r.closed_at, checks: ch,
             photos: (r.issue_photos || []).filter(x => !x.is_deleted).map(x => x.file_url)
           }
         }
         async function q(p) {const {data, error} = await p; if (error) throw error; return data}
+        async function loadIssueHistory() {
+          const columns = 'ticket_no,created_at,issue_code,issue_other,description,is_deleted,device_units!inner(product_id)';
+          const pageSize = 1000;
+          const first = await sb.from('issues').select(columns, {count: 'exact'}).order('created_at', {ascending: false}).order('ticket_no', {ascending: false}).range(0, pageSize - 1);
+          if (first.error) throw first.error;
+          const rows = first.data || [];
+          while (first.count === null ? rows.length % pageSize === 0 && rows.length > 0 : rows.length < first.count) {
+            const page = await q(sb.from('issues').select(columns).order('created_at', {ascending: false}).order('ticket_no', {ascending: false}).range(rows.length, rows.length + pageSize - 1));
+            if (!page.length) {
+              if (first.count !== null && rows.length < first.count) throw new Error('Could not read the complete ticket history for issue frequency.');
+              break
+            }
+            rows.push(...page);
+            if (first.count === null && page.length < pageSize) break
+          }
+          issueHistory = rows.map(r => {
+            const d = r.device_units || {};
+            return {id: r.ticket_no, createdAt: r.created_at || '', productId: d.product_id, issueCode: r.issue_code || '', issueOther: r.issue_other || '', description: r.description || '', deleted: !!r.is_deleted}
+          });
+          issueStatsCache = null
+        }
+        function normalizedIssueText(value) {return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ')}
+        function textIssueKey(value) {const text = normalizedIssueText(value); return text ? 'text:' + text : ''}
+        function historyIssueKey(t) {
+          if (t.issueCode) return 'code:' + String(t.issueCode).trim().toUpperCase();
+          if (t.issueOther && t.issueOther.trim().toLowerCase() !== 'app / web issue') return textIssueKey(t.issueOther);
+          return textIssueKey(t.description)
+        }
+        function formIssueKey(f) {
+          if (catName(f.categoryId) === 'Apps / web') return textIssueKey(f.description);
+          if (f.issueCode && f.issueCode !== '__other') return 'code:' + String(f.issueCode).trim().toUpperCase();
+          return f.issueCode === '__other' ? textIssueKey(f.issueOther) : ''
+        }
+        function historyIssueLabel(t) {
+          const item = t.issueCode && lib(t.issueCode);
+          if (item) return `${item.code} · ${item.problem}`;
+          if (t.issueOther && t.issueOther.trim().toLowerCase() !== 'app / web issue') return t.issueOther;
+          return t.description || 'Unspecified issue'
+        }
+        function issueHistoryStats() {
+          if (issueStatsCache) return issueStatsCache;
+          const productTotals = new Map(), issuesByProduct = new Map();
+          for (const t of issueHistory || []) {
+            if (t.deleted || t.productId == null) continue;
+            const productId = String(t.productId);
+            productTotals.set(productId, (productTotals.get(productId) || 0) + 1);
+            const issueKey = historyIssueKey(t);
+            if (!issueKey) continue;
+            const key = `${productId}\u001f${issueKey}`;
+            let entry = issuesByProduct.get(key);
+            if (!entry) {
+              entry = {productId: t.productId, issueKey, label: historyIssueLabel(t), count: 0, ticketIds: []};
+              issuesByProduct.set(key, entry)
+            }
+            entry.count++;
+            entry.ticketIds.push(t.id)
+          }
+          issueStatsCache = {productTotals, issuesByProduct};
+          return issueStatsCache
+        }
+        function syncIssueHistoryTicket(t) {
+          if (!issueHistory) return;
+          const index = issueHistory.findIndex(row => row.id === t.id);
+          if (index >= 0) issueHistory.splice(index, 1);
+          if (!t.deleted) issueHistory.unshift({id: t.id, createdAt: t.createdAt || '', productId: t.productId, issueCode: t.issueCode, issueOther: t.issueOther, description: t.description, deleted: false});
+          issueStatsCache = null
+        }
+        function renderIssueInsight(f) {
+          if (!f.productId) return '';
+          if (issueHistoryLoading) return '<div class="issue-insight" role="status"><span>Checking historical issue frequency…</span></div>';
+          if (issueHistoryError) return `<div class="issue-insight" role="status"><span>Historical issue frequency is unavailable: ${esc(issueHistoryError)}</span></div>`;
+          if (!issueHistory) return '';
+          const key = formIssueKey(f);
+          if (!key) return '<div class="issue-insight"><span>Choose an issue or describe one to check its history.</span></div>';
+          const stats = issueHistoryStats(), productId = String(f.productId);
+          const entry = stats.issuesByProduct.get(`${productId}\u001f${key}`);
+          const wasTicket = f.editId && issueHistory.some(t => t.id === f.editId && !t.deleted);
+          const total = Math.max(0, (stats.productTotals.get(productId) || 0) - (wasTicket ? 1 : 0));
+          const matches = entry ? entry.ticketIds.filter(id => id !== f.editId) : [];
+          const percent = total ? Math.round(matches.length / total * 1000) / 10 : 0;
+          const product = products.find(p => String(p.id) === productId);
+          const links = matches.slice(0, 3).map(id => `<a href="#t-${esc(id)}">${esc(id)}</a>`).join(', ');
+          const recurrence = matches.length
+            ? `Previously reported ${matches.length} time${matches.length === 1 ? '' : 's'} for ${esc(product && product.name || 'this product')}${links ? ` · ${links}` : ''}`
+            : 'No exact repeat found for this product.';
+          const frequency = total
+            ? `${percent}% (${matches.length} of ${total} previous product tickets)`
+            : 'No previous tickets for this product yet.';
+          return `<div class="issue-insight ${matches.length ? 'is-repeat' : ''}" role="status">
+    <div><strong>${matches.length ? 'Recurring issue' : 'Repeat check'}</strong><span>${recurrence}</span></div>
+    <div><strong>Historical frequency</strong><span>${frequency}</span></div>
+    <small>Based on all non-removed historical tickets for this product; this is not a prediction. Free-text issues match after case and whitespace normalization.</small>
+  </div>`
+        }
+        function renderCommonIssues() {
+          if (issueHistoryLoading) return '<div class="card" style="margin-top:18px"><h2>Most common issues by product</h2><p class="sub" style="margin:0">Calculating historical frequencies…</p></div>';
+          if (issueHistoryError) return `<div class="card" style="margin-top:18px"><h2>Most common issues by product</h2><p class="err" role="status">Could not calculate historical issue frequency: ${esc(issueHistoryError)}</p></div>`;
+          if (!issueHistory) return '';
+          const stats = issueHistoryStats();
+          const rows = [...stats.issuesByProduct.values()].map(entry => {
+            const productId = String(entry.productId), total = stats.productTotals.get(productId) || 0;
+            const product = products.find(p => String(p.id) === productId);
+            return {...entry, productName: product && product.name || 'Unknown product', total, percent: total ? Math.round(entry.count / total * 1000) / 10 : 0}
+          }).sort((a, b) => b.count - a.count || b.percent - a.percent).slice(0, 5);
+          return `<div class="card" style="margin-top:18px"><h2>Most common issues by product</h2><p class="sub" style="margin:0 0 8px">Historical share of all non-removed tickets for each product—not a prediction of future risk.</p>
+    ${rows.length ? rows.map(row => `<div class="frequency-item"><div class="frequency-head"><span class="frequency-product">${esc(row.productName)}</span><span class="frequency-meta">${row.count} ticket${row.count === 1 ? '' : 's'} · ${row.percent}% of ${row.total}</span></div><div class="frequency-issue">${esc(row.label)}</div><div class="frequency-track" aria-label="${row.percent}% historical frequency"><i style="width:${Math.max(1, row.percent)}%"></i></div></div>`).join('') : '<p class="sub" style="margin:0">No historical issue data yet.</p>'}
+  </div>`
+        }
         async function loadAll() {
           try {
             [cats, products, library, spares, checks] = await Promise.all([
@@ -2097,15 +2411,32 @@
               q(sb.from('issue_library').select('*').order('code')),
               q(sb.from('spare_parts').select('*')),
               q(sb.from('repair_checks').select('*').order('sort_order'))]);
-            await loadTickets(); if (isAdmin()) await loadTeam(); loaded = true; note('')
+            await loadTickets(); if (isAdmin()) await loadTeam(); loaded = true; note('');
+            issueHistoryLoading = true;
+            loadIssueHistory().then(() => {issueHistoryLoading = false; schedule()}).catch(e => {issueHistoryLoading = false; issueHistoryError = e.message || String(e); schedule()})
           }
           catch (e) {note('Could not load data: ' + e.message)}
         }
-        async function loadTickets() {const rows = await q(sb.from('issues').select(TSEL).order('updated_at', {ascending: false}).limit(2000)); tickets = rows.map(norm)}
+        async function loadTickets() {
+          let rows;
+          if (appFieldsAvailable === false) rows = await q(sb.from('issues').select(TSEL_LEGACY).order('updated_at', {ascending: false}).limit(2000));
+          else {
+            try {
+              rows = await q(sb.from('issues').select(TSEL).order('updated_at', {ascending: false}).limit(2000));
+              appFieldsAvailable = true
+            } catch (e) {
+              if (!missingAppFieldsError(e)) throw e;
+              appFieldsAvailable = false;
+              rows = await q(sb.from('issues').select(TSEL_LEGACY).order('updated_at', {ascending: false}).limit(2000))
+            }
+          }
+          tickets = rows.map(norm)
+        }
         async function loadTeam() {team = await q(sb.from('app_users').select('id,full_name,email,role,is_active,auth_user_id').order('full_name'))}
         async function refreshTicket(id) {
-          const rows = await q(sb.from('issues').select(TSEL).eq('ticket_no', id)); const t = rows[0] && norm(rows[0]);
-          const i = tickets.findIndex(x => x.id === id); if (t) {if (i >= 0) tickets[i] = t; else tickets.unshift(t)} delete hist[id]; delete histError[id]; return t
+          const fields = appFieldsAvailable === false ? TSEL_LEGACY : TSEL;
+          const rows = await q(sb.from('issues').select(fields).eq('ticket_no', id)); const t = rows[0] && norm(rows[0]);
+          const i = tickets.findIndex(x => x.id === id); if (t) {if (i >= 0) tickets[i] = t; else tickets.unshift(t); syncIssueHistoryTicket(t)} delete hist[id]; delete histError[id]; return t
         }
         async function loadHist(id) {
           if (hist[id] || histError[id]) return; hist[id] = 'loading';
@@ -2143,51 +2474,65 @@
           const live = tickets.filter(t => !t.deleted); const count = s => live.filter(t => t.status === s).length;
           let rows = filter.deleted ? tickets.filter(t => t.deleted) : live;
           if (filter.status) rows = rows.filter(t => t.status === filter.status); if (filter.cat) rows = rows.filter(t => t.category === filter.cat);
-          if (filter.q) {const s = filter.q.toLowerCase(); rows = rows.filter(t => [t.id, t.serial, t.customerName, t.phone, t.product, issueTitle(t)].join(' ').toLowerCase().includes(s))}
-          const top = {}; for (const t of live) if (t.issueCode) top[t.issueCode] = (top[t.issueCode] || 0) + 1; const tl = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5); const mx = tl[0] ? tl[0][1] : 1;
+          if (filter.q) {const s = filter.q.toLowerCase(); rows = rows.filter(t => [t.id, t.productType === 'App' ? t.version : t.serial, t.customerName, t.phone, t.product, issueTitle(t)].join(' ').toLowerCase().includes(s))}
           view.innerHTML = `<div class="row" style="justify-content:space-between"><div><h1>Service tickets</h1><p class="sub" style="margin:0">${live.length} active ticket${live.length === 1 ? '' : 's'}</p></div>
   <div class="row"><button class="btn alt" data-act="csv">Download CSV</button>${canWrite() ? '<a class="btn" href="#new">+ New issue</a>' : ''}</div></div>
+  ${appFieldsAvailable === false ? '<div class="err" role="status" style="margin:12px 0">Database upgrade required for Apps / web technician fields. Existing tickets are available, but Apps / web tickets cannot be saved until database_app_ticket_fields_upgrade.sql is applied.</div>' : ''}
   <div class="stats">${STATUSES.map(s => `<button class="stat ${filter.status === s ? 'on' : ''}" data-act="fstatus" data-v="${s}"><div class="n">${count(s)}</div><span class="pill ${sCls(s)}">${s}</span></button>`).join('')}</div>
-  <div class="row" style="margin-bottom:14px"><input id="fq" placeholder="Search ticket, serial no., customer or phone" value="${esc(filter.q)}" style="flex:2 1 260px">
+  <div class="row" style="margin-bottom:14px"><input id="fq" placeholder="Search ticket, app version / serial, customer or phone" value="${esc(filter.q)}" style="flex:2 1 260px">
   <select id="fcat" style="flex:1 1 160px"><option value="">All categories</option>${cats.map(c => `<option ${filter.cat === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
   ${isAdmin() ? `<label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="fdel" style="width:auto;min-height:0" ${filter.deleted ? 'checked' : ''}> Removed tickets</label>` : ''}</div>
-  ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Ticket</th><th>Issue</th><th>Product</th><th>Serial no.</th><th>Status</th><th>Updated</th></tr></thead><tbody>
-  ${rows.map(t => `<tr class="click" data-act="open" data-id="${esc(t.id)}"><td class="mono"><a href="#t-${esc(t.id)}">${esc(t.id)}</a></td><td>${esc(issueTitle(t))}</td><td>${esc(t.product)}<div class="sub" style="margin:0;font-size:13px">${esc(t.category)}</div></td><td class="mono">${esc(t.serial)}</td><td><span class="pill ${sCls(t.status)}">${esc(t.status)}</span></td><td class="mono">${esc(fmt(t.updatedAt))}</td></tr>`).join('')}
-  </tbody></table></div>`: `<div class="empty">${tickets.length ? 'No tickets match these filters.' : 'No tickets yet.'}</div>`}
-  ${tl.length ? `<div class="card" style="margin-top:18px"><h2>Most reported issues</h2>${tl.map(([c, n]) => `<div class="bar"><span>${esc(c)} · ${esc(lib(c) ? lib(c).problem : '')}</span><i style="width:${Math.max(4, n / mx * 100)}%"></i><span class="mono">${n}</span></div>`).join('')}</div>` : ''}`
+  ${rows.length ? `<div class="scroll ticket-table"><table class="stack"><thead><tr><th>Ticket</th><th>Issue</th><th>Product</th><th>Serial / app version</th><th>Status</th><th>Updated</th></tr></thead><tbody>
+  ${rows.map(t => `<tr class="click" data-act="open" data-id="${esc(t.id)}"><td class="mono"><a href="#t-${esc(t.id)}">${esc(t.id)}</a></td><td>${esc(issueTitle(t))}</td><td>${esc(t.product)}<div class="sub" style="margin:0;font-size:13px">${esc(t.category)}</div></td><td class="mono">${esc(t.productType === 'App' ? t.version || '—' : t.serial)}</td><td><span class="pill ${sCls(t.status)}">${esc(t.status)}</span></td><td class="mono">${esc(fmt(t.updatedAt))}</td></tr>`).join('')}
+  </tbody></table></div><div class="ticket-cards">${rows.map(t => `<a class="ticket-card" href="#t-${esc(t.id)}" aria-label="Open ticket ${esc(t.id)}">
+    <div class="ticket-card-head"><span class="ticket-card-id mono">${esc(t.id)}</span><span class="pill ${sCls(t.status)}">${esc(t.status)}</span></div>
+    <div class="ticket-card-issue">${esc(issueTitle(t))}</div>
+    <div class="ticket-card-product"><span>${esc(t.product)}</span><span class="ticket-card-category">${esc(t.category)}</span></div>
+    <div class="ticket-card-meta"><span>${esc(t.productType === 'App' ? t.version ? 'Version ' + t.version : 'App ticket' : t.serial ? 'Serial ' + t.serial : 'No serial')}</span><time>${esc(fmt(t.updatedAt))}</time></div>
+  </a>`).join('')}</div>`: `<div class="empty">${tickets.length ? 'No tickets match these filters.' : 'No tickets yet.'}</div>`}
+  ${renderCommonIssues()}`
         }
 
-        function blankForm() {return {editId: null, categoryId: 2, productId: '', serial: '', customerName: '', phone: '', city: '', dealer: '', installDate: '', warrantyTill: '', version: '', issueCode: '', issueOther: '', description: '', priority: 'Normal', files: [], err: {}}}
+        function blankForm() {return {editId: null, categoryId: 2, productId: '', serial: '', customerName: '', phone: '', city: '', dealer: '', technicianName: '', technicianEmail: '', dateExtracted: '', installDate: '', warrantyTill: '', version: '', issueCode: '', issueOther: '', description: '', priority: 'Normal', files: [], err: {}}}
+        function appDeviceKey() {return 'APP-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 10).toUpperCase()}
         function renderForm(editId) {
           if (!canWrite()) {view.innerHTML = '<h1>New issue</h1><div class="empty">Your role can view tickets but not add them.</div>'; return }
           if (!form || form.editId !== (editId || null)) {
             form = blankForm(); if (editId) {
               const t = tickets.find(x => x.id === editId); if (!t) {view.innerHTML = '<p class="sub">Ticket not found.</p>'; return }
-              Object.assign(form, {editId, categoryId: t.categoryId, productId: String(t.productId), serial: t.serial, customerName: t.customerName, phone: t.phone, city: t.city, dealer: t.dealer, installDate: t.installDate, warrantyTill: t.warrantyTill, version: t.version, issueCode: t.issueCode || (t.issueOther ? '__other' : ''), issueOther: t.issueOther, description: t.description, priority: t.priority})
+              Object.assign(form, {editId, categoryId: t.categoryId, productId: String(t.productId), serial: t.serial, customerName: t.customerName, phone: t.phone, city: t.city, dealer: t.dealer, technicianName: t.technicianName, technicianEmail: t.technicianEmail, dateExtracted: t.dateExtracted, installDate: t.installDate, warrantyTill: t.warrantyTill, version: t.version, issueCode: t.issueCode || (t.issueOther ? '__other' : ''), issueOther: t.issueOther, description: t.description, priority: t.priority})
             }
           }
           const f = form, e = f.err; const prods = products.filter(p => p.category_id === f.categoryId && p.is_active); const libs = libFor(f.categoryId); const L = lib(f.issueCode); const isApp = catName(f.categoryId) === 'Apps / web';
           view.innerHTML = `<h1>${f.editId ? 'Edit ' + esc(f.editId) : 'Log a new issue'}</h1><p class="sub">Fields marked * are required.</p><form id="tform" novalidate>
-  <div class="card"><h2>Device</h2><div class="grid2">
+  <div class="card"><h2>${isApp ? 'Application' : 'Device'}</h2><div class="grid2">
    <div><label class="req">Category</label><select name="categoryId">${cats.map(c => `<option value="${c.id}" ${f.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
-   <div><label class="req">Product / model</label><select name="productId"><option value="">Choose…</option>${prods.map(p => `<option value="${p.id}" ${String(f.productId) === String(p.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>${prods.length ? '' : '<div class="err">No products in this category yet.</div>'}</div>
-   <div><label class="req">Serial no.${isApp ? ' or app version' : ''}</label><input name="serial" value="${esc(f.serial)}" autocomplete="off"></div>
+   <div><label class="req">${isApp ? 'App / website' : 'Product / model'}</label><select name="productId"><option value="">Choose…</option>${prods.map(p => `<option value="${p.id}" ${String(f.productId) === String(p.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>${prods.length ? '' : '<div class="err">No products in this category yet.</div>'}</div>
+   ${isApp ? `<div><label>App version</label><input name="version" value="${esc(f.version)}" placeholder="e.g. 2.4.1"></div>` : `<div><label class="req">Serial no.</label><input name="serial" value="${esc(f.serial)}" autocomplete="off"></div>
    <div><label>Firmware / app version</label><input name="version" value="${esc(f.version)}"></div>
    <div><label>Install date</label><input type="date" name="installDate" value="${esc(f.installDate)}"></div>
-   <div><label>Warranty till</label><input type="date" name="warrantyTill" value="${esc(f.warrantyTill)}"></div></div></div>
+   <div><label>Warranty till</label><input type="date" name="warrantyTill" value="${esc(f.warrantyTill)}"></div>`}</div></div>
   <div class="card"><h2>Customer</h2><div class="grid2">
    <div><label>Customer name</label><input name="customerName" value="${esc(f.customerName)}"></div><div><label>Phone</label><input name="phone" inputmode="tel" value="${esc(f.phone)}"></div>
    <div><label>City</label><input name="city" value="${esc(f.city)}"></div><div><label>Dealer / doctor</label><input name="dealer" value="${esc(f.dealer)}"></div></div></div>
-  <div class="card"><h2>Issue</h2><label class="req">Issue from library</label>
+  ${isApp && appFieldsAvailable === false ? '<div class="err" role="status">Database upgrade required before Apps / web tickets can be saved. Run database_app_ticket_fields_upgrade.sql, then reload.</div>' : ''}
+  ${isApp ? `<div class="card"><h2>Technician / extraction details</h2><div class="grid2">
+   <div><label>Technician name</label><input name="technicianName" value="${esc(f.technicianName)}" autocomplete="name"></div>
+   <div><label>Technician email ID</label><input type="email" name="technicianEmail" value="${esc(f.technicianEmail)}" autocomplete="email" inputmode="email"></div>
+   <div><label>Date extracted</label><input type="date" name="dateExtracted" value="${esc(f.dateExtracted)}"></div>
+  </div></div>` : ''}
+  <div class="card"><h2>Issue</h2>
+   ${isApp ? '<p class="sub" style="margin-top:0">Describe what happened in the app or website. Include any error message.</p>' : `<label class="req">Issue from library</label>
    <select name="issueCode"><option value="">Choose…</option>${libs.map(l => `<option value="${esc(l.code)}" ${f.issueCode === l.code ? 'selected' : ''}>${esc(l.code)} · ${esc(l.problem)}</option>`).join('')}<option value="__other" ${f.issueCode === '__other' ? 'selected' : ''}>Other (not in library)</option></select>
    ${L ? `<div class="hint"><b>Likely cause:</b> ${esc(L.cause)}<br><b>Manual fix:</b> ${esc(L.solution)}<br><b>Handled by:</b> ${esc(L.handled_by)}</div>` : ''}
-   ${f.issueCode === '__other' ? `<div style="margin-top:10px"><label class="req">Describe the issue type</label><input name="issueOther" value="${esc(f.issueOther)}"></div>` : ''}
-   <div style="margin-top:12px"><label class="req">What the customer reported</label><textarea name="description">${esc(f.description)}</textarea></div>
+   ${f.issueCode === '__other' ? `<div style="margin-top:10px"><label class="req">Describe the issue type</label><input name="issueOther" value="${esc(f.issueOther)}"></div>` : ''}`}
+   <div style="margin-top:12px"><label class="req">${isApp ? 'Describe the app / website issue' : 'What the customer reported'}</label><textarea name="description" placeholder="${isApp ? 'What were you trying to do? What happened?' : ''}">${esc(f.description)}</textarea></div>
+   ${renderIssueInsight(f)}
    <div class="grid2" style="margin-top:12px"><div><label>Priority</label><select name="priority">${['Low', 'Normal', 'High', 'Urgent'].map(p => `<option ${f.priority === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div></div>
-   <div style="margin-top:12px"><label>Add photos</label><input type="file" id="files" accept="image/*" multiple><div class="sub" style="font-size:13px;margin:4px 0 0">Device, screen, mask or tubing. Avoid the patient's face.</div>
+   <div style="margin-top:12px"><label>Add photos</label><input type="file" id="files" accept="image/*" multiple><div class="sub" style="font-size:13px;margin:4px 0 0">${isApp ? 'App screenshots or website error messages.' : "Device, screen, mask or tubing. Avoid the patient's face."}</div>
    <div class="photos" style="margin-top:8px">${f.files.map((x, i) => `<img src="${x.url}" alt="New photo ${i + 1}">`).join('')}</div></div></div>
   ${e.save ? `<div class="err" style="margin-bottom:10px">${esc(e.save)}</div>` : ''}
-  <div class="row"><button class="btn" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Saving…' : f.editId ? 'Save changes' : 'Create ticket'}</button><a class="btn alt" href="${f.editId ? '#t-' + esc(f.editId) : '#tickets'}" data-act="cancelform">Cancel</a></div></form>`
+  <div class="row"><button class="btn" type="submit" ${busy || isApp && appFieldsAvailable === false ? 'disabled' : ''}>${busy ? 'Saving…' : f.editId ? 'Save changes' : 'Create ticket'}</button><a class="btn alt" href="${f.editId ? '#t-' + esc(f.editId) : '#tickets'}" data-act="cancelform">Cancel</a></div></form>`
         }
         function shrink(file) {
           return new Promise(res => {
@@ -2204,12 +2549,17 @@
           }
         }
         async function saveForm() {
-          const f = form; f.err = {}; busy = true; render();
+          const f = form, isApp = catName(f.categoryId) === 'Apps / web'; if (isApp && !f.serial) f.serial = appDeviceKey(); f.err = {};
+          if (isApp && appFieldsAvailable === false) {f.err.save = 'Database upgrade required before Apps / web tickets can be saved. Run database_app_ticket_fields_upgrade.sql, then reload.'; render(); return}
+          if (isApp && f.technicianEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.technicianEmail.trim())) {f.err.save = 'Enter a valid technician email address.'; render(); return}
+          busy = true; render();
           try {
             const no = await q(sb.rpc('save_ticket', {
               j: {
                 ticket_no: f.editId, product_id: f.productId, serial: f.serial, customer_name: f.customerName, phone: f.phone, city: f.city, dealer: f.dealer,
-                version: f.version, install_date: f.installDate, warranty_till: f.warrantyTill, issue_code: f.issueCode === '__other' ? '' : f.issueCode, issue_other: f.issueCode === '__other' ? f.issueOther : '', description: f.description, priority: f.priority
+                version: f.version, install_date: isApp ? '' : f.installDate, warranty_till: isApp ? '' : f.warrantyTill, issue_code: isApp ? '' : f.issueCode === '__other' ? '' : f.issueCode, issue_other: isApp ? 'App / web issue' : f.issueCode === '__other' ? f.issueOther : '',
+                technician_name: isApp ? f.technicianName : '', technician_email: isApp ? f.technicianEmail : '', date_extracted: isApp ? f.dateExtracted : '',
+                description: f.description, priority: f.priority
               }
             }));
             if (f.files.length) await uploadPhotos(no, f.files); await refreshTicket(no); form = null; busy = false; location.hash = '#t-' + no
@@ -2236,6 +2586,10 @@
           const creatorEmail = creator && creator.email || '';
           const finishEvent = H && H.slice().reverse().find(h => h.new_status === 'Resolved' || h.new_status === 'Closed');
           const latestEvent = H && H.length ? H[H.length - 1] : null;
+          const appTicket = t.productType === 'App';
+          const infoRows = appTicket
+            ? [['Category', t.category], ['Product', t.product], ['App version', t.version], ['Technician name', t.technicianName], ['Technician email ID', t.technicianEmail], ['Date extracted', t.dateExtracted], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]]
+            : [['Category', t.category], ['Product', t.product], ['Serial no.', t.serial], ['Version', t.version], ['Install date', t.installDate], ['Warranty till', t.warrantyTill], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]];
           view.innerHTML = `<p style="margin:0 0 6px"><a href="#tickets">← All tickets</a></p>
   <div class="row" style="justify-content:space-between"><div><h1 class="mono">${esc(t.id)}</h1><div class="row"><span class="pill ${sCls(t.status)}">${esc(t.status)}</span><span class="pill p-${t.route}">${t.route === 'advice' ? 'Patient / doctor advice' : 'Repair'}</span>${t.deleted ? '<span class="pill s-Closed">Removed</span>' : ''}<span class="sub" style="margin:0;font-size:14px">${esc(t.priority)} priority · opened ${esc(fmt(t.createdAt))}</span></div></div>
   ${canWrite() && !t.deleted ? `<a class="btn alt" href="#edit-${esc(t.id)}">Edit details</a>` : ''}</div>
@@ -2244,7 +2598,7 @@
     <h3 style="margin-top:14px">Customer report</h3><p style="margin:0;white-space:pre-wrap">${esc(t.description)}</p>
     <h3 style="margin-top:14px">Photos</h3><div class="photos">${t.photos.map(p => p.startsWith('artifact-asset/') ? '<span class="sub" style="font-size:13px">1 photo kept in the old app</span>' : photoUrls[p] ? `<a href="${esc(photoUrls[p])}" target="_blank" rel="noopener"><img src="${esc(photoUrls[p])}" alt="Issue photo"></a>` : '<span class="sub" style="font-size:13px">Loading…</span>').join('') || '<span class="sub" style="font-size:14px">No photos.</span>'}</div>
     ${canWrite() && !t.deleted ? `<div style="margin-top:10px"><input type="file" id="tfiles" data-id="${esc(t.id)}" accept="image/*" multiple aria-label="Add photos"></div>` : ''}</div>
-   <div class="card"><h2>Customer and device</h2><table><tbody>${[['Category', t.category], ['Product', t.product], ['Serial no.', t.serial], ['Version', t.version], ['Install date', t.installDate], ['Warranty till', t.warrantyTill], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]].filter(r => r[1]).map(r => `<tr><th style="width:40%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
+   <div class="card"><h2>${appTicket ? 'Customer and app' : 'Customer and device'}</h2><table><tbody>${infoRows.filter(r => r[1]).map(r => `<tr><th style="width:40%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
   </div><div>
    ${isAdmin() ? `<div class="card"><h2>Audit summary</h2><p><b>Created by:</b> ${esc(createdBy)}${emailHtml(creatorEmail)}</p><p class="when">Created ${esc(fmt(t.createdAt))}</p>${finishEvent ? `<p><b>Last finished by:</b> ${actorHtml(finishEvent)}</p><p class="when">${esc(finishEvent.new_status)} · ${esc(fmt(finishEvent.at))}</p>` : ''}${latestEvent ? `<p><b>Latest action:</b> ${esc(latestEvent.note || (latestEvent.new_status ? 'Status changed' : 'Ticket updated'))}</p><p class="when">${actorHtml(latestEvent)} · ${esc(fmt(latestEvent.at))}</p>` : ''}</div>` : ''}
    ${actionsHtml(t, d)}
@@ -2309,7 +2663,7 @@
         }
 
         function csv() {
-          const cols = [['Ticket', 'id'], ['Category', 'category'], ['Product', 'product'], ['Serial', 'serial'], ['Customer', 'customerName'], ['Phone', 'phone'], ['City', 'city'], ['Issue code', 'issueCode'], ['Issue', t => issueTitle(t)], ['Description', 'description'], ['Status', 'status'], ['Route', 'route'], ['Priority', 'priority'], ['Spare part', 'sparePart'], ['Root cause', 'rootCause'], ['Solution', 'solution'], ['Created', 'createdAt'], ['Updated', 'updatedAt'], ['Closed', 'closedAt'], ['Removed', 'deleted']];
+          const cols = [['Ticket', 'id'], ['Category', 'category'], ['Product', 'product'], ['Serial / app version', t => t.productType === 'App' ? t.version : t.serial], ['Technician name', 'technicianName'], ['Technician email ID', 'technicianEmail'], ['Date extracted', 'dateExtracted'], ['Customer', 'customerName'], ['Phone', 'phone'], ['City', 'city'], ['Issue code', 'issueCode'], ['Issue', t => issueTitle(t)], ['Description', 'description'], ['Status', 'status'], ['Route', 'route'], ['Priority', 'priority'], ['Spare part', 'sparePart'], ['Root cause', 'rootCause'], ['Solution', 'solution'], ['Created', 'createdAt'], ['Updated', 'updatedAt'], ['Closed', 'closedAt'], ['Removed', 'deleted']];
           const cell = v => {v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'};
           const lines = [cols.map(c => cell(c[0])).join(',')].concat(tickets.map(t => cols.map(c => cell(typeof c[1] === 'function' ? c[1](t) : t[c[1]])).join(',')));
           const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv'})); a.download = 'service-tickets-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove()
@@ -2357,7 +2711,7 @@
         });
         document.addEventListener('input', ev => {
           const el = ev.target;
-          if (el.closest('#tform') && el.name && form) {form[el.name] = el.value; return }
+          if (el.closest('#tform') && el.name && form) {form[el.name] = el.value; if (el.name === 'description' || el.name === 'issueOther') schedule(); return }
           if (el.closest('#lform') && el.name && libEdit) {libEdit[el.name] = el.value; return }
           if (el.id === 'fq' || el.id === 'lq') {(el.id === 'fq' ? filter : libFilter).q = el.value; clearTimeout(window.__q); window.__q = setTimeout(() => {const p = el.selectionStart, i = el.id; render(); const n = document.getElementById(i); if (n) {n.focus(); n.setSelectionRange(p, p)} }, 250); return }
           if (el.dataset.f) {const r = route(); const t = tickets.find(x => x.id === r.id); if (t) draft(t)[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value}
@@ -2366,7 +2720,8 @@
           const el = ev.target;
           if (el.closest('#tform')) {
             if (el.id === 'files') {for (const file of el.files) form.files.push({file, url: URL.createObjectURL(file)}); pending = false; render(); return }
-            if (el.name === 'categoryId') {form.categoryId = Number(el.value); form.productId = ''; form.issueCode = ''; pending = false; render(); return }
+            if (el.name === 'categoryId') {form.categoryId = Number(el.value); form.productId = ''; form.serial = catName(form.categoryId) === 'Apps / web' ? appDeviceKey() : ''; form.version = ''; form.technicianName = ''; form.technicianEmail = ''; form.dateExtracted = ''; form.issueCode = ''; form.issueOther = ''; form.installDate = ''; form.warrantyTill = ''; pending = false; render(); return }
+            if (el.name === 'productId') {form.productId = el.value; pending = false; render(); return}
             if (el.name === 'issueCode') {form.issueCode = el.value; pending = false; render(); return }
           }
           if (el.id === 'tfiles') {const id = el.dataset.id; busy = true; note('Uploading photos…'); try {await uploadPhotos(id, [...el.files].map(file => ({file, url: ''}))); await refreshTicket(id); note('')} catch (e) {note('Could not upload: ' + e.message)} busy = false; render(); return }

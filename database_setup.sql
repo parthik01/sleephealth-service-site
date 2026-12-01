@@ -67,6 +67,9 @@ CREATE TABLE public.issues (
   device_unit_id INT NOT NULL REFERENCES public.device_units(id),
   issue_code TEXT REFERENCES public.issue_library(code),
   issue_other TEXT,
+  technician_name TEXT,
+  technician_email TEXT,
+  date_extracted DATE,
   description TEXT NOT NULL,
   priority TEXT NOT NULL DEFAULT 'Normal' CHECK (priority IN ('Low','Normal','High','Urgent')),
   route TEXT NOT NULL DEFAULT 'repair' CHECK (route IN ('repair','advice')),
@@ -124,7 +127,8 @@ SELECT i.ticket_no, c.name AS category, p.name AS product, d.serial_no,
        cu.name AS customer, cu.phone, cu.city,
        COALESCE(l.problem, i.issue_other) AS issue, i.issue_code,
        i.status, i.route, i.priority, i.spare_part, i.calibration_done,
-       i.root_cause, i.solution, i.created_at, i.updated_at, i.closed_at, i.is_deleted
+       i.root_cause, i.solution, i.created_at, i.updated_at, i.closed_at, i.is_deleted,
+       i.technician_name, i.technician_email, i.date_extracted
 FROM public.issues i
 JOIN public.device_units d ON d.id = i.device_unit_id
 JOIN public.products p ON p.id = d.product_id
@@ -269,13 +273,18 @@ CREATE TRIGGER issues_touch_trg BEFORE UPDATE ON public.issues FOR EACH ROW EXEC
 
 -- ---------- Create / edit a ticket in one call ---------------------------
 CREATE FUNCTION public.save_ticket(j JSONB) RETURNS TEXT LANGUAGE plpgsql SET search_path = '' AS $$
-DECLARE v_prod INT; v_cust INT; v_dev INT; v_code TEXT; v_other TEXT; v_no TEXT; v_route TEXT; v_hb TEXT; n INT := 0;
+DECLARE v_prod INT; v_cust INT; v_dev INT; v_code TEXT; v_other TEXT; v_no TEXT; v_route TEXT; v_hb TEXT; v_is_app BOOLEAN; v_technician_name TEXT; v_technician_email TEXT; v_date_extracted DATE; n INT := 0;
 BEGIN
   IF public.app_role() IS NULL OR public.app_role() NOT IN ('Admin','Engineer') THEN RAISE EXCEPTION 'You do not have permission to save tickets'; END IF;
   v_prod := NULLIF(j->>'product_id','')::INT;
   IF v_prod IS NULL OR NOT EXISTS (SELECT 1 FROM public.products WHERE id = v_prod) THEN RAISE EXCEPTION 'Choose the product'; END IF;
+  SELECT product_type = 'App' INTO v_is_app FROM public.products WHERE id = v_prod;
   IF NULLIF(trim(j->>'serial'),'') IS NULL THEN RAISE EXCEPTION 'Enter the serial number'; END IF;
   IF NULLIF(trim(j->>'description'),'') IS NULL THEN RAISE EXCEPTION 'Write what the customer reported'; END IF;
+  v_technician_name := CASE WHEN v_is_app THEN NULLIF(trim(j->>'technician_name'),'') END;
+  v_technician_email := CASE WHEN v_is_app THEN NULLIF(trim(j->>'technician_email'),'') END;
+  IF v_technician_email IS NOT NULL AND v_technician_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' THEN RAISE EXCEPTION 'Enter a valid technician email address'; END IF;
+  v_date_extracted := CASE WHEN v_is_app THEN NULLIF(trim(j->>'date_extracted'),'')::DATE END;
   v_code := NULLIF(j->>'issue_code',''); v_other := NULLIF(trim(j->>'issue_other'),'');
   IF v_code IS NOT NULL THEN SELECT handled_by INTO v_hb FROM public.issue_library WHERE code = v_code;
     IF NOT FOUND THEN v_code := NULL; END IF; END IF;
@@ -307,11 +316,12 @@ BEGIN
       n := n + 1; IF n > 20 THEN RAISE EXCEPTION 'Could not create a ticket number'; END IF;
     END LOOP;
     v_route := CASE WHEN v_hb IN ('Patient','Clinician','Patient / clinician') THEN 'advice' ELSE 'repair' END;
-    INSERT INTO public.issues (ticket_no, device_unit_id, issue_code, issue_other, description, priority, route, status, spare_part)
-    VALUES (v_no, v_dev, v_code, CASE WHEN v_code IS NULL THEN v_other END, trim(j->>'description'),
+    INSERT INTO public.issues (ticket_no, device_unit_id, issue_code, issue_other, technician_name, technician_email, date_extracted, description, priority, route, status, spare_part)
+    VALUES (v_no, v_dev, v_code, CASE WHEN v_code IS NULL THEN v_other END, v_technician_name, v_technician_email, v_date_extracted, trim(j->>'description'),
             COALESCE(NULLIF(j->>'priority',''), 'Normal'), v_route, 'Open', 'None');
   ELSE
     UPDATE public.issues SET device_unit_id = v_dev, issue_code = v_code, issue_other = CASE WHEN v_code IS NULL THEN v_other END,
+      technician_name = v_technician_name, technician_email = v_technician_email, date_extracted = v_date_extracted,
       description = trim(j->>'description'), priority = COALESCE(NULLIF(j->>'priority',''), 'Normal'), last_note = 'Details edited'
     WHERE ticket_no = v_no;
     IF NOT FOUND THEN RAISE EXCEPTION 'Ticket % not found', v_no; END IF;
