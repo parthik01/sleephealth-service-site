@@ -709,20 +709,6 @@
       background: rgba(255, 255, 255, .26)
     }
 
-    .meril {
-      padding: 0 8px
-    }
-
-    .meril img {
-      height: 24px;
-      display: block
-    }
-
-    .meril .txt {
-      font-weight: 600;
-      font-size: 15px
-    }
-
     .credit {
       padding: 0 8px;
       font-size: 11px;
@@ -910,16 +896,6 @@
     .avatar {
       background: #1a9d8b;
       box-shadow: none
-    }
-
-    .meril {
-      display: flex;
-      align-items: center;
-      gap: 8px
-    }
-
-    .meril img {
-      height: 20px
     }
 
     .credit {
@@ -1170,8 +1146,7 @@
         gap: 10px
       }
 
-      .sidefoot .credit,
-      .sidefoot .meril {
+      .sidefoot .credit {
         display: none
       }
 
@@ -1432,19 +1407,6 @@
       opacity: 1
     }
 
-    .topmeril {
-      position: relative;
-      justify-self: end;
-      z-index: 2
-    }
-
-    .topmeril img {
-      height: 30px;
-      width: 84px;
-      object-fit: contain;
-      display: block
-    }
-
     nav {
       flex: 1;
       flex-direction: row;
@@ -1479,15 +1441,6 @@
       margin: 0;
       flex-direction: row;
       align-items: flex-end
-    }
-
-    .sidefoot .meril {
-      display: none
-    }
-
-    .sidefoot .meril img {
-      height: 34px;
-      width: auto
     }
 
     .sidefoot .credit {
@@ -1669,7 +1622,7 @@
       display: flex;
       width: 100%;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 12px
     }
 
@@ -1678,15 +1631,6 @@
       height: 46px;
       object-fit: contain;
       filter: brightness(0) invert(1)
-    }
-
-    .authlogos .authmeril {
-      height: 34px;
-      width: 96px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 6px;
-      padding: 4px 8px
     }
 
     .authbrand .authtag {
@@ -1725,20 +1669,6 @@
         top: 10px;
         right: 74px;
         width: 110px
-      }
-
-      .topmeril {
-        position: absolute;
-        top: 12px;
-        right: 12px
-      }
-
-      .topmeril img {
-        height: 26px
-      }
-
-      .sidefoot .meril img {
-        height: 28px
       }
 
       nav {
@@ -1812,11 +1742,6 @@
         display: block
       }
 
-      .topmeril {
-        position: static;
-        margin: 0
-      }
-
       nav {
         order: 4;
         flex: 1 0 100%;
@@ -1886,8 +1811,7 @@
         order: 5
       }
 
-      .sidefoot .credit,
-      .sidefoot .meril {
+      .sidefoot .credit {
         display: none
       }
 
@@ -1940,11 +1864,6 @@
       nav a svg {
         width: 14px;
         height: 14px
-      }
-
-      .topmeril img {
-        width: 76px;
-        height: 30px
       }
 
       main {
@@ -2019,19 +1938,6 @@
         height: auto
       }
 
-      .authlogos .authmeril {
-        width: clamp(72px, 28vw, 96px);
-        height: auto
-      }
-    }
-
-    @media (max-width: 520px) {
-      .topmeril {
-        display: block;
-        order: 1;
-        margin-left: auto
-      }
-
     }
 
     @media (max-width: 420px) {
@@ -2097,11 +2003,8 @@
       </nav>
       <div class="sidefoot">
         <div class="who" id="who"></div>
-        <div class="meril"><img src="Meril_Logo_Color.svg" alt="Meril"
-            onerror="this.outerHTML='<span class=txt>Meril</span>'"></div>
         <div class="credit">Meril providing complete solutions for sleep health tech</div>
       </div>
-      <div class="topmeril"><img src="Meril_Logo_Color.svg" alt="Meril"></div>
     </aside>
     <div class="content">
       <div id="note" class="note" hidden></div>
@@ -2162,7 +2065,7 @@
         }
         function renderAuth() {
           const t = authMode;
-          view.innerHTML = `<div class="auth"><div class="authbrand"><div class="authlogos"><img class="authsleep" src="SleepHealth_Logo_Color.svg" alt="SleepHealth Solutions" onerror="this.outerHTML=\'<span class=txt>SleepHealth Solutions</span>\'"><img class="authmeril" src="Meril_Logo_Color.svg" alt="Meril"></div><div class="authtag">Engineered For Each Breath</div></div><div class="card"><h1 style="font-size:26px">${t === 'up' ? 'Create your password' : t === 'reset' ? 'Reset password' : 'Sign in'}</h1>
+          view.innerHTML = `<div class="auth"><div class="authbrand"><div class="authlogos"><img class="authsleep" src="SleepHealth_Logo_Color.svg" alt="SleepHealth Solutions" onerror="this.outerHTML=\'<span class=txt>SleepHealth Solutions</span>\'"></div><div class="authtag">Engineered For Each Breath</div></div><div class="card"><h1 style="font-size:26px">${t === 'up' ? 'Create your password' : t === 'reset' ? 'Reset password' : 'Sign in'}</h1>
   <p class="sub">${t === 'up' ? 'Use the work email your admin added to the team.' : t === 'reset' ? 'We will email you a link to set a new password.' : 'SleepHealth service team only.'}</p>
   <form id="authf" novalidate><label for="ae">Email</label><input id="ae" type="email" autocomplete="email" required>
   ${t !== 'reset' ? `<label for="ap" style="margin-top:10px">Password</label><input id="ap" type="password" autocomplete="${t === 'up' ? 'new-password' : 'current-password'}" minlength="8" required>` : ''}
