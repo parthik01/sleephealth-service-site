@@ -2199,7 +2199,8 @@
         }
         async function loadHist(id) {
           if (hist[id] || histError[id]) return; hist[id] = 'loading';
-          try {hist[id] = await q(sb.from('issue_updates').select('id,at,old_status,new_status,note,app_users(full_name)').eq('ticket_no', id).order('at')); delete histError[id]}
+          const actorFields = isAdmin() ? 'app_users(full_name,email)' : 'app_users(full_name)';
+          try {hist[id] = await q(sb.from('issue_updates').select(`id,user_id,at,old_status,new_status,note,${actorFields}`).eq('ticket_no', id).order('at')); delete histError[id]}
           catch (e) {hist[id] = []; histError[id] = e.message || String(e)}
           schedule()
         }
@@ -2309,14 +2310,22 @@
         function draft(t) {if (!dd[t.id]) dd[t.id] = {rootCause: t.rootCause, solution: t.solution, sparePart: t.sparePart, calibrationDone: t.calibrationDone, note: '', err: '', files: []}; return dd[t.id]}
         const needsChecks = t => t.route === 'repair' && checks.some(c => c.category_id === t.categoryId);
         const calParts = () => spares.filter(s => s.needs_calibration_after).map(s => s.name);
+        function actorHtml(h) {
+          const u = h && h.app_users, name = u && u.full_name || 'System', email = isAdmin() && u && u.email;
+          return `${esc(name)}${email ? ` · <a href="mailto:${esc(email)}">${esc(email)}</a>` : ''}`
+        }
+        function emailHtml(email) {
+          return isAdmin() && email ? ` · <a href="mailto:${esc(email)}">${esc(email)}</a>` : ''
+        }
         function renderTicket(id) {
           const t = tickets.find(x => x.id === id); if (!t) {view.innerHTML = `<h1>Ticket not found</h1><p class="sub"><a href="#tickets">Back to tickets</a></p>`; return }
           const d = draft(t), L = lib(t.issueCode); loadHist(id); loadPhotos(t); const H = Array.isArray(hist[id]) ? hist[id] : null;
           const creatorEvent = H && H.find(h => h.note === 'Ticket created');
-          const creator = team.find(u => String(u.id) === String(t.createdBy));
-          const createdBy = creator && creator.full_name || (creatorEvent && creatorEvent.app_users && creatorEvent.app_users.full_name) || 'Not recorded';
+          const creator = team.find(u => String(u.id) === String(t.createdBy)) || (creatorEvent && creatorEvent.app_users);
+          const createdBy = creator && creator.full_name || 'Not recorded';
+          const creatorEmail = creator && creator.email || '';
+          const finishEvent = H && H.slice().reverse().find(h => h.new_status === 'Resolved' || h.new_status === 'Closed');
           const latestEvent = H && H.length ? H[H.length - 1] : null;
-          const latestActor = latestEvent && latestEvent.app_users && latestEvent.app_users.full_name || 'System';
           view.innerHTML = `<p style="margin:0 0 6px"><a href="#tickets">← All tickets</a></p>
   <div class="row" style="justify-content:space-between"><div><h1 class="mono">${esc(t.id)}</h1><div class="row"><span class="pill ${sCls(t.status)}">${esc(t.status)}</span><span class="pill p-${t.route}">${t.route === 'advice' ? 'Patient / doctor advice' : 'Repair'}</span>${t.deleted ? '<span class="pill s-Closed">Removed</span>' : ''}<span class="sub" style="margin:0;font-size:14px">${esc(t.priority)} priority · opened ${esc(fmt(t.createdAt))}</span></div></div>
   ${canWrite() && !t.deleted ? `<a class="btn alt" href="#edit-${esc(t.id)}">Edit details</a>` : ''}</div>
@@ -2327,9 +2336,9 @@
     ${canWrite() && !t.deleted ? `<div style="margin-top:10px"><input type="file" id="tfiles" data-id="${esc(t.id)}" accept="image/*" multiple aria-label="Add photos"></div>` : ''}</div>
    <div class="card"><h2>Customer and device</h2><table><tbody>${[['Category', t.category], ['Product', t.product], ['Serial no.', t.serial], ['Version', t.version], ['Install date', t.installDate], ['Warranty till', t.warrantyTill], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]].filter(r => r[1]).map(r => `<tr><th style="width:40%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
   </div><div>
-   ${isAdmin() ? `<div class="card"><h2>Audit summary</h2><p><b>Created by:</b> ${esc(createdBy)}</p><p class="when">Created ${esc(fmt(t.createdAt))}</p>${latestEvent ? `<p><b>Latest action:</b> ${esc(latestEvent.note || (latestEvent.new_status ? 'Status changed' : 'Ticket updated'))}</p><p class="when">${esc(latestActor)} · ${esc(fmt(latestEvent.at))}</p>` : ''}</div>` : ''}
+   ${isAdmin() ? `<div class="card"><h2>Audit summary</h2><p><b>Created by:</b> ${esc(createdBy)}${emailHtml(creatorEmail)}</p><p class="when">Created ${esc(fmt(t.createdAt))}</p>${finishEvent ? `<p><b>Last finished by:</b> ${actorHtml(finishEvent)}</p><p class="when">${esc(finishEvent.new_status)} · ${esc(fmt(finishEvent.at))}</p>` : ''}${latestEvent ? `<p><b>Latest action:</b> ${esc(latestEvent.note || (latestEvent.new_status ? 'Status changed' : 'Ticket updated'))}</p><p class="when">${actorHtml(latestEvent)} · ${esc(fmt(latestEvent.at))}</p>` : ''}</div>` : ''}
    ${actionsHtml(t, d)}
-   <div class="card"><h2>${isAdmin() ? 'Audit trail' : 'History'}</h2>${histError[id] ? `<div class="err">Could not load ticket history: ${esc(histError[id])}</div>` : H ? H.length ? `<ul class="hist">${[...H].reverse().map(h => `<li>${h.new_status ? `<span class="pill ${sCls(h.new_status)}">${esc(h.new_status)}</span> ` : ''}${esc(h.note || '')}<div class="when">${esc((h.app_users && h.app_users.full_name) || 'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>` : '<p class="sub">No activity recorded yet.</p>' : '<p class="sub">Loading…</p>'}
+   <div class="card"><h2>${isAdmin() ? 'Audit trail' : 'History'}</h2>${histError[id] ? `<div class="err">Could not load ticket history: ${esc(histError[id])}</div>` : H ? H.length ? `<ul class="hist">${[...H].reverse().map(h => `<li>${h.new_status ? `<span class="pill ${sCls(h.new_status)}">${esc(h.new_status)}</span> ` : ''}${esc(h.note || '')}<div class="when">${actorHtml(h)} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>` : '<p class="sub">No activity recorded yet.</p>' : '<p class="sub">Loading…</p>'}
    ${canWrite() && !t.deleted ? `<div style="margin-top:10px"><label for="dnote">Add a note</label><textarea id="dnote" data-f="note">${esc(d.note)}</textarea><button class="btn alt sm" style="margin-top:8px" data-act="note" data-id="${esc(t.id)}">Add note</button></div>` : ''}</div>
    ${isAdmin() ? `<div class="card">${t.deleted ? `<button class="btn alt" data-act="restore" data-id="${esc(t.id)}">Restore ticket</button>` : `<button class="btn warn" data-act="remove" data-id="${esc(t.id)}">Remove ticket</button><div class="sub" style="font-size:13px;margin:6px 0 0">Removed tickets are hidden, never erased.</div>`}</div>` : ''}
   </div></div>`}
