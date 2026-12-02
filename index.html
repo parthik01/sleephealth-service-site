@@ -2162,7 +2162,11 @@
     }
   </style>
   <script>new MutationObserver(() => {for (const c of document.querySelectorAll('.stack td:not([data-l])')) {let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''} }).observe(document, {childList: true, subtree: true})</script>
-</head>
+<style>
+.ccr .card{margin:12px 0}.ccr-toolbar{flex-wrap:wrap;margin:12px 0}.ccr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}.ccr-grid label{display:block}.ccr-grid label input,.ccr-grid label select,.ccr-grid label textarea{margin-top:6px}.ccr-grid input[type=checkbox]{width:auto;min-height:0}.ccr-pre{white-space:pre-wrap;overflow-wrap:anywhere}.ccr-overdue{background:#fff0ec}.ccr-error:empty{display:none}.ccr-table{overflow:auto}.ccr-audit details{border-bottom:1px solid #ddd;padding:10px 0}#ccr-print-report{display:none}
+@media(max-width:700px){.ccr-table table,.ccr-table tbody,.ccr-table tr,.ccr-table td{display:block;width:100%}.ccr-table thead{display:none}.ccr-table tr{border:1px solid #ddd;border-radius:10px;padding:12px;margin:12px 0}.ccr-table td{display:flex;gap:12px;justify-content:space-between;overflow-wrap:anywhere}.ccr-table td:before{content:attr(data-label);font-weight:600;flex:0 0 38%}.ccr .row{flex-wrap:wrap}}
+@media print{body:has(#ccr-print-report)>*:not(#ccr-print-report){display:none!important}#ccr-print-report{display:block!important;background:white;color:#222;padding:15mm}#ccr-print-report h2{break-after:avoid;color:#007b66}#ccr-print-report p{white-space:pre-wrap;overflow-wrap:anywhere} }
+</style></head>
 
 <body class="out">
   <div class="shell">
@@ -2176,6 +2180,7 @@
         <div class="tag">Engineered For Each Breath</div>
       </div>
       <nav id="nav" hidden>
+<a href="#complaints" data-r="complaints"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h6"/></svg><span>Complaints</span></a>
         <a href="#tickets" data-r="tickets"><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 6h16M4 12h16M4 18h10" />
           </svg><span>Tickets</span></a>
@@ -2213,6 +2218,8 @@
   </div>
 
   <script src="config.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="ccr.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script>
       (function () {
@@ -2454,7 +2461,7 @@
 
         /* ---------- Routing / render ---------- */
         function route() {
-          const h = location.hash.slice(1); if (h.startsWith('t-')) return {name: 'ticket', id: h.slice(2)}; if (h.startsWith('edit-')) return {name: 'new', id: h.slice(5)};
+          const h = location.hash.slice(1); if (/^complaints(?:-|$)|^complaint-/.test(h)) return {name:'complaints',id:h}; if (h.startsWith('t-')) return {name: 'ticket', id: h.slice(2)}; if (h.startsWith('edit-')) return {name: 'new', id: h.slice(5)};
           if (['new', 'library', 'products', 'team'].includes(h)) return {name: h}; return {name: 'tickets'}
         }
         function schedule() {const a = document.activeElement; if (a && view.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) {pending = true; return } render()}
@@ -2463,7 +2470,7 @@
           pending = false; if (!me) return; const r = route();
           for (const a of document.querySelectorAll('#nav a')) a.classList.toggle('on', a.dataset.r === (r.name === 'ticket' ? 'tickets' : r.name));
           if (!loaded) {view.innerHTML = '<p class="sub">Loading tickets…</p>'; return }
-          if (r.name === 'new') return renderForm(r.id); if (r.name === 'ticket') return renderTicket(r.id); if (r.name === 'library') return renderLibrary();
+          if (r.name === 'complaints') { if (!window.CCR) {view.textContent='Complaint module could not load';return} if (view.querySelector('.ccr')?.dataset.route===r.id) return; window.CCR.show({sb,view,canWrite,isAdmin},r.id); if(view.querySelector('.ccr'))view.querySelector('.ccr').dataset.route=r.id; return } if (r.name === 'new') return renderForm(r.id); if (r.name === 'ticket') return renderTicket(r.id); if (r.name === 'library') return renderLibrary();
           if (r.name === 'products') return renderProducts(); if (r.name === 'team' && isAdmin()) return renderTeam(); return renderList()
         }
         const lib = c => library.find(l => l.code === c);
