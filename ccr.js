@@ -10,7 +10,7 @@ const fields=[
 const cats=['Technical','Mechanical','Electrical','Software','Packaging','Pressure Control'];
 const statuses=['Open – Awaiting Device','Open – Under Investigation','CAPA in Progress','Pending Verification','Closed','Rejected/Invalid'];
 const closed=r=>statuses.slice(4).includes(r.status);
-const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const days=(a,b)=>a&&b?Math.round((Date.parse(b)-Date.parse(a))/86400000):null;
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const similar=(a,b)=>{a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;const x=new Set(a.split(' ')),y=new Set(b.split(' '));return [...x].filter(t=>y.has(t)).length/new Set([...x,...y]).size>=0.65};
@@ -23,7 +23,7 @@ const btn=(label,fn)=>{const b=document.createElement('button');b.className='btn
 function error(e){if(activeRoot?.isConnected){const el=activeRoot.querySelector('.ccr-error');if(el)el.textContent=e.message||String(e)}}
 async function query(q){const {data,error}=await q;if(error)throw error;return data}
 async function all(table,sort){let out=[];for(let i=0;;i+=500){let page=await query(ctx.sb.from(table).select('*').order(sort).range(i,i+499));out.push(...page);if(page.length<500)return out}}
-function root(title){ctx.view.innerHTML='<section class="ccr"><div class="row" style="justify-content:space-between"><h1>'+esc(title)+'</h1><a href="#complaints">All complaints</a></div><div class="ccr-error err" role="alert"></div><div class="ccr-toolbar row"></div><div class="ccr-body"></div></section>';activeRoot=ctx.view.firstElementChild;return activeRoot.querySelector('.ccr-body')}
+function root(title){ctx.view.innerHTML='<section class="ccr"><div class="row" style="justify-content:space-between"><h1>'+esc(title)+'</h1><a href="#complaints">All complaints</a></div><div class="ccr-error err" role="alert"></div><div class="ccr-toolbar row"></div><div class="ccr-body"></div></section>';activeRoot=ctx.view.firstElementChild;activeRoot.dataset.route=location.hash.slice(1);return activeRoot.querySelector('.ccr-body')}
 function toolbar(label,fn){activeRoot.querySelector('.ccr-toolbar').append(btn(label,fn))}
 function go(hash){location.hash=hash}
 function badge(s){let colors={'Critical':'#b91c1c','Major':'#b45309','Minor':'#806000','Closed':'#08794d','To be assessed':'#62666c'};return '<span class="pill" style="color:white;background:'+(colors[s]||'#176a87')+'">'+esc(s)+'</span>'}
