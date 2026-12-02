@@ -20,7 +20,8 @@
       "meril-logo.png",
       "Meril_Logo_Color.svg",
       "SleepHealth_Logo_Color.png",
-      "SleepHealth_Logo_Color.svg"
+      "SleepHealth_Logo_Color.svg",
+      "ccr.js"
     ],
     "win": {
       "target": [
