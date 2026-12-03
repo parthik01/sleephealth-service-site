@@ -17,7 +17,9 @@ function createWindow() {
 
   window.loadFile(path.join(__dirname, "index.html"));
   window.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    if (url.startsWith("https://")) {
+      void shell.openExternal(url).catch(error => console.error("Could not open the link:", error.message));
+    }
     return { action: "deny" };
   });
 }
