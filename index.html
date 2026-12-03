@@ -2283,7 +2283,7 @@
         function renderRecovery() {view.innerHTML = `<div class="auth card"><h2>Set a new password</h2><form id="recf" novalidate><label for="np">New password (8+ characters)</label><input id="np" type="password" autocomplete="new-password" minlength="8"><button class="btn" style="margin-top:12px" type="submit">Save password</button>${authMsg ? `<div class="err">${esc(authMsg)}</div>` : ''}</form></div>`}
 
         /* ---------- Data ---------- */
-        const TSEL_LEGACY = 'ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_by,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id,product_type),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
+        const TSEL_LEGACY = '*,ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_by,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id,product_type),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
         const TSEL = TSEL_LEGACY.replace('issue_other,', 'issue_other,technician_name,technician_email,date_extracted,');
         let appFieldsAvailable = null;
         function missingAppFieldsError(error) {
@@ -2295,7 +2295,7 @@
         function norm(r) {
           const d = r.device_units || {}, p = d.products || {}, c = d.customers || {}; const ch = {}; for (const x of r.check_results || []) ch[x.check_code] = x.result;
           return {
-            id: r.ticket_no, category: catName(p.category_id), categoryId: p.category_id, product: p.name || '', productId: p.id, productType: p.product_type || 'Device', serial: d.serial_no || '', version: d.version || '', installDate: d.install_date || '', warrantyTill: d.warranty_till || '',
+            complaint: Object.fromEntries(complaintFields.map(([key]) => [key, r[key] || ''])), registerNo: r.register_no, id: r.ticket_no, category: catName(p.category_id), categoryId: p.category_id, product: p.name || '', productId: p.id, productType: p.product_type || 'Device', serial: d.serial_no || '', version: d.version || '', installDate: d.install_date || '', warrantyTill: d.warranty_till || '',
             customerName: c.name || '', phone: c.phone || '', city: c.city || '', dealer: c.dealer_or_doctor || '', technicianName: r.technician_name || '', technicianEmail: r.technician_email || '', dateExtracted: r.date_extracted || '', issueCode: r.issue_code || '', issueOther: r.issue_other || '', description: r.description || '', priority: r.priority, route: r.route, status: r.status,
             rootCause: r.root_cause || '', solution: r.solution || '', sparePart: r.spare_part || 'None', calibrationDone: !!r.calibration_done, deleted: !!r.is_deleted, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at, closedAt: r.closed_at, checks: ch,
             photos: (r.issue_photos || []).filter(x => !x.is_deleted).map(x => x.file_url)
@@ -2500,14 +2500,47 @@
   ${renderCommonIssues()}`
         }
 
-        function blankForm() {return {editId: null, categoryId: 2, productId: '', serial: '', customerName: '', phone: '', city: '', dealer: '', technicianName: '', technicianEmail: '', dateExtracted: '', installDate: '', warrantyTill: '', version: '', issueCode: '', issueOther: '', description: '', priority: 'Normal', files: [], err: {}}}
+        const complaintFields = [
+          ["model_no", "Model No.", "text"],
+          ["batch_lot_no", "Batch/Lot No.", "text"],
+          ["contact_email", "Contact email", "email"],
+          ["complaint_source", "Complaint source", ["Customer", "Sales", "Hospital", "Distributor"]],
+          ["complaint_category", "Complaint category", ["Technical", "Mechanical", "Electrical", "Software", "Packaging", "Pressure Control", "Other"]],
+          ["date_received", "Date of complaint", "date"],
+          ["date_occurred", "Date of occurrence", "date"],
+          ["severity", "Severity", ["To be assessed", "Critical", "Major", "Minor"]],
+          ["failure_mode", "Failure mode", "textarea"],
+          ["investigation", "Investigation", "textarea"],
+          ["root_cause", "Root cause", "textarea"],
+          ["solution", "Corrective action", "textarea"],
+          ["preventive_action", "Preventive action", "textarea"],
+          ["history_notes", "Complaint history register", "textarea"],
+          ["target_closure_date", "Target closure date", "date"],
+          ["authorised_person", "Authorised person", "text"],
+        ];
+        function complaintInputs(values) {
+          return complaintFields.map(([key, label, type]) => {
+            const value = values[key] || '';
+            let control;
+            if (Array.isArray(type)) {
+              const options = type.map(option => `<option ${option === value ? 'selected' : ''}>${esc(option)}</option>`);
+              control = `<select name="${key}"><option value="">Choose…</option>${options.join('')}</select>`;
+            } else if (type === 'textarea') {
+              control = `<textarea name="${key}">${esc(value)}</textarea>`;
+            } else {
+              control = `<input name="${key}" type="${type}" value="${esc(value)}">`;
+            }
+            return `<label>${esc(label)}${control}</label>`;
+          }).join('');
+        }
+        function blankForm() {return {date_received: new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Kolkata"}).format(new Date()), editId: null, categoryId: 2, productId: '', serial: '', customerName: '', phone: '', city: '', dealer: '', technicianName: '', technicianEmail: '', dateExtracted: '', installDate: '', warrantyTill: '', version: '', issueCode: '', issueOther: '', description: '', priority: 'Normal', files: [], err: {}}}
         function appDeviceKey() {return 'APP-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 10).toUpperCase()}
         function renderForm(editId) {
           if (!canWrite()) {view.innerHTML = '<h1>New issue</h1><div class="empty">Your role can view tickets but not add them.</div>'; return }
           if (!form || form.editId !== (editId || null)) {
             form = blankForm(); if (editId) {
               const t = tickets.find(x => x.id === editId); if (!t) {view.innerHTML = '<p class="sub">Ticket not found.</p>'; return }
-              Object.assign(form, {editId, categoryId: t.categoryId, productId: String(t.productId), serial: t.serial, customerName: t.customerName, phone: t.phone, city: t.city, dealer: t.dealer, technicianName: t.technicianName, technicianEmail: t.technicianEmail, dateExtracted: t.dateExtracted, installDate: t.installDate, warrantyTill: t.warrantyTill, version: t.version, issueCode: t.issueCode || (t.issueOther ? '__other' : ''), issueOther: t.issueOther, description: t.description, priority: t.priority})
+              Object.assign(form, t.complaint, {editId, updatedAt: t.updatedAt, categoryId: t.categoryId, productId: String(t.productId), serial: t.serial, customerName: t.customerName, phone: t.phone, city: t.city, dealer: t.dealer, technicianName: t.technicianName, technicianEmail: t.technicianEmail, dateExtracted: t.dateExtracted, installDate: t.installDate, warrantyTill: t.warrantyTill, version: t.version, issueCode: t.issueCode || (t.issueOther ? '__other' : ''), issueOther: t.issueOther, description: t.description, priority: t.priority})
             }
           }
           const f = form, e = f.err; const prods = products.filter(p => p.category_id === f.categoryId && p.is_active); const libs = libFor(f.categoryId); const L = lib(f.issueCode); const isApp = catName(f.categoryId) === 'Apps / web';
@@ -2520,7 +2553,7 @@
    <div><label>Install date</label><input type="date" name="installDate" value="${esc(f.installDate)}"></div>
    <div><label>Warranty till</label><input type="date" name="warrantyTill" value="${esc(f.warrantyTill)}"></div>`}</div></div>
   <div class="card"><h2>Customer</h2><div class="grid2">
-   <div><label>Customer name</label><input name="customerName" value="${esc(f.customerName)}"></div><div><label>Phone</label><input name="phone" inputmode="tel" value="${esc(f.phone)}"></div>
+   <div><label>Customer / hospital name</label><input name="customerName" value="${esc(f.customerName)}"></div><div><label>Phone</label><input name="phone" inputmode="tel" value="${esc(f.phone)}"></div>
    <div><label>City</label><input name="city" value="${esc(f.city)}"></div><div><label>Dealer / doctor</label><input name="dealer" value="${esc(f.dealer)}"></div></div></div>
   ${isApp && appFieldsAvailable === false ? '<div class="err" role="status">Database upgrade required before Apps / web tickets can be saved. Run database_app_ticket_fields_upgrade.sql, then reload.</div>' : ''}
   ${isApp ? `<div class="card"><h2>Technician / extraction details</h2><div class="grid2">
@@ -2533,11 +2566,12 @@
    <select name="issueCode"><option value="">Choose…</option>${libs.map(l => `<option value="${esc(l.code)}" ${f.issueCode === l.code ? 'selected' : ''}>${esc(l.code)} · ${esc(l.problem)}</option>`).join('')}<option value="__other" ${f.issueCode === '__other' ? 'selected' : ''}>Other (not in library)</option></select>
    ${L ? `<div class="hint"><b>Likely cause:</b> ${esc(L.cause)}<br><b>Manual fix:</b> ${esc(L.solution)}<br><b>Handled by:</b> ${esc(L.handled_by)}</div>` : ''}
    ${f.issueCode === '__other' ? `<div style="margin-top:10px"><label class="req">Describe the issue type</label><input name="issueOther" value="${esc(f.issueOther)}"></div>` : ''}`}
-   <div style="margin-top:12px"><label class="req">${isApp ? 'Describe the app / website issue' : 'What the customer reported'}</label><textarea name="description" placeholder="${isApp ? 'What were you trying to do? What happened?' : ''}">${esc(f.description)}</textarea></div>
+   <div style="margin-top:12px"><label class="req">${isApp ? 'Describe the app / website issue' : 'Complaint description (what the customer reported)'}</label><textarea name="description" placeholder="${isApp ? 'What were you trying to do? What happened?' : ''}">${esc(f.description)}</textarea></div>
    ${renderIssueInsight(f)}
    <div class="grid2" style="margin-top:12px"><div><label>Priority</label><select name="priority">${['Low', 'Normal', 'High', 'Urgent'].map(p => `<option ${f.priority === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div></div>
    <div style="margin-top:12px"><label>Add photos</label><input type="file" id="files" accept="image/*" multiple><div class="sub" style="font-size:13px;margin:4px 0 0">${isApp ? 'App screenshots or website error messages.' : "Device, screen, mask or tubing. Avoid the patient's face."}</div>
    <div class="photos" style="margin-top:8px">${f.files.map((x, i) => `<img src="${x.url}" alt="New photo ${i + 1}">`).join('')}</div></div></div>
+  <div class="card"><h2>Complaint register details</h2><p class="sub">The ticket number is the complaint ID. The system assigns a register serial number on creation and records the actual closure date when the ticket is closed.</p><div class="grid2">${complaintInputs(f)}</div></div>
   ${e.save ? `<div class="err" style="margin-bottom:10px">${esc(e.save)}</div>` : ''}
   <div class="row"><button class="btn" type="submit" ${busy || isApp && appFieldsAvailable === false ? 'disabled' : ''}>${busy ? 'Saving…' : f.editId ? 'Save changes' : 'Create ticket'}</button><a class="btn alt" href="${f.editId ? '#t-' + esc(f.editId) : '#tickets'}" data-act="cancelform">Cancel</a></div></form>`
         }
@@ -2559,17 +2593,25 @@
           const f = form, isApp = catName(f.categoryId) === 'Apps / web'; if (isApp && !f.serial) f.serial = appDeviceKey(); f.err = {};
           if (isApp && appFieldsAvailable === false) {f.err.save = 'Database upgrade required before Apps / web tickets can be saved. Run database_app_ticket_fields_upgrade.sql, then reload.'; render(); return}
           if (isApp && f.technicianEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.technicianEmail.trim())) {f.err.save = 'Enter a valid technician email address.'; render(); return}
+          if (f.contact_email && !document.querySelector('#tform [name="contact_email"]').validity.valid) {f.err.save = 'Enter a valid contact email.'; render(); return}
           busy = true; render();
           try {
-            const no = await q(sb.rpc('save_ticket', {
+            const no = await q(sb.rpc('save_complaint_ticket', {
+              complaint: Object.fromEntries(complaintFields.map(([key]) => [key, f[key] || null])),
               j: {
-                ticket_no: f.editId, product_id: f.productId, serial: f.serial, customer_name: f.customerName, phone: f.phone, city: f.city, dealer: f.dealer,
+                ticket_no: f.editId, expected_updated_at: f.updatedAt, product_id: f.productId, serial: f.serial, customer_name: f.customerName, phone: f.phone, city: f.city, dealer: f.dealer,
                 version: f.version, install_date: isApp ? '' : f.installDate, warranty_till: isApp ? '' : f.warrantyTill, issue_code: isApp ? '' : f.issueCode === '__other' ? '' : f.issueCode, issue_other: isApp ? 'App / web issue' : f.issueCode === '__other' ? f.issueOther : '',
                 technician_name: isApp ? f.technicianName : '', technician_email: isApp ? f.technicianEmail : '', date_extracted: isApp ? f.dateExtracted : '',
                 description: f.description, priority: f.priority
               }
             }));
-            if (f.files.length) await uploadPhotos(no, f.files); await refreshTicket(no); form = null; busy = false; location.hash = '#t-' + no
+            // The ticket is committed even if a later photo upload fails.
+            let uploadError;
+            try { if (f.files.length) await uploadPhotos(no, f.files) } catch (error) { uploadError = error }
+            delete dd[no]; form = null; busy = false;
+            try { await refreshTicket(no) } catch (error) { note('Ticket ' + no + ' saved. Reload to view it.'); location.hash = '#tickets'; return }
+            if (uploadError) note('Ticket ' + no + ' saved. Check its photos before retrying an upload.');
+            location.hash = '#t-' + no
           }
           catch (e) {busy = false; f.err.save = e.message || 'Could not save.'; render()}
         }
@@ -2597,6 +2639,7 @@
           const infoRows = appTicket
             ? [['Category', t.category], ['Product', t.product], ['App version', t.version], ['Technician name', t.technicianName], ['Technician email ID', t.technicianEmail], ['Date extracted', t.dateExtracted], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]]
             : [['Category', t.category], ['Product', t.product], ['Serial no.', t.serial], ['Version', t.version], ['Install date', t.installDate], ['Warranty till', t.warrantyTill], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]];
+          infoRows.push(['Register Sr No.', t.registerNo], ['Complaint ID', t.id], ...complaintFields.map(([key, label]) => [label, t.complaint[key]]), ['Status', t.status], ['Actual closure date', t.closedAt ? fmt(t.closedAt) : '']);
           view.innerHTML = `<p style="margin:0 0 6px"><a href="#tickets">← All tickets</a></p>
   <div class="row" style="justify-content:space-between"><div><h1 class="mono">${esc(t.id)}</h1><div class="row"><span class="pill ${sCls(t.status)}">${esc(t.status)}</span><span class="pill p-${t.route}">${t.route === 'advice' ? 'Patient / doctor advice' : 'Repair'}</span>${t.deleted ? '<span class="pill s-Closed">Removed</span>' : ''}<span class="sub" style="margin:0;font-size:14px">${esc(t.priority)} priority · opened ${esc(fmt(t.createdAt))}</span></div></div>
   ${canWrite() && !t.deleted ? `<a class="btn alt" href="#edit-${esc(t.id)}">Edit details</a>` : ''}</div>
