@@ -290,14 +290,16 @@ BEGIN
     IF NOT FOUND THEN v_code := NULL; END IF; END IF;
   IF v_code IS NULL AND v_other IS NULL THEN RAISE EXCEPTION 'Choose an issue, or describe it under Other'; END IF;
 
-  SELECT id, customer_id INTO v_dev, v_cust FROM public.device_units WHERE product_id = v_prod AND serial_no = trim(j->>'serial');
-  IF v_cust IS NULL THEN
-    INSERT INTO public.customers (name, phone, city, dealer_or_doctor)
-    VALUES (NULLIF(trim(j->>'customer_name'),''), NULLIF(trim(j->>'phone'),''), NULLIF(trim(j->>'city'),''), NULLIF(trim(j->>'dealer'),''))
-    RETURNING id INTO v_cust;
-  ELSE
-    UPDATE public.customers SET name = NULLIF(trim(j->>'customer_name'),''), phone = NULLIF(trim(j->>'phone'),''),
-      city = NULLIF(trim(j->>'city'),''), dealer_or_doctor = NULLIF(trim(j->>'dealer'),'') WHERE id = v_cust;
+  SELECT id, customer_id INTO v_dev, v_cust FROM public.device_units WHERE product_id = v_prod AND serial_no = trim(j->>'serial') FOR UPDATE;
+  IF j ?| ARRAY['customer_name', 'phone', 'city', 'dealer'] THEN
+    IF v_cust IS NULL THEN
+      INSERT INTO public.customers (name, phone, city, dealer_or_doctor)
+      VALUES (NULLIF(trim(j->>'customer_name'),''), NULLIF(trim(j->>'phone'),''), NULLIF(trim(j->>'city'),''), NULLIF(trim(j->>'dealer'),''))
+      RETURNING id INTO v_cust;
+    ELSE
+      UPDATE public.customers SET name = NULLIF(trim(j->>'customer_name'),''), phone = NULLIF(trim(j->>'phone'),''),
+        city = NULLIF(trim(j->>'city'),''), dealer_or_doctor = NULLIF(trim(j->>'dealer'),'') WHERE id = v_cust;
+    END IF;
   END IF;
   IF v_dev IS NULL THEN
     INSERT INTO public.device_units (product_id, serial_no, customer_id, version, install_date, warranty_till)

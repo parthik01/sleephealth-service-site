@@ -2534,14 +2534,14 @@
             return `<label>${esc(label)}${control}</label>`;
           }).join('');
         }
-        function blankForm() {return {date_received: new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Kolkata"}).format(new Date()), editId: null, categoryId: 2, productId: '', serial: '', customerName: '', phone: '', city: '', dealer: '', technicianName: '', technicianEmail: '', dateExtracted: '', installDate: '', warrantyTill: '', version: '', issueCode: '', issueOther: '', description: '', priority: 'Normal', files: [], err: {}}}
+        function blankForm() {return {date_received: new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Kolkata"}).format(new Date()), editId: null, categoryId: 2, productId: '', serial: '', technicianName: '', technicianEmail: '', dateExtracted: '', installDate: '', warrantyTill: '', version: '', issueCode: '', issueOther: '', description: '', priority: 'Normal', files: [], err: {}}}
         function appDeviceKey() {return 'APP-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 10).toUpperCase()}
         function renderForm(editId) {
           if (!canWrite()) {view.innerHTML = '<h1>New issue</h1><div class="empty">Your role can view tickets but not add them.</div>'; return }
           if (!form || form.editId !== (editId || null)) {
             form = blankForm(); if (editId) {
               const t = tickets.find(x => x.id === editId); if (!t) {view.innerHTML = '<p class="sub">Ticket not found.</p>'; return }
-              Object.assign(form, t.complaint, {separateFailureMode: Boolean(t.issueOther && t.complaint.failure_mode && t.issueOther !== t.complaint.failure_mode), editId, updatedAt: t.updatedAt, categoryId: t.categoryId, productId: String(t.productId), serial: t.serial, customerName: t.customerName, phone: t.phone, city: t.city, dealer: t.dealer, technicianName: t.technicianName, technicianEmail: t.technicianEmail, dateExtracted: t.dateExtracted, installDate: t.installDate, warrantyTill: t.warrantyTill, version: t.version, issueCode: t.issueCode || (t.issueOther ? '__other' : ''), issueOther: t.issueOther, description: t.description, priority: t.priority})
+              Object.assign(form, t.complaint, {separateFailureMode: Boolean(t.issueOther && t.complaint.failure_mode && t.issueOther !== t.complaint.failure_mode), editId, updatedAt: t.updatedAt, categoryId: t.categoryId, productId: String(t.productId), serial: t.serial, technicianName: t.technicianName, technicianEmail: t.technicianEmail, dateExtracted: t.dateExtracted, installDate: t.installDate, warrantyTill: t.warrantyTill, version: t.version, issueCode: t.issueCode || (t.issueOther ? '__other' : ''), issueOther: t.issueOther, description: t.description, priority: t.priority})
             }
           }
           const f = form, e = f.err; const prods = products.filter(p => p.category_id === f.categoryId && p.is_active); const libs = libFor(f.categoryId); const L = lib(f.issueCode); const isApp = catName(f.categoryId) === 'Apps / web';
@@ -2554,9 +2554,6 @@
    <div><label>Firmware / app version</label><input name="version" value="${esc(f.version)}"></div>
    <div><label>Install date</label><input type="date" name="installDate" value="${esc(f.installDate)}"></div>
    <div><label>Warranty till</label><input type="date" name="warrantyTill" value="${esc(f.warrantyTill)}"></div>`}</div></div>
-  <div class="card"><h2>Customer</h2><div class="grid2">
-   <div><label>Customer / hospital name</label><input name="customerName" value="${esc(f.customerName)}"></div><div><label>Phone</label><input name="phone" inputmode="tel" value="${esc(f.phone)}"></div>
-   <div><label>City</label><input name="city" value="${esc(f.city)}"></div><div><label>Dealer / doctor</label><input name="dealer" value="${esc(f.dealer)}"></div></div></div>
   ${isApp && appFieldsAvailable === false ? '<div class="err" role="status">Database upgrade required before Apps / web tickets can be saved. Run database_app_ticket_fields_upgrade.sql, then reload.</div>' : ''}
   ${isApp ? `<div class="card"><h2>Technician / extraction details</h2><div class="grid2">
    <div><label>Technician name</label><input name="technicianName" value="${esc(f.technicianName)}" autocomplete="name"></div>
@@ -2605,7 +2602,7 @@
             const no = await q(sb.rpc('save_complaint_ticket', {
               complaint: Object.fromEntries(complaintFields.map(([key]) => [key, f[key] || null])),
               j: {
-                ticket_no: f.editId, expected_updated_at: f.updatedAt, product_id: f.productId, serial: f.serial, customer_name: f.customerName, phone: f.phone, city: f.city, dealer: f.dealer,
+                ticket_no: f.editId, expected_updated_at: f.updatedAt, product_id: f.productId, serial: f.serial,
                 version: f.version, install_date: isApp ? '' : f.installDate, warranty_till: isApp ? '' : f.warrantyTill, issue_code: isApp ? '' : f.issueCode === '__other' ? '' : f.issueCode, issue_other: isApp ? 'App / web issue' : f.issueCode === '__other' ? f.issueOther : '',
                 technician_name: isApp ? f.technicianName : '', technician_email: isApp ? f.technicianEmail : '', date_extracted: isApp ? f.dateExtracted : '',
                 description: f.description, priority: f.priority
