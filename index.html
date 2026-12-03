@@ -2179,7 +2179,6 @@
         <div class="tag">Engineered For Each Breath</div>
       </div>
       <nav id="nav" hidden>
-<a href="#complaints" data-r="complaints"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h6"/></svg><span>Complaints</span></a>
         <a href="#tickets" data-r="tickets"><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 6h16M4 12h16M4 18h10" />
           </svg><span>Tickets</span></a>
@@ -2436,7 +2435,19 @@
               rows = await q(sb.from('issues').select(TSEL_LEGACY).order('updated_at', {ascending: false}).limit(2000))
             }
           }
-          tickets = rows.map(norm)
+          const imported = [];
+          for (let offset = 0;; offset += 500) {
+            const page = await q(sb.from('complaints').select('id,complaint_id,product_name,serial_number,customer_name,contact_phone,description,failure_mode,status,is_archived,is_draft,updated_at').order('id').range(offset, offset + 499));
+            imported.push(...page.map(c => ({
+              id: c.complaint_id, complaintRecordId: c.id, product: c.product_name,
+              category: catName(products.find(p => p.name === c.product_name || p.name.includes(c.product_name))?.category_id),
+              serial: c.serial_number, customerName: c.customer_name, phone: c.contact_phone,
+              issueOther: c.failure_mode || c.description || (c.is_draft ? 'Incomplete issue' : ''),
+              status: c.status, deleted: c.is_archived, updatedAt: c.updated_at
+            })));
+            if (page.length < 500) break;
+          }
+          tickets = [...rows.map(norm), ...imported].sort((a,b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
         }
         async function loadTeam() {team = await q(sb.from('app_users').select('id,full_name,email,role,is_active,auth_user_id').order('full_name'))}
         async function refreshTicket(id) {
@@ -2460,16 +2471,24 @@
 
         /* ---------- Routing / render ---------- */
         function route() {
-          const h = location.hash.slice(1); if (/^complaints(?:-|$)|^complaint-/.test(h)) return {name:'complaints',id:h}; if (h.startsWith('t-')) return {name: 'ticket', id: h.slice(2)}; if (h.startsWith('edit-')) return {name: 'new', id: h.slice(5)};
+          const h = location.hash.slice(1); if (/^complaint-(?:edit-)?\d+$/.test(h)) return {name:'imported',id:h}; if (h.startsWith('t-')) return {name: 'ticket', id: h.slice(2)}; if (h.startsWith('edit-')) return {name: 'new', id: h.slice(5)};
           if (['new', 'library', 'products', 'team'].includes(h)) return {name: h}; return {name: 'tickets'}
         }
         function schedule() {const a = document.activeElement; if (a && view.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) {pending = true; return } render()}
         document.addEventListener('focusout', () => setTimeout(() => {if (!pending) return; const a = document.activeElement; if (!(a && view.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) {pending = false; render()} }, 150));
         function render() {
           pending = false; if (!me) return; const r = route();
-          for (const a of document.querySelectorAll('#nav a')) a.classList.toggle('on', a.dataset.r === (r.name === 'ticket' ? 'tickets' : r.name));
+          for (const a of document.querySelectorAll('#nav a')) a.classList.toggle('on', a.dataset.r === (['ticket','imported'].includes(r.name) ? 'tickets' : r.name));
           if (!loaded) {view.innerHTML = '<p class="sub">Loading tickets…</p>'; return }
-          if (r.name === 'complaints') { if (!window.CCR) {view.textContent='Complaint module could not load';return} if (view.querySelector('.ccr')?.dataset.route===r.id) return; window.CCR.show({sb,view,canWrite,isAdmin},r.id); if(view.querySelector('.ccr'))view.querySelector('.ccr').dataset.route=r.id; return } if (r.name === 'new') return renderForm(r.id); if (r.name === 'ticket') return renderTicket(r.id); if (r.name === 'library') return renderLibrary();
+          const imported = r.name === 'ticket' && tickets.find(t => t.id === r.id && t.complaintRecordId);
+          if (r.name === 'imported' || imported) {
+            if (!window.CCR) { view.textContent = 'Ticket details could not load'; return }
+            const hash = location.hash.slice(1);
+            if (view.querySelector('.ccr')?.dataset.route === hash) return;
+            window.CCR.show({sb,view,canWrite,isAdmin,loadTickets}, imported ? 'complaint-' + imported.complaintRecordId : r.id);
+            return
+          }
+          if (r.name === 'new') return renderForm(r.id); if (r.name === 'ticket') return renderTicket(r.id); if (r.name === 'library') return renderLibrary();
           if (r.name === 'products') return renderProducts(); if (r.name === 'team' && isAdmin()) return renderTeam(); return renderList()
         }
         const lib = c => library.find(l => l.code === c);
@@ -2484,7 +2503,7 @@
           view.innerHTML = `<div class="row" style="justify-content:space-between"><div><h1>Service tickets</h1><p class="sub" style="margin:0">${live.length} active ticket${live.length === 1 ? '' : 's'}</p></div>
   <div class="row"><button class="btn alt" data-act="csv">Download CSV</button>${canWrite() ? '<a class="btn" href="#new">+ New issue</a>' : ''}</div></div>
   ${appFieldsAvailable === false ? '<div class="err" role="status" style="margin:12px 0">Database upgrade required for Apps / web technician fields. Existing tickets are available, but Apps / web tickets cannot be saved until database_app_ticket_fields_upgrade.sql is applied.</div>' : ''}
-  <div class="stats">${STATUSES.map(s => `<button class="stat ${filter.status === s ? 'on' : ''}" data-act="fstatus" data-v="${s}"><div class="n">${count(s)}</div><span class="pill ${sCls(s)}">${s}</span></button>`).join('')}</div>
+  <div class="stats">${[...new Set([...STATUSES, ...live.map(t => t.status)])].map(s => `<button class="stat ${filter.status === s ? 'on' : ''}" data-act="fstatus" data-v="${s}"><div class="n">${count(s)}</div><span class="pill ${sCls(s)}">${s}</span></button>`).join('')}</div>
   <div class="row" style="margin-bottom:14px"><input id="fq" placeholder="Search ticket, app version / serial, customer or phone" value="${esc(filter.q)}" style="flex:2 1 260px">
   <select id="fcat" style="flex:1 1 160px"><option value="">All categories</option>${cats.map(c => `<option ${filter.cat === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
   ${isAdmin() ? `<label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="fdel" style="width:auto;min-height:0" ${filter.deleted ? 'checked' : ''}> Removed tickets</label>` : ''}</div>
@@ -2566,10 +2585,11 @@
    ${f.issueCode === '__other' ? `<div style="margin-top:10px"><label class="req">${sharedFailureMode ? 'Failure mode / issue type' : 'Issue type'}</label><input name="issueOther" value="${esc(sharedFailureMode ? f.failure_mode || f.issueOther : f.issueOther)}"></div>` : ''}`}
    <div style="margin-top:12px"><label class="req">${isApp ? 'Describe the app / website issue' : 'Complaint description (what the customer reported)'}</label><textarea name="description" placeholder="${isApp ? 'What were you trying to do? What happened?' : ''}">${esc(f.description)}</textarea></div>
    ${renderIssueInsight(f)}
+   <div class="grid2" style="margin-top:12px">${complaintInputs(f, sharedFailureMode)}</div>
    <div class="grid2" style="margin-top:12px"><div><label>Priority</label><select name="priority">${['Low', 'Normal', 'High', 'Urgent'].map(p => `<option ${f.priority === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div></div>
    <div style="margin-top:12px"><label>Add photos</label><input type="file" id="files" accept="image/*" multiple><div class="sub" style="font-size:13px;margin:4px 0 0">${isApp ? 'App screenshots or website error messages.' : "Device, screen, mask or tubing. Avoid the patient's face."}</div>
    <div class="photos" style="margin-top:8px">${f.files.map((x, i) => `<img src="${x.url}" alt="New photo ${i + 1}">`).join('')}</div></div></div>
-  <div class="card"><h2>Complaint register details</h2><p class="sub">The ticket number is the complaint ID. The system assigns a register serial number on creation and records the actual closure date when the ticket is closed.</p><div class="grid2">${complaintInputs(f, sharedFailureMode)}</div></div>
+
   ${e.save ? `<div class="err" style="margin-bottom:10px">${esc(e.save)}</div>` : ''}
   <div class="row"><button class="btn" type="submit" ${busy || isApp && appFieldsAvailable === false ? 'disabled' : ''}>${busy ? 'Saving…' : f.editId ? 'Save changes' : 'Create ticket'}</button><a class="btn alt" href="${f.editId ? '#t-' + esc(f.editId) : '#tickets'}" data-act="cancelform">Cancel</a></div></form>`
         }
