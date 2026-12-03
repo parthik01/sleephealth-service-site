@@ -2162,7 +2162,11 @@
     }
   </style>
   <script>new MutationObserver(() => {for (const c of document.querySelectorAll('.stack td:not([data-l])')) {let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''} }).observe(document, {childList: true, subtree: true})</script>
-</head>
+<style>
+.ccr .card{margin:12px 0}.ccr-toolbar{flex-wrap:wrap;margin:12px 0}.ccr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}.ccr-grid label{display:block}.ccr-grid label input,.ccr-grid label select,.ccr-grid label textarea{margin-top:6px}.ccr-grid input[type=checkbox]{width:auto;min-height:0}.ccr-pre{white-space:pre-wrap;overflow-wrap:anywhere}.ccr-overdue{background:#fff0ec}.ccr-error:empty{display:none}.ccr-table{overflow:auto}.ccr-audit details{border-bottom:1px solid #ddd;padding:10px 0}#ccr-print-report{display:none}
+@media(max-width:700px){.ccr-table table,.ccr-table tbody,.ccr-table tr,.ccr-table td{display:block;width:100%}.ccr-table thead{display:none}.ccr-table tr{border:1px solid #ddd;border-radius:10px;padding:12px;margin:12px 0}.ccr-table td{display:flex;gap:12px;justify-content:space-between;overflow-wrap:anywhere}.ccr-table td:before{content:attr(data-label);font-weight:600;flex:0 0 38%}.ccr .row{flex-wrap:wrap}}
+@media print{body:has(#ccr-print-report)>*:not(#ccr-print-report){display:none!important}#ccr-print-report{display:block!important;background:white;color:#222;padding:15mm}#ccr-print-report h2{break-after:avoid;color:#007b66}#ccr-print-report p{white-space:pre-wrap;overflow-wrap:anywhere} }
+</style></head>
 
 <body class="out">
   <div class="shell">
@@ -2171,7 +2175,6 @@
         <div class="brand-logos">
           <div class="logo"><img src="SleepHealth_Logo_Color.svg" alt="SleepHealth Solutions"
               onerror="this.outerHTML='<span class=txt>SleepHealth <br>Solutions</span>'"></div>
-          <div class="meril-logo"><img src="Meril_Logo_Color.svg" alt="Meril"></div>
         </div>
         <div class="tag">Engineered For Each Breath</div>
       </div>
@@ -2213,6 +2216,8 @@
   </div>
 
   <script src="config.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="ccr.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script>
       (function () {
@@ -2276,7 +2281,7 @@
         function renderRecovery() {view.innerHTML = `<div class="auth card"><h2>Set a new password</h2><form id="recf" novalidate><label for="np">New password (8+ characters)</label><input id="np" type="password" autocomplete="new-password" minlength="8"><button class="btn" style="margin-top:12px" type="submit">Save password</button>${authMsg ? `<div class="err">${esc(authMsg)}</div>` : ''}</form></div>`}
 
         /* ---------- Data ---------- */
-        const TSEL_LEGACY = 'ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_by,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id,product_type),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
+        const TSEL_LEGACY = '*,ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_by,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id,product_type),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
         const TSEL = TSEL_LEGACY.replace('issue_other,', 'issue_other,technician_name,technician_email,date_extracted,');
         let appFieldsAvailable = null;
         function missingAppFieldsError(error) {
@@ -2288,7 +2293,7 @@
         function norm(r) {
           const d = r.device_units || {}, p = d.products || {}, c = d.customers || {}; const ch = {}; for (const x of r.check_results || []) ch[x.check_code] = x.result;
           return {
-            id: r.ticket_no, category: catName(p.category_id), categoryId: p.category_id, product: p.name || '', productId: p.id, productType: p.product_type || 'Device', serial: d.serial_no || '', version: d.version || '', installDate: d.install_date || '', warrantyTill: d.warranty_till || '',
+            complaint: Object.fromEntries(complaintFields.map(([key]) => [key, r[key] || ''])), registerNo: r.register_no, id: r.ticket_no, category: catName(p.category_id), categoryId: p.category_id, product: p.name || '', productId: p.id, productType: p.product_type || 'Device', serial: d.serial_no || '', version: d.version || '', installDate: d.install_date || '', warrantyTill: d.warranty_till || '',
             customerName: c.name || '', phone: c.phone || '', city: c.city || '', dealer: c.dealer_or_doctor || '', technicianName: r.technician_name || '', technicianEmail: r.technician_email || '', dateExtracted: r.date_extracted || '', issueCode: r.issue_code || '', issueOther: r.issue_other || '', description: r.description || '', priority: r.priority, route: r.route, status: r.status,
             rootCause: r.root_cause || '', solution: r.solution || '', sparePart: r.spare_part || 'None', calibrationDone: !!r.calibration_done, deleted: !!r.is_deleted, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at, closedAt: r.closed_at, checks: ch,
             photos: (r.issue_photos || []).filter(x => !x.is_deleted).map(x => x.file_url)
@@ -2430,7 +2435,19 @@
               rows = await q(sb.from('issues').select(TSEL_LEGACY).order('updated_at', {ascending: false}).limit(2000))
             }
           }
-          tickets = rows.map(norm)
+          const imported = [];
+          for (let offset = 0;; offset += 500) {
+            const page = await q(sb.from('complaints').select('id,complaint_id,product_name,serial_number,customer_name,contact_phone,description,failure_mode,status,is_archived,is_draft,updated_at').order('id').range(offset, offset + 499));
+            imported.push(...page.map(c => ({
+              id: c.complaint_id, complaintRecordId: c.id, product: c.product_name,
+              category: catName(products.find(p => p.name === c.product_name || p.name.includes(c.product_name))?.category_id),
+              serial: c.serial_number, customerName: c.customer_name, phone: c.contact_phone,
+              issueOther: c.failure_mode || c.description || (c.is_draft ? 'Incomplete issue' : ''),
+              status: c.status, deleted: c.is_archived, updatedAt: c.updated_at
+            })));
+            if (page.length < 500) break;
+          }
+          tickets = [...rows.map(norm), ...imported].sort((a,b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
         }
         async function loadTeam() {team = await q(sb.from('app_users').select('id,full_name,email,role,is_active,auth_user_id').order('full_name'))}
         async function refreshTicket(id) {
@@ -2454,15 +2471,23 @@
 
         /* ---------- Routing / render ---------- */
         function route() {
-          const h = location.hash.slice(1); if (h.startsWith('t-')) return {name: 'ticket', id: h.slice(2)}; if (h.startsWith('edit-')) return {name: 'new', id: h.slice(5)};
+          const h = location.hash.slice(1); if (/^complaint-(?:edit-)?\d+$/.test(h)) return {name:'imported',id:h}; if (h.startsWith('t-')) return {name: 'ticket', id: h.slice(2)}; if (h.startsWith('edit-')) return {name: 'new', id: h.slice(5)};
           if (['new', 'library', 'products', 'team'].includes(h)) return {name: h}; return {name: 'tickets'}
         }
         function schedule() {const a = document.activeElement; if (a && view.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) {pending = true; return } render()}
         document.addEventListener('focusout', () => setTimeout(() => {if (!pending) return; const a = document.activeElement; if (!(a && view.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) {pending = false; render()} }, 150));
         function render() {
           pending = false; if (!me) return; const r = route();
-          for (const a of document.querySelectorAll('#nav a')) a.classList.toggle('on', a.dataset.r === (r.name === 'ticket' ? 'tickets' : r.name));
+          for (const a of document.querySelectorAll('#nav a')) a.classList.toggle('on', a.dataset.r === (['ticket','imported'].includes(r.name) ? 'tickets' : r.name));
           if (!loaded) {view.innerHTML = '<p class="sub">Loading tickets…</p>'; return }
+          const imported = r.name === 'ticket' && tickets.find(t => t.id === r.id && t.complaintRecordId);
+          if (r.name === 'imported' || imported) {
+            if (!window.CCR) { view.textContent = 'Ticket details could not load'; return }
+            const hash = location.hash.slice(1);
+            if (view.querySelector('.ccr')?.dataset.route === hash) return;
+            window.CCR.show({sb,view,canWrite,isAdmin,loadTickets}, imported ? 'complaint-' + imported.complaintRecordId : r.id);
+            return
+          }
           if (r.name === 'new') return renderForm(r.id); if (r.name === 'ticket') return renderTicket(r.id); if (r.name === 'library') return renderLibrary();
           if (r.name === 'products') return renderProducts(); if (r.name === 'team' && isAdmin()) return renderTeam(); return renderList()
         }
@@ -2478,7 +2503,7 @@
           view.innerHTML = `<div class="row" style="justify-content:space-between"><div><h1>Service tickets</h1><p class="sub" style="margin:0">${live.length} active ticket${live.length === 1 ? '' : 's'}</p></div>
   <div class="row"><button class="btn alt" data-act="csv">Download CSV</button>${canWrite() ? '<a class="btn" href="#new">+ New issue</a>' : ''}</div></div>
   ${appFieldsAvailable === false ? '<div class="err" role="status" style="margin:12px 0">Database upgrade required for Apps / web technician fields. Existing tickets are available, but Apps / web tickets cannot be saved until database_app_ticket_fields_upgrade.sql is applied.</div>' : ''}
-  <div class="stats">${STATUSES.map(s => `<button class="stat ${filter.status === s ? 'on' : ''}" data-act="fstatus" data-v="${s}"><div class="n">${count(s)}</div><span class="pill ${sCls(s)}">${s}</span></button>`).join('')}</div>
+  <div class="stats">${[...new Set([...STATUSES, ...live.map(t => t.status)])].map(s => `<button class="stat ${filter.status === s ? 'on' : ''}" data-act="fstatus" data-v="${s}"><div class="n">${count(s)}</div><span class="pill ${sCls(s)}">${s}</span></button>`).join('')}</div>
   <div class="row" style="margin-bottom:14px"><input id="fq" placeholder="Search ticket, app version / serial, customer or phone" value="${esc(filter.q)}" style="flex:2 1 260px">
   <select id="fcat" style="flex:1 1 160px"><option value="">All categories</option>${cats.map(c => `<option ${filter.cat === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
   ${isAdmin() ? `<label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="fdel" style="width:auto;min-height:0" ${filter.deleted ? 'checked' : ''}> Removed tickets</label>` : ''}</div>
@@ -2493,28 +2518,60 @@
   ${renderCommonIssues()}`
         }
 
-        function blankForm() {return {editId: null, categoryId: 2, productId: '', serial: '', customerName: '', phone: '', city: '', dealer: '', technicianName: '', technicianEmail: '', dateExtracted: '', installDate: '', warrantyTill: '', version: '', issueCode: '', issueOther: '', description: '', priority: 'Normal', files: [], err: {}}}
+        const complaintFields = [
+          ["model_no", "Model No.", "text"],
+          ["batch_lot_no", "Batch/Lot No.", "text"],
+          ["contact_email", "Contact email", "email"],
+          ["complaint_source", "Complaint source", ["Customer", "Sales", "Hospital", "Distributor"]],
+          ["complaint_category", "Complaint category", ["Technical", "Mechanical", "Electrical", "Software", "Packaging", "Pressure Control", "Other"]],
+          ["date_received", "Date of complaint", "date"],
+          ["date_occurred", "Date of occurrence", "date"],
+          ["severity", "Severity", ["To be assessed", "Critical", "Major", "Minor"]],
+          ["failure_mode", "Failure mode", "textarea"],
+          ["investigation", "Investigation", "textarea"],
+          ["root_cause", "Root cause", "textarea"],
+          ["solution", "Corrective action", "textarea"],
+          ["preventive_action", "Preventive action", "textarea"],
+          ["history_notes", "Complaint history register", "textarea"],
+          ["target_closure_date", "Target closure date", "date"],
+          ["authorised_person", "Authorised person", "text"],
+        ];
+        function complaintInputs(values, sharedFailureMode) {
+          const visibleFields = sharedFailureMode ? complaintFields.filter(([key]) => key !== 'failure_mode') : complaintFields;
+          return visibleFields.map(([key, label, type]) => {
+            const value = values[key] || '';
+            let control;
+            if (Array.isArray(type)) {
+              const options = type.map(option => `<option ${option === value ? 'selected' : ''}>${esc(option)}</option>`);
+              control = `<select name="${key}"><option value="">Choose…</option>${options.join('')}</select>`;
+            } else if (type === 'textarea') {
+              control = `<textarea name="${key}">${esc(value)}</textarea>`;
+            } else {
+              control = `<input name="${key}" type="${type}" value="${esc(value)}">`;
+            }
+            return `<label>${esc(label)}${control}</label>`;
+          }).join('');
+        }
+        function blankForm() {return {date_received: new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Kolkata"}).format(new Date()), editId: null, categoryId: 2, productId: '', serial: '', technicianName: '', technicianEmail: '', dateExtracted: '', installDate: '', warrantyTill: '', version: '', issueCode: '', issueOther: '', description: '', priority: 'Normal', files: [], err: {}}}
         function appDeviceKey() {return 'APP-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 10).toUpperCase()}
         function renderForm(editId) {
           if (!canWrite()) {view.innerHTML = '<h1>New issue</h1><div class="empty">Your role can view tickets but not add them.</div>'; return }
           if (!form || form.editId !== (editId || null)) {
             form = blankForm(); if (editId) {
               const t = tickets.find(x => x.id === editId); if (!t) {view.innerHTML = '<p class="sub">Ticket not found.</p>'; return }
-              Object.assign(form, {editId, categoryId: t.categoryId, productId: String(t.productId), serial: t.serial, customerName: t.customerName, phone: t.phone, city: t.city, dealer: t.dealer, technicianName: t.technicianName, technicianEmail: t.technicianEmail, dateExtracted: t.dateExtracted, installDate: t.installDate, warrantyTill: t.warrantyTill, version: t.version, issueCode: t.issueCode || (t.issueOther ? '__other' : ''), issueOther: t.issueOther, description: t.description, priority: t.priority})
+              Object.assign(form, t.complaint, {separateFailureMode: Boolean(t.issueOther && t.complaint.failure_mode && t.issueOther !== t.complaint.failure_mode), editId, updatedAt: t.updatedAt, categoryId: t.categoryId, productId: String(t.productId), serial: t.serial, technicianName: t.technicianName, technicianEmail: t.technicianEmail, dateExtracted: t.dateExtracted, installDate: t.installDate, warrantyTill: t.warrantyTill, version: t.version, issueCode: t.issueCode || (t.issueOther ? '__other' : ''), issueOther: t.issueOther, description: t.description, priority: t.priority})
             }
           }
           const f = form, e = f.err; const prods = products.filter(p => p.category_id === f.categoryId && p.is_active); const libs = libFor(f.categoryId); const L = lib(f.issueCode); const isApp = catName(f.categoryId) === 'Apps / web';
+          const sharedFailureMode = !isApp && f.issueCode === '__other' && !f.separateFailureMode;
           view.innerHTML = `<h1>${f.editId ? 'Edit ' + esc(f.editId) : 'Log a new issue'}</h1><p class="sub">Fields marked * are required.</p><form id="tform" novalidate>
   <div class="card"><h2>${isApp ? 'Application' : 'Device'}</h2><div class="grid2">
    <div><label class="req">Category</label><select name="categoryId">${cats.map(c => `<option value="${c.id}" ${f.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
-   <div><label class="req">${isApp ? 'App / website' : 'Product / model'}</label><select name="productId"><option value="">Choose…</option>${prods.map(p => `<option value="${p.id}" ${String(f.productId) === String(p.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>${prods.length ? '' : '<div class="err">No products in this category yet.</div>'}</div>
+   <div><label class="req">${isApp ? 'App / website' : 'Product name'}</label><select name="productId"><option value="">Choose…</option>${prods.map(p => `<option value="${p.id}" ${String(f.productId) === String(p.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>${prods.length ? '' : '<div class="err">No products in this category yet.</div>'}</div>
    ${isApp ? `<div><label>App version</label><input name="version" value="${esc(f.version)}" placeholder="e.g. 2.4.1"></div>` : `<div><label class="req">Serial no.</label><input name="serial" value="${esc(f.serial)}" autocomplete="off"></div>
    <div><label>Firmware / app version</label><input name="version" value="${esc(f.version)}"></div>
    <div><label>Install date</label><input type="date" name="installDate" value="${esc(f.installDate)}"></div>
    <div><label>Warranty till</label><input type="date" name="warrantyTill" value="${esc(f.warrantyTill)}"></div>`}</div></div>
-  <div class="card"><h2>Customer</h2><div class="grid2">
-   <div><label>Customer name</label><input name="customerName" value="${esc(f.customerName)}"></div><div><label>Phone</label><input name="phone" inputmode="tel" value="${esc(f.phone)}"></div>
-   <div><label>City</label><input name="city" value="${esc(f.city)}"></div><div><label>Dealer / doctor</label><input name="dealer" value="${esc(f.dealer)}"></div></div></div>
   ${isApp && appFieldsAvailable === false ? '<div class="err" role="status">Database upgrade required before Apps / web tickets can be saved. Run database_app_ticket_fields_upgrade.sql, then reload.</div>' : ''}
   ${isApp ? `<div class="card"><h2>Technician / extraction details</h2><div class="grid2">
    <div><label>Technician name</label><input name="technicianName" value="${esc(f.technicianName)}" autocomplete="name"></div>
@@ -2525,12 +2582,14 @@
    ${isApp ? '<p class="sub" style="margin-top:0">Describe what happened in the app or website. Include any error message.</p>' : `<label class="req">Issue from library</label>
    <select name="issueCode"><option value="">Choose…</option>${libs.map(l => `<option value="${esc(l.code)}" ${f.issueCode === l.code ? 'selected' : ''}>${esc(l.code)} · ${esc(l.problem)}</option>`).join('')}<option value="__other" ${f.issueCode === '__other' ? 'selected' : ''}>Other (not in library)</option></select>
    ${L ? `<div class="hint"><b>Likely cause:</b> ${esc(L.cause)}<br><b>Manual fix:</b> ${esc(L.solution)}<br><b>Handled by:</b> ${esc(L.handled_by)}</div>` : ''}
-   ${f.issueCode === '__other' ? `<div style="margin-top:10px"><label class="req">Describe the issue type</label><input name="issueOther" value="${esc(f.issueOther)}"></div>` : ''}`}
-   <div style="margin-top:12px"><label class="req">${isApp ? 'Describe the app / website issue' : 'What the customer reported'}</label><textarea name="description" placeholder="${isApp ? 'What were you trying to do? What happened?' : ''}">${esc(f.description)}</textarea></div>
+   ${f.issueCode === '__other' ? `<div style="margin-top:10px"><label class="req">${sharedFailureMode ? 'Failure mode / issue type' : 'Issue type'}</label><input name="issueOther" value="${esc(sharedFailureMode ? f.failure_mode || f.issueOther : f.issueOther)}"></div>` : ''}`}
+   <div style="margin-top:12px"><label class="req">${isApp ? 'Describe the app / website issue' : 'Complaint description (what the customer reported)'}</label><textarea name="description" placeholder="${isApp ? 'What were you trying to do? What happened?' : ''}">${esc(f.description)}</textarea></div>
    ${renderIssueInsight(f)}
+   <div class="grid2" style="margin-top:12px">${complaintInputs(f, sharedFailureMode)}</div>
    <div class="grid2" style="margin-top:12px"><div><label>Priority</label><select name="priority">${['Low', 'Normal', 'High', 'Urgent'].map(p => `<option ${f.priority === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div></div>
    <div style="margin-top:12px"><label>Add photos</label><input type="file" id="files" accept="image/*" multiple><div class="sub" style="font-size:13px;margin:4px 0 0">${isApp ? 'App screenshots or website error messages.' : "Device, screen, mask or tubing. Avoid the patient's face."}</div>
    <div class="photos" style="margin-top:8px">${f.files.map((x, i) => `<img src="${x.url}" alt="New photo ${i + 1}">`).join('')}</div></div></div>
+
   ${e.save ? `<div class="err" style="margin-bottom:10px">${esc(e.save)}</div>` : ''}
   <div class="row"><button class="btn" type="submit" ${busy || isApp && appFieldsAvailable === false ? 'disabled' : ''}>${busy ? 'Saving…' : f.editId ? 'Save changes' : 'Create ticket'}</button><a class="btn alt" href="${f.editId ? '#t-' + esc(f.editId) : '#tickets'}" data-act="cancelform">Cancel</a></div></form>`
         }
@@ -2550,19 +2609,31 @@
         }
         async function saveForm() {
           const f = form, isApp = catName(f.categoryId) === 'Apps / web'; if (isApp && !f.serial) f.serial = appDeviceKey(); f.err = {};
+          if (!isApp && f.issueCode === '__other' && !f.separateFailureMode) {
+            f.issueOther = f.failure_mode || f.issueOther;
+            f.failure_mode = f.issueOther;
+          }
           if (isApp && appFieldsAvailable === false) {f.err.save = 'Database upgrade required before Apps / web tickets can be saved. Run database_app_ticket_fields_upgrade.sql, then reload.'; render(); return}
           if (isApp && f.technicianEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.technicianEmail.trim())) {f.err.save = 'Enter a valid technician email address.'; render(); return}
+          if (f.contact_email && !document.querySelector('#tform [name="contact_email"]').validity.valid) {f.err.save = 'Enter a valid contact email.'; render(); return}
           busy = true; render();
           try {
-            const no = await q(sb.rpc('save_ticket', {
+            const no = await q(sb.rpc('save_complaint_ticket', {
+              complaint: Object.fromEntries(complaintFields.map(([key]) => [key, f[key] || null])),
               j: {
-                ticket_no: f.editId, product_id: f.productId, serial: f.serial, customer_name: f.customerName, phone: f.phone, city: f.city, dealer: f.dealer,
+                ticket_no: f.editId, expected_updated_at: f.updatedAt, product_id: f.productId, serial: f.serial,
                 version: f.version, install_date: isApp ? '' : f.installDate, warranty_till: isApp ? '' : f.warrantyTill, issue_code: isApp ? '' : f.issueCode === '__other' ? '' : f.issueCode, issue_other: isApp ? 'App / web issue' : f.issueCode === '__other' ? f.issueOther : '',
                 technician_name: isApp ? f.technicianName : '', technician_email: isApp ? f.technicianEmail : '', date_extracted: isApp ? f.dateExtracted : '',
                 description: f.description, priority: f.priority
               }
             }));
-            if (f.files.length) await uploadPhotos(no, f.files); await refreshTicket(no); form = null; busy = false; location.hash = '#t-' + no
+            // The ticket is committed even if a later photo upload fails.
+            let uploadError;
+            try { if (f.files.length) await uploadPhotos(no, f.files) } catch (error) { uploadError = error }
+            delete dd[no]; form = null; busy = false;
+            try { await refreshTicket(no) } catch (error) { note('Ticket ' + no + ' saved. Reload to view it.'); location.hash = '#tickets'; return }
+            if (uploadError) note('Ticket ' + no + ' saved. Check its photos before retrying an upload.');
+            location.hash = '#t-' + no
           }
           catch (e) {busy = false; f.err.save = e.message || 'Could not save.'; render()}
         }
@@ -2590,6 +2661,17 @@
           const infoRows = appTicket
             ? [['Category', t.category], ['Product', t.product], ['App version', t.version], ['Technician name', t.technicianName], ['Technician email ID', t.technicianEmail], ['Date extracted', t.dateExtracted], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]]
             : [['Category', t.category], ['Product', t.product], ['Serial no.', t.serial], ['Version', t.version], ['Install date', t.installDate], ['Warranty till', t.warrantyTill], ['Customer', t.customerName], ['Phone', t.phone], ['City', t.city], ['Dealer / doctor', t.dealer]];
+          const hasWorkflow = canWrite() && !t.deleted;
+          const shownInActions = new Set();
+          if (hasWorkflow && t.status !== 'Open') {
+            shownInActions.add('root_cause');
+            shownInActions.add('solution');
+          } else if (!t.deleted && (!hasWorkflow || t.route === 'advice')) {
+            shownInActions.add('solution');
+          }
+          if (t.complaint.failure_mode === issueTitle(t)) shownInActions.add('failure_mode');
+          infoRows.push(['Register Sr No.', t.registerNo], ...complaintFields.filter(([key]) => !shownInActions.has(key)).map(([key, label]) => [label, t.complaint[key]]));
+          if (t.closedAt && !(hasWorkflow && t.status === 'Closed')) infoRows.push(['Actual closure date', fmt(t.closedAt)]);
           view.innerHTML = `<p style="margin:0 0 6px"><a href="#tickets">← All tickets</a></p>
   <div class="row" style="justify-content:space-between"><div><h1 class="mono">${esc(t.id)}</h1><div class="row"><span class="pill ${sCls(t.status)}">${esc(t.status)}</span><span class="pill p-${t.route}">${t.route === 'advice' ? 'Patient / doctor advice' : 'Repair'}</span>${t.deleted ? '<span class="pill s-Closed">Removed</span>' : ''}<span class="sub" style="margin:0;font-size:14px">${esc(t.priority)} priority · opened ${esc(fmt(t.createdAt))}</span></div></div>
   ${canWrite() && !t.deleted ? `<a class="btn alt" href="#edit-${esc(t.id)}">Edit details</a>` : ''}</div>
@@ -2609,7 +2691,7 @@
         function actionsHtml(t, d) {
           const id = esc(t.id); const err = d.err ? `<div class="err">${esc(d.err)}</div>` : '';
           if (t.deleted) return '<div class="card"><h2>Removed</h2><p class="sub" style="margin:0">This ticket is hidden from the list.</p></div>';
-          if (!canWrite()) return `<div class="card"><h2>Status</h2><p style="margin:0">${esc(t.status)}</p>${t.solution ? `<p><b>Solution:</b> ${esc(t.solution)}</p>` : ''}</div>`;
+          if (!canWrite()) return t.solution ? `<div class="card"><h2>Corrective action</h2><p>${esc(t.solution)}</p></div>` : '';
           if (t.status === 'Open') return `<div class="card"><h2>Next step</h2><label>Route</label><select data-act="route" data-id="${id}"><option value="repair" ${t.route !== 'advice' ? 'selected' : ''}>Repair (device fault)</option><option value="advice" ${t.route === 'advice' ? 'selected' : ''}>Patient / doctor advice (no repair)</option></select>
     ${t.route === 'advice' ? `<div style="margin-top:12px"><label class="req" for="dsol">Advice given</label><textarea id="dsol" data-f="solution">${esc(d.solution)}</textarea>${err}<button class="btn" style="margin-top:10px" data-act="advice" data-id="${id}">Close with advice</button></div>` : `<button class="btn" style="margin-top:12px" data-act="start" data-id="${id}">Start repair</button>`}</div>`;
           if (t.status === 'In progress') {
@@ -2711,7 +2793,7 @@
         });
         document.addEventListener('input', ev => {
           const el = ev.target;
-          if (el.closest('#tform') && el.name && form) {form[el.name] = el.value; if (el.name === 'description' || el.name === 'issueOther') schedule(); return }
+          if (el.closest('#tform') && el.name && form) {form[el.name] = el.value; if (el.name === 'issueOther' && !form.separateFailureMode) form.failure_mode = el.value; if (el.name === 'description' || el.name === 'issueOther') schedule(); return }
           if (el.closest('#lform') && el.name && libEdit) {libEdit[el.name] = el.value; return }
           if (el.id === 'fq' || el.id === 'lq') {(el.id === 'fq' ? filter : libFilter).q = el.value; clearTimeout(window.__q); window.__q = setTimeout(() => {const p = el.selectionStart, i = el.id; render(); const n = document.getElementById(i); if (n) {n.focus(); n.setSelectionRange(p, p)} }, 250); return }
           if (el.dataset.f) {const r = route(); const t = tickets.find(x => x.id === r.id); if (t) draft(t)[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value}
