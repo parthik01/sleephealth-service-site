@@ -2048,20 +2048,7 @@
       object-position: left center
     }
 
-    .brand-logos .meril-logo {
-      display: flex;
-      flex: 0 0 auto;
-      align-items: center
-    }
 
-    .brand-logos .meril-logo img {
-      display: block;
-      width: 64px;
-      max-width: 100%;
-      height: auto;
-      max-height: 30px;
-      object-fit: contain
-    }
 
     .ticket-cards {
       display: none
@@ -2133,10 +2120,6 @@
         max-height: 38px
       }
 
-      .brand-logos .meril-logo img {
-        width: 58px;
-        max-height: 26px
-      }
 
       .ticket-table {
         display: none
