@@ -17,11 +17,11 @@
       "main.js",
       "index.html",
       "config.js",
-      "meril-logo.png",
-      "Meril_Logo_Color.svg",
       "SleepHealth_Logo_Color.png",
       "SleepHealth_Logo_Color.svg",
-      "ccr.js"
+      "ccr.js",
+      "assets/*.css",
+      "assets/*.js"
     ],
     "win": {
       "target": [
