@@ -438,6 +438,10 @@ input[type=range],input[type=range]:focus{background:#e6edf1;box-shadow:none}
 .stotal{margin-left:auto;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px}.stotal.ok{background:#ebf6e6;color:#3b7d25}.stotal.bad{background:#fdeceb;color:#b8352a}
 .smy{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 @media (max-width:600px){.slist li{grid-template-columns:minmax(0,1fr) auto}.slist li .sbar{grid-column:1/-1}}
+
+/* activity feed */
+.actday{margin:18px 0 6px;font-size:14px;color:var(--mute);font-weight:700}.actday:first-child{margin-top:0}
+.actlist li.ak-share::before{border-color:#2f6f6a!important;background:#e8f4f2!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -556,7 +560,7 @@ setInterval(async()=>{if(document.visibilityState==='visible'&&me&&loaded&&!busy
 
 
 /* ---------- Sections and navigation ---------- */
-const IC={cmp:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3"/><path d="M12 14v.01"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+const IC={act:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',cmp:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3"/><path d="M12 14v.01"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
  team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
  appr:'<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',ticket:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 5v12"/>',
@@ -570,7 +574,7 @@ function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='complain
 function navItems(mod){const adm=me&&me.is_portal_admin,mgr=me&&(me.has_reports||me.is_vertical_head);
   if(mod==='service')return{side:[['tickets','ticket','Service tickets'],['complaints','cmp','Complaints'],['new','plus','New issue'],['library','lib','Issue library'],['products','box','Products'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['tickets','ticket','Tickets'],['complaints','cmp','Complaints'],['new','plus','New issue',1],['library','lib','Library'],['notifications','bell','Alerts']]};
-  return{side:[['home','home','Overview'],['tasks-my','tasks','My tasks'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','New task'],['notifications','bell','Notifications'],adm&&['team','users','Employees','Administration']].filter(Boolean),
+  return{side:[['home','home','Overview'],['tasks-my','tasks','My tasks'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','New task'],['activity','act','Activity'],['notifications','bell','Notifications'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['home','home','Home'],['tasks-my','tasks','My tasks'],['task-new','plus','New task',1],['tasks-approvals','appr','Approvals'],['notifications','bell','Alerts']]}}
 function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=true;return}
   const r=route();curMod=modOf(r);document.body.classList.toggle('mod-service',curMod==='service');document.body.classList.toggle('mod-tasks',curMod!=='service');
@@ -588,7 +592,7 @@ function toggleUmenu(open){const m=$('#umenu');if(open===undefined)open=m.hidden
 document.addEventListener('click',ev=>{if(ev.target.closest('#ubtn')){toggleUmenu();return}if(!ev.target.closest('#umenu')&&!$('#umenu').hidden)toggleUmenu(false);else if(ev.target.closest('#umenu a'))toggleUmenu(false)});
 
 /* ---------- Routing / render ---------- */
-function route(){const h=location.hash.slice(1);if(h==='task-new')return{name:'tasknew'};if(h==='task-done')return{name:'taskdone'};if(h.startsWith('task-'))return{name:'task',id:h.slice(5)};if(h.startsWith('tasks-')&&LISTS[h])return{name:h};if(['home','notifications','tickets','complaints'].includes(h))return{name:h};if(h==='complaint-new'||/^complaint-(edit-)?\d+$/.test(h))return{name:'complaint'};if(h.startsWith('t-'))return{name:'ticket',id:h.slice(2)};if(h.startsWith('edit-'))return{name:'new',id:h.slice(5)};
+function route(){const h=location.hash.slice(1);if(h==='task-new')return{name:'tasknew'};if(h==='task-done')return{name:'taskdone'};if(h.startsWith('task-'))return{name:'task',id:h.slice(5)};if(h.startsWith('tasks-')&&LISTS[h])return{name:h};if(['home','notifications','tickets','complaints','activity'].includes(h))return{name:h};if(h==='complaint-new'||/^complaint-(edit-)?\d+$/.test(h))return{name:'complaint'};if(h.startsWith('t-'))return{name:'ticket',id:h.slice(2)};if(h.startsWith('edit-'))return{name:'new',id:h.slice(5)};
   if(['new','library','products','team'].includes(h))return{name:h};return{name:'home'}}
 function schedule(){const a=document.activeElement;if(a&&view.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!pending)return;const a=document.activeElement;if(!(a&&view.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=false;render()}},150));
@@ -597,7 +601,7 @@ function render(){pending=false;if(!me)return;const r=route();
   if(!loaded){view.innerHTML='<p class="sub">Loading tickets…</p>';return}
   if(r.name==='new')return renderForm(r.id);if(r.name==='ticket')return renderTicket(r.id);if(r.name==='library')return renderLibrary();
   if(r.name==='products')return renderProducts();if(r.name==='team')return isPAdmin()?renderEmployees():renderHome();if(r.name==='tickets')return renderList();if(r.name==='complaints'||r.name==='complaint')return window.CMP.onRoute(r.name);
-  if(r.name==='tasknew')return renderTaskForm(false);if(r.name==='taskdone')return renderTaskForm(true);if(r.name==='task')return renderTaskDetail(r.id);if(LISTS[r.name])return renderTaskList(r.name);if(r.name==='notifications')return renderNotifs();return renderHome()}
+  if(r.name==='tasknew')return renderTaskForm(false);if(r.name==='taskdone')return renderTaskForm(true);if(r.name==='task')return renderTaskDetail(r.id);if(LISTS[r.name])return renderTaskList(r.name);if(r.name==='notifications')return renderNotifs();if(r.name==='activity')return renderActivity();return renderHome()}
 const lib=c=>library.find(l=>l.code===c);
 const libFor=catId=>library.filter(l=>l.category_id===catId&&l.is_active);
 const issueTitle=t=>{const l=lib(t.issueCode);return l?l.problem:(t.issueOther||'Other issue')};
@@ -787,7 +791,7 @@ function needsAction(){const out=[];
     else if(t.status==='Pending Approval'&&t.assigned_to===me.id&&isVH())out.push([t,'Approve your own task']);
     else if(t.assigned_to===me.id&&t.status==='Rework Required')out.push([t,'Rework and resubmit']);
     if(t.concern_open&&t.assigned_to!==me.id&&(t.created_by===me.id||isVH()||subsOf(me.id).includes(t.assigned_to)))out.push([t,'Answer the concern'])
-    const offers=pendReq.filter(r=>r.task_id===t.id).length;if(offers&&(t.assigned_to===me.id||isVH()||subsOf(me.id).includes(t.assigned_to)))out.push([t,offers===1?'Review a work offer':'Review '+offers+' work offers'])}
+    const offers=pendReq.filter(r=>r.task_id===t.id).length;if(offers&&t.assigned_to===me.id)out.push([t,offers===1?'Review a work offer':'Review '+offers+' work offers'])}
   return out}
 function renderHome(){if(!tasksReady)return taskNotReady();
   const S=scopeTasks(),cnt=f=>S.filter(f).length,subs=subsOf(me.id);
@@ -809,7 +813,7 @@ function renderHome(){if(!tasksReady)return taskNotReady();
     <div class="card"><h2>Upcoming deadlines (7 days)</h2>${up.length?`<ul class="alist">${up.map(t=>`<li><a href="#task-${esc(t.task_no)}"><b>${esc(t.title)}</b></a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:13px">Due ${esc(fdate(t.current_due))} · ${esc(t.assignee?t.assignee.full_name:'')} · ${esc(t.status)}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No deadlines in the next 7 days.</p>'}</div>
   </div><div>
     ${wl.length?`<div class="card"><h2>Team workload</h2>${wl.map(w=>`<div class="bar"><span>${esc(empName(w.id))}${w.od?` <span class="pill flag-od">${w.od} overdue</span>`:''}</span><i style="width:${Math.max(4,w.open/mx*100)}%"></i><span class="mono">${w.open}</span></div>`).join('')}<p class="sub" style="font-size:12.5px;margin:8px 0 0">Open tasks per person</p></div>`:''}
-    <div class="card"><h2>Recent activity</h2>${recent.length?`<ul class="hist">${recent.map(h=>`<li><b>${esc(h.action)}</b>${h.tasks?` · <a href="#task-${esc(h.tasks.task_no)}">${esc(h.tasks.title)}</a>`:''}<div class="when">${esc((h.app_users&&h.app_users.full_name)||'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No activity yet.</p>'}</div>
+    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Recent activity</h2><a href="#activity" style="font-size:14px;font-weight:600">See all</a></div><div style="height:10px"></div>${recent.length?`<ul class="hist">${recent.map(h=>`<li><b>${esc(h.action)}</b>${h.tasks?` · <a href="#task-${esc(h.tasks.task_no)}">${esc(h.tasks.title)}</a>`:''}<div class="when">${esc((h.app_users&&h.app_users.full_name)||'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No activity yet.</p>'}</div>
   </div></div>`}
 
 /* --- Task lists --- */
@@ -906,14 +910,21 @@ const SHARE_OPEN=['Awaiting Acceptance','Accepted','In Progress','Blocked','On H
 const shareEligible=t=>[t.assigned_to,...subsOf(t.assigned_to)].filter(id=>{const e=emps.find(x=>x.id===id);return e&&e.is_active});
 const shareNow=t=>(t.shares||[]).length?[...t.shares].sort((a,b)=>b.pct-a.pct).map(s=>({user_id:s.user_id,pct:s.pct})):[{user_id:t.assigned_to,pct:100}];
 const shareText=p=>p.map(x=>`${empName(x.user_id)} ${x.pct}%`).join(', ');
-function shareCard(t){const S=[...(t.shares||[])].sort((a,b)=>b.pct-a.pct),owner=t.assigned_to===me.id,auth=isVH()||subsOf(me.id).includes(t.assigned_to);
+function shareCard(t){const S=[...(t.shares||[])].sort((a,b)=>b.pct-a.pct),owner=t.assigned_to===me.id,auth=false;
   const team=subsOf(t.assigned_to).includes(me.id),open=SHARE_OPEN.includes(t.status),mineS=myShare(t),ed=tShare[t.id];
   const R=Array.isArray(tReq[t.id])?tReq[t.id]:[],pend=R.filter(r=>r.status==='Pending'),past=R.filter(r=>r.status!=='Pending').slice(0,4);
   if(!S.length&&!pend.length&&!past.length&&!((owner||auth)&&open)&&!(team&&open))return '';
-  const rows=S.length?`<ul class="slist">${S.map(s=>`<li${s.user_id===me.id?' class="me"':''}><span class="sname">${esc(empName(s.user_id))}${s.user_id===t.assigned_to?' <span class="sub" style="font-size:12px;margin:0">(owner)</span>':''}</span><span class="pill tp-Group">${s.pct}%</span><span class="sbar">${progBar(s.progress)}</span></li>`).join('')}</ul>`
-    :`<p class="sub" style="margin:0 0 6px">Not split. ${esc(empName(t.assigned_to))} is doing 100% of this task.</p>`;
+  const handed=S.length===1&&S[0].user_id!==t.assigned_to;
+  const rows=(handed?`<div class="hint" style="margin:0 0 8px">Handed over to <b>${esc(empName(S[0].user_id))}</b>. ${esc(empName(t.assigned_to))} stays the owner and submits it to ${esc(t.reviewer?t.reviewer.full_name:'the reviewer')} for approval.</div>`:'')+(S.length?`<ul class="slist">${S.map(s=>`<li${s.user_id===me.id?' class="me"':''}><span class="sname">${esc(empName(s.user_id))}${s.user_id===t.assigned_to?' <span class="sub" style="font-size:12px;margin:0">(owner)</span>':''}</span><span class="pill tp-Group">${s.pct}%</span><span class="sbar">${progBar(s.progress)}</span></li>`).join('')}</ul>`
+    :`<p class="sub" style="margin:0 0 6px">Not split. ${esc(empName(t.assigned_to))} is doing 100% of this task.</p>`);
   let body='';
-  if(ed){const sum=ed.rows.reduce((a,r)=>a+(Number(r.pct)||0),0),elig=shareEligible(t);
+  if(ed&&ed.mode==='handover'){const elig=shareEligible(t).filter(id=>id!==t.assigned_to);
+    body=`<div class="sedit"><p class="sub" style="margin:0 0 8px">Give the whole task to someone in your team. You stay the owner: they update the work, and you submit it for approval when it's done.</p>
+     <label for="sho-${t.id}">Hand over to</label><select id="sho-${t.id}" data-shf="hto" data-id="${t.id}">${elig.map(id=>`<option value="${id}" ${Number(ed.to)===id?'selected':''}>${esc(empName(id))}</option>`).join('')}</select>
+     <textarea data-shf="msg" data-id="${t.id}" placeholder="Note for them, e.g. I'm busy with the audit this week" style="min-height:56px;margin-top:8px">${esc(ed.msg||'')}</textarea>
+     <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-shact="save" data-id="${t.id}" ${busy?'disabled':''}>Hand over</button><button class="btn alt" data-shact="cancel" data-id="${t.id}">Cancel</button></div>
+     ${ed.err?`<p class="err" style="margin:8px 0 0">${esc(ed.err)}</p>`:''}</div>`}
+  else if(ed){const sum=ed.rows.reduce((a,r)=>a+(Number(r.pct)||0),0),elig=shareEligible(t);
     body=`<div class="sedit"><p class="sub" style="margin:0 0 8px">${ed.mode==='offer'?`Propose how the work should be shared. ${esc(empName(t.assigned_to))} will approve or decline.`:'Choose who does what share of this task. Shares must add up to 100%.'}</p>
      ${ed.rows.map((r,i)=>`<div class="srow"><select data-shf="user" data-i="${i}" aria-label="Person">${elig.map(id=>`<option value="${id}" ${Number(r.user_id)===id?'selected':''}>${esc(empName(id))}${id===me.id?' (me)':''}</option>`).join('')}</select>
        <span class="spct"><input type="number" min="1" max="100" step="1" inputmode="numeric" value="${esc(r.pct)}" data-shf="pct" data-i="${i}" aria-label="Share in percent">%</span>
@@ -925,14 +936,15 @@ function shareCard(t){const S=[...(t.shares||[])].sort((a,b)=>b.pct-a.pct),owner
      ${ed.err?`<p class="err" style="margin:8px 0 0">${esc(ed.err)}</p>`:''}</div>`}
   else{
     const btns=[];
-    if((owner||auth)&&open)btns.push(`<button class="btn alt sm" data-shact="set" data-id="${t.id}">${S.length?'Change split':'Split work'}</button>`);
+    if(owner&&open){btns.push(`<button class="btn alt sm" data-shact="set" data-id="${t.id}">${S.length?'Change split':'Split work'}</button>`);
+      if(shareEligible(t).length>1)btns.push(`<button class="btn alt sm" data-shact="handover" data-id="${t.id}">${handed?'Hand over to someone else':'Hand over to my team'}</button>`)}
     if(team&&open&&!pend.some(r=>r.requested_by===me.id))btns.push(`<button class="btn sm" data-shact="offer" data-id="${t.id}">Offer to take more work</button>`);
     body=btns.length?`<div class="row" style="gap:8px;margin-top:10px">${btns.join('')}</div>`:'';
     if(mineS&&t.assigned_to!==me.id&&['Accepted','In Progress','Blocked','On Hold','Rework Required'].includes(t.status)){const m=tShare['my'+t.id]||(tShare['my'+t.id]={p:mineS.progress,rem:''});
       body+=`<div class="smy"><label for="smy-${t.id}">My part (${mineS.pct}%): <b id="smyv-${t.id}">${m.p}%</b> done</label><input id="smy-${t.id}" type="range" min="0" max="100" step="5" value="${m.p}" data-shf="mypct" data-id="${t.id}" style="padding:0;min-height:30px">
        <textarea data-shf="myrem" data-id="${t.id}" placeholder="What did you do? (optional)" style="min-height:50px">${esc(m.rem)}</textarea>
        <button class="btn sm" style="margin-top:8px" data-shact="mypart" data-id="${t.id}" ${busy?'disabled':''}>Save my part</button>${m.err?`<p class="err" style="margin:6px 0 0">${esc(m.err)}</p>`:''}</div>`}}
-  const offers=pend.length?`<h3 style="margin:14px 0 6px">Work offers waiting</h3><ul class="olist">${pend.map(r=>{const can=owner||auth;const st=tShare['r'+r.id]||{};
+  const offers=pend.length?`<h3 style="margin:14px 0 6px">Work offers waiting${owner?' for your decision':' for '+esc(empName(t.assigned_to))+'’s decision'}</h3><ul class="olist">${pend.map(r=>{const can=owner;const st=tShare['r'+r.id]||{};
     return `<li><div><b>${esc(empName(r.requested_by))}</b> proposes: ${esc(shareText(r.proposal))}</div>${r.message?`<div class="sub" style="margin:2px 0 0">“${esc(r.message)}”</div>`:''}<div class="sub" style="margin:2px 0 6px;font-size:12.5px">${esc(fmt(r.created_at))}</div>
       ${can?`<input data-shf="rrem" data-id="${r.id}" placeholder="Remarks (optional)" value="${esc(st.rem||'')}"><div class="row" style="gap:8px;margin-top:6px"><button class="btn sm" data-shact="approve" data-id="${t.id}" data-r="${r.id}" ${busy?'disabled':''}>Approve</button><button class="btn alt sm" data-shact="decline" data-id="${t.id}" data-r="${r.id}" ${busy?'disabled':''}>Decline</button></div>`
       :r.requested_by===me.id?`<button class="btn alt sm" data-shact="withdraw" data-id="${t.id}" data-r="${r.id}">Withdraw my offer</button>`:''}${st.err?`<p class="err" style="margin:6px 0 0">${esc(st.err)}</p>`:''}</li>`}).join('')}</ul>`:'';
@@ -940,15 +952,17 @@ function shareCard(t){const S=[...(t.shares||[])].sort((a,b)=>b.pct-a.pct),owner
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Work split</h2>${S.length?`<span class="sub" style="margin:0;font-size:13px">Overall ${t.progress}% · weighted by share</span>`:''}</div>
     <div style="margin-top:10px">${rows}</div>${body}${offers}${hist}</div>`}
 async function shareCall(t,fn,args,errKey,done){const st=errKey?(tShare[errKey]||(tShare[errKey]={})):null;if(st)st.err='';busy=true;render();
-  try{await q(sb.rpc(fn,args));if(done)done();await refreshTask(t.id)}catch(e){(st||tdraft(t)).err=e.message||'Could not save'}busy=false;render()}
+  try{await q(sb.rpc(fn,args));if(done)done();actRows=null;await refreshTask(t.id)}catch(e){(st||tdraft(t)).err=e.message||'Could not save'}busy=false;render()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-shact]');if(!b)return;ev.preventDefault();
   const a=b.dataset.shact,t=tasks.find(x=>x.id===Number(b.dataset.id));if(!t)return;const ed=tShare[t.id];
   if(a==='set'||a==='offer'){let rows=shareNow(t);if(a==='offer'&&!rows.some(r=>r.user_id===me.id)){const half=Math.floor(rows[0].pct/2);if(half>=1){rows[0]=Object.assign({},rows[0],{pct:rows[0].pct-half});rows.push({user_id:me.id,pct:half})}else rows.push({user_id:me.id,pct:1})}
     tShare[t.id]={mode:a,rows:rows.map(r=>({user_id:r.user_id,pct:r.pct})),msg:''};return render()}
+  if(a==='handover'){const first=shareEligible(t).find(id=>id!==t.assigned_to);tShare[t.id]={mode:'handover',to:first,msg:''};return render()}
   if(a==='cancel'){delete tShare[t.id];return render()}
   if(a==='add'&&ed){const used=ed.rows.map(r=>Number(r.user_id)),next=shareEligible(t).find(id=>!used.includes(id));if(!next){ed.err='Everyone in the team is already in the split.';return render()}ed.rows.push({user_id:next,pct:0});ed.err='';return render()}
   if(a==='rm'&&ed){ed.rows.splice(Number(b.dataset.i),1);return render()}
   if(a==='equal'&&ed){const n=ed.rows.length,base=Math.floor(100/n);ed.rows.forEach((r,i)=>r.pct=base+(i<100-base*n?1:0));return render()}
+  if(a==='save'&&ed&&ed.mode==='handover'){if(!ed.to){ed.err='Choose a person.';return render()}return shareCall(t,'task_set_shares',{p_id:t.id,p:[{user_id:Number(ed.to),pct:100}],p_remarks:ed.msg||''},t.id,()=>{delete tShare[t.id]})}
   if(a==='save'&&ed){const p=ed.rows.map(r=>({user_id:Number(r.user_id),pct:Number(r.pct)||0}));const sum=p.reduce((x,r)=>x+r.pct,0);
     if(new Set(p.map(r=>r.user_id)).size!==p.length){ed.err='A person appears twice.';return render()}
     if(p.some(r=>r.pct<1)){ed.err='Each person needs a share of at least 1%.';return render()}
@@ -964,7 +978,35 @@ document.addEventListener('input',ev=>{const el=ev.target;if(!el.dataset||!el.da
     if(f==='msg'){ed.msg=el.value;return}ed.rows[Number(el.dataset.i)].pct=el.value;const sum=ed.rows.reduce((a,r)=>a+(Number(r.pct)||0),0),tot=document.getElementById('stot-'+id);if(tot){tot.textContent='Total '+sum+'%';tot.className='stotal '+(sum===100?'ok':'bad')}return}
   if(f==='mypct'||f==='myrem'){const k='my'+el.dataset.id,m=tShare[k];if(!m)return;if(f==='mypct'){m.p=Number(el.value);const v=document.getElementById('smyv-'+el.dataset.id);if(v)v.textContent=m.p+'%'}else m.rem=el.value;return}
   if(f==='rrem'){const k='r'+el.dataset.id;(tShare[k]||(tShare[k]={})).rem=el.value}});
-document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset||el.dataset.shf!=='user')return;const id=Number(el.closest('.card').querySelector('[data-shact]').dataset.id),ed=tShare[id];if(!ed)return;ed.rows[Number(el.dataset.i)].user_id=Number(el.value);render()});
+document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset&&el.dataset.shf==='hto'){const ed=tShare[Number(el.dataset.id)];if(ed)ed.to=Number(el.value);return}if(!el.dataset||el.dataset.shf!=='user')return;const id=Number(el.closest('.card').querySelector('[data-shact]').dataset.id),ed=tShare[id];if(!ed)return;ed.rows[Number(el.dataset.i)].user_id=Number(el.value);render()});
+
+
+/* --- Activity feed --- */
+const SHARE_ACTS=['Work split changed','Handed over','Offered to take more work','Work offer approved','Work offer declined','Work offer withdrawn','Work offer withdrawn automatically','Updated my part','Part of group task'];
+const ACT_KINDS=[['','All activity'],['share','Work sharing and hand-overs'],['status','Accepted, progress and status'],['review','Submitted, approved and returned'],['concern','Concerns'],['create','Created, cancelled and reopened']];
+const actKind=a=>SHARE_ACTS.includes(a)?'share':/concern/i.test(a)?'concern':/submit|approv|rework|information|recorded completed/i.test(a)?'review':/created|cancel|reopen/i.test(a)?'create':'status';
+let actRows=null,actErr='',actF={kind:'',who:'',q:''},actLoading=false;
+async function loadActivity(force){if(actLoading||(actRows&&!force))return;actLoading=true;
+  try{actRows=await q(sb.from('task_updates').select('id,at,action,remarks,old_status,new_status,old_progress,new_progress,user_id,task_id,app_users(full_name),tasks(task_no,title,assigned_to)').order('at',{ascending:false}).limit(400));actErr=''}
+  catch(e){actErr=e.message||'Could not load activity'}actLoading=false;schedule()}
+function renderActivity(){if(!tasksReady)return taskNotReady();loadActivity(false);
+  if(!actRows){view.innerHTML=actErr?`<h1>Activity</h1><div class="empty">${esc(actErr)}</div>`:'<h1>Activity</h1><p class="sub">Loading activity…</p>';return}
+  let rows=actRows;if(actF.kind)rows=rows.filter(h=>actKind(h.action)===actF.kind);if(actF.who)rows=rows.filter(h=>String(h.user_id)===actF.who);
+  if(actF.q){const s=actF.q.toLowerCase();rows=rows.filter(h=>[h.action,h.remarks,h.tasks&&h.tasks.title,h.tasks&&h.tasks.task_no,h.app_users&&h.app_users.full_name].join(' ').toLowerCase().includes(s))}
+  const people=[...new Map(actRows.filter(h=>h.user_id).map(h=>[h.user_id,(h.app_users&&h.app_users.full_name)||empName(h.user_id)])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  const day=d=>new Date(d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+  let last='',out='';for(const h of rows){const dd=day(h.at);if(dd!==last){out+=(last?'</ul>':'')+`<h3 class="actday">${esc(dd)}</h3><ul class="hist actlist">`;last=dd}
+    const k=actKind(h.action);out+=`<li class="ak-${k}"><b>${esc(h.action)}</b>${h.tasks?` · <a href="#task-${esc(h.tasks.task_no)}">${esc(h.tasks.title)}</a> <span class="mono sub" style="font-size:12px;margin:0">${esc(h.tasks.task_no)}</span>`:''}${h.new_status&&h.new_status!==h.old_status?' → '+tPill(h.new_status):''}${h.new_progress!==null&&h.new_progress!==undefined&&h.new_progress!==h.old_progress?` <span class="sub" style="font-size:12.5px;margin:0">${h.old_progress??0}% → ${h.new_progress}%</span>`:''}
+      ${h.remarks?`<div style="font-size:14px;margin-top:2px;white-space:pre-wrap">${esc(h.remarks)}</div>`:''}<div class="when">${esc((h.app_users&&h.app_users.full_name)||'System')} · ${esc(new Date(h.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}${k==='share'?' · <span class="pill tp-Group" style="font-size:11px">Work sharing</span>':''}</div></li>`}
+  if(last)out+='</ul>';
+  view.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Activity</h1><p class="sub" style="margin:0">Everything that happened on the tasks you can see, newest first · ${rows.length} of ${actRows.length} shown</p></div><button class="btn alt" data-actref="1">Refresh</button></div>
+   <div class="row tfilters" style="gap:10px;flex-wrap:wrap;margin:16px 0"><input id="actq" placeholder="Search task, person or remark" value="${esc(actF.q)}" style="flex:2 1 240px">
+    <select id="actk" style="flex:1 1 220px">${ACT_KINDS.map(([v,l])=>`<option value="${v}" ${actF.kind===v?'selected':''}>${l}</option>`).join('')}</select>
+    <select id="actw" style="flex:1 1 180px"><option value="">Everyone</option>${people.map(([id,n])=>`<option value="${id}" ${actF.who===String(id)?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+   <div class="card">${out||'<p class="sub" style="margin:0">No activity matches these filters.</p>'}</div>`;
+  const aq=view.querySelector('#actq');aq.oninput=()=>{actF.q=aq.value;const pos=aq.selectionStart;renderActivity();const n=view.querySelector('#actq');n.focus();n.setSelectionRange(pos,pos)};
+  view.querySelector('#actk').onchange=e=>{actF.kind=e.target.value;renderActivity()};view.querySelector('#actw').onchange=e=>{actF.who=e.target.value;renderActivity()};
+  view.querySelector('[data-actref]').onclick=()=>{actRows=null;loadActivity(true);renderActivity()}}
 
 /* --- Task detail --- */
 function tdraft(t){if(!tdd[t.id])tdd[t.id]={progress:myShare(t)&&t.assigned_to===me.id?myShare(t).progress:t.progress,status:'',remarks:'',subRemarks:'',subDate:todayIST(),review:'',creason:CONCERNS[0],ctext:'',rtext:'',rdue:'',rprio:'',cancel:'',reopen:'',comment:'',ckind:'Comment',err:''};return tdd[t.id]}
@@ -1003,7 +1045,7 @@ function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||
   if(mine&&t.status==='Awaiting Acceptance')parts.push(`<div class="card"><h2>New assignment</h2><p class="sub" style="margin:0 0 10px">Accept the task, or raise a concern if the workload or deadline is a problem. Assigned tasks can't be rejected.</p>
     <button class="btn" data-tact="accept" data-id="${id}">Accept task</button></div>`);
   if(mine&&NEXT[t.status])parts.push(`<div class="card"><h2>${(t.shares||[]).length?(myShare(t)?'Update your part ('+myShare(t).pct+'%) and status':'Update status'):'Update progress'}</h2>
-    <label for="tp-${id}">Progress: <b id="pv-${id}">${d.progress}%</b></label><input id="tp-${id}" type="range" min="0" max="100" step="5" value="${d.progress}" data-td="progress" style="padding:0;min-height:30px">
+    ${(t.shares||[]).length&&!myShare(t)?`<p class="sub" style="margin:0 0 8px">Progress comes from your team's parts (now ${t.progress}%). You can still change the status here.</p>`:`<label for="tp-${id}">${(t.shares||[]).length?'Your part':'Progress'}: <b id="pv-${id}">${d.progress}%</b></label><input id="tp-${id}" type="range" min="0" max="100" step="5" value="${d.progress}" data-td="progress" style="padding:0;min-height:30px">`}
     <div class="grid2" style="margin-top:8px"><div><label>Status</label><select data-td="status">${NEXT[t.status].map(s=>`<option ${(d.status||NEXT[t.status][0])===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
     <div style="margin-top:8px"><label>Remarks (work done, next action, blockers)</label><textarea data-td="remarks">${esc(d.remarks)}</textarea></div>
     <button class="btn alt" style="margin-top:8px" data-tact="progress" data-id="${id}">Save update</button>
@@ -1033,7 +1075,7 @@ function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||
   if(!parts.length)parts.push(`<div class="card"><h2>Status</h2><p class="sub" style="margin:0">${t.status==='Completed'?'Completed and approved.':t.status==='Pending Approval'?'Waiting for '+esc(t.reviewer?t.reviewer.full_name:'the reviewer')+' to review.':t.status==='Awaiting Acceptance'?'Waiting for '+esc(t.assignee?t.assignee.full_name:'')+' to accept.':'No action needed from you.'}</p></div>`);
   return (err?`<div class="card" style="border-color:rgba(179,38,30,.35)">${err}</div>`:'')+parts.join('')}
 async function tcall(t,fn,args,ok){const d=tdraft(t);d.err='';busy=true;render();
-  try{await q(sb.rpc(fn,args));if(ok)ok(d);if(t.group_no)delete gSum[t.group_no];await refreshTask(t.id);try{recent=await q(sb.from('task_updates').select('at,action,remarks,task_id,app_users(full_name),tasks(task_no,title)').order('at',{ascending:false}).limit(12))}catch(e){}}
+  try{await q(sb.rpc(fn,args));if(ok)ok(d);actRows=null;if(t.group_no)delete gSum[t.group_no];await refreshTask(t.id);try{recent=await q(sb.from('task_updates').select('at,action,remarks,task_id,app_users(full_name),tasks(task_no,title)').order('at',{ascending:false}).limit(12))}catch(e){}}
   catch(e){d.err=e.message||'Could not save'}busy=false;render()}
 
 /* --- Notifications --- */
