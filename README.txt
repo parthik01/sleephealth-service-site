@@ -2,7 +2,8 @@ SleepHealth Solutions Portal (Meril)
 ====================================
 One website with two separate sections:
   - Tasks    : task management (assign, accept, progress, submit, review/approve, concerns, comments, notifications)
-  - Service  : PAP device service tickets (CPAP / BiPAP / COPD), issue library, products, photos, history
+  - Service  : PAP device service tickets (CPAP / BiPAP / COPD), customer complaint register (CAPA),
+               issue library, products, photos, history
 Works on desktop and phone. Data is stored in Supabase (PostgreSQL) with row-level security.
 
 FILES
@@ -18,7 +19,8 @@ DATABASE (run in Supabase > SQL Editor, in this order)
   Existing project (already set up before):
     run any upgrade you have not run yet:
       database_audit_upgrade.sql, database_app_ticket_fields_upgrade.sql,
-      database_ticket_complaint_upgrade.sql, database_service_ticket_security_upgrade.sql
+      database_ticket_complaint_upgrade.sql, database_service_ticket_security_upgrade.sql,
+      database_complaint_number_upgrade.sql
     then task_management.sql
 
 PUT THE WEBSITE ONLINE (free)

@@ -332,6 +332,25 @@ input[type=range],input[type=range]:focus{background:#e6edf1;box-shadow:none}
 .authbrand{background:#fff!important;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
 .authbrand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--brand)}
 .authbrand .authtag{color:var(--mute)!important}
+
+/* complaint register */
+.backlink{display:inline-block;margin-bottom:6px;font-weight:600;text-decoration:none}
+.ccr-sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.ccr .card{margin-bottom:14px}
+.ccr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+.ccr-grid label{display:flex;flex-direction:column;gap:6px;margin:0}.ccr-grid label.wide{grid-column:1/-1}
+.ccr-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ccr-chips .chip{flex-direction:row!important;align-items:center;gap:6px!important;padding:6px 12px;border:1px solid #d5e0e6;border-radius:999px;background:#fff;font-weight:500;cursor:pointer}
+.ccr-chips .chip input{width:auto;min-height:0;margin:0;accent-color:var(--g1)}
+.ccr-chips .chip:has(input:checked){border-color:var(--g1);background:rgba(105,178,77,.10);color:#2f6b22}
+.ccr-dl{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:8px 14px;margin:0}
+.ccr-dl dt{color:var(--mute);font-size:13px;font-weight:600}.ccr-dl dd{margin:0}
+.ccr-pre{white-space:pre-wrap;word-break:break-word}
+.ccr-audit details{margin-top:4px}.ccr-audit pre{font-size:12px;background:#f6f9fa;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0 0}
+.ccr-error{margin:10px 0;padding:10px 14px;border-radius:12px;background:#fdeceb;border:1px solid #f6cfcb}
+#ccr-print-report{display:none}
+@media print{body>*:not(#ccr-print-report){display:none!important}#ccr-print-report{display:block;color:#000;font:12pt/1.45 system-ui,sans-serif}#ccr-print-report h2{font-size:13pt;margin:16px 0 4px;color:#2a56a1}#ccr-print-report p{margin:2px 0}body::before{display:none}}
+@media (max-width:640px){.ccr-dl{grid-template-columns:1fr}.ccr-dl dt{margin-top:6px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -450,20 +469,20 @@ setInterval(async()=>{if(document.visibilityState==='visible'&&me&&loaded&&!busy
 
 
 /* ---------- Sections and navigation ---------- */
-const IC={home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+const IC={cmp:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3"/><path d="M12 14v.01"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
  team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
  appr:'<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',ticket:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 5v12"/>',
  lib:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',box:'<path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="M3 7.5V16.5L12 21l9-4.5V7.5"/><path d="M12 12v9"/>',
  wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8z"/><path d="M14.7 6.3 9 2 5 6l4.3 5.7"/>',check:'<path d="m5 12 5 5L20 7"/>',users:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const SERVICE_ROUTES=['tickets','new','library','products','ticket'];
+const SERVICE_ROUTES=['tickets','new','library','products','ticket','complaints','complaint'];
 let curMod='tasks';
 function modOf(r){if(SERVICE_ROUTES.includes(r.name))return 'service';if(r.name==='team')return curMod;return 'tasks'}
-function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='task'||['tasks-created','tasks-awaiting','tasks-all'].includes(r.name))return 'tasks-my';if(r.name==='tasknew'||r.name==='taskdone')return 'task-new';return r.name}
+function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='complaint')return 'complaints';if(r.name==='task'||['tasks-created','tasks-awaiting','tasks-all'].includes(r.name))return 'tasks-my';if(r.name==='tasknew'||r.name==='taskdone')return 'task-new';return r.name}
 function navItems(mod){const adm=me&&me.is_portal_admin,mgr=me&&(me.has_reports||me.is_vertical_head);
-  if(mod==='service')return{side:[['tickets','ticket','Service tickets'],['new','plus','New issue'],['library','lib','Issue library'],['products','box','Products'],adm&&['team','users','Employees','Administration']].filter(Boolean),
-    bottom:[['tickets','ticket','Tickets'],['library','lib','Library'],['new','plus','New issue',1],['products','box','Products'],['notifications','bell','Alerts']]};
+  if(mod==='service')return{side:[['tickets','ticket','Service tickets'],['complaints','cmp','Complaints'],['new','plus','New issue'],['library','lib','Issue library'],['products','box','Products'],adm&&['team','users','Employees','Administration']].filter(Boolean),
+    bottom:[['tickets','ticket','Tickets'],['complaints','cmp','Complaints'],['new','plus','New issue',1],['library','lib','Library'],['notifications','bell','Alerts']]};
   return{side:[['home','home','Overview'],['tasks-my','tasks','My tasks'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','New task'],['notifications','bell','Notifications'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['home','home','Home'],['tasks-my','tasks','My tasks'],['task-new','plus','New task',1],['tasks-approvals','appr','Approvals'],['notifications','bell','Alerts']]}}
 function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=true;return}
@@ -482,7 +501,7 @@ function toggleUmenu(open){const m=$('#umenu');if(open===undefined)open=m.hidden
 document.addEventListener('click',ev=>{if(ev.target.closest('#ubtn')){toggleUmenu();return}if(!ev.target.closest('#umenu')&&!$('#umenu').hidden)toggleUmenu(false);else if(ev.target.closest('#umenu a'))toggleUmenu(false)});
 
 /* ---------- Routing / render ---------- */
-function route(){const h=location.hash.slice(1);if(h==='task-new')return{name:'tasknew'};if(h==='task-done')return{name:'taskdone'};if(h.startsWith('task-'))return{name:'task',id:h.slice(5)};if(h.startsWith('tasks-')&&LISTS[h])return{name:h};if(['home','notifications','tickets'].includes(h))return{name:h};if(h.startsWith('t-'))return{name:'ticket',id:h.slice(2)};if(h.startsWith('edit-'))return{name:'new',id:h.slice(5)};
+function route(){const h=location.hash.slice(1);if(h==='task-new')return{name:'tasknew'};if(h==='task-done')return{name:'taskdone'};if(h.startsWith('task-'))return{name:'task',id:h.slice(5)};if(h.startsWith('tasks-')&&LISTS[h])return{name:h};if(['home','notifications','tickets','complaints'].includes(h))return{name:h};if(h==='complaint-new'||/^complaint-(edit-)?\d+$/.test(h))return{name:'complaint'};if(h.startsWith('t-'))return{name:'ticket',id:h.slice(2)};if(h.startsWith('edit-'))return{name:'new',id:h.slice(5)};
   if(['new','library','products','team'].includes(h))return{name:h};return{name:'home'}}
 function schedule(){const a=document.activeElement;if(a&&view.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!pending)return;const a=document.activeElement;if(!(a&&view.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=false;render()}},150));
@@ -490,7 +509,7 @@ function render(){pending=false;if(!me)return;const r=route();
   buildNav();
   if(!loaded){view.innerHTML='<p class="sub">Loading tickets…</p>';return}
   if(r.name==='new')return renderForm(r.id);if(r.name==='ticket')return renderTicket(r.id);if(r.name==='library')return renderLibrary();
-  if(r.name==='products')return renderProducts();if(r.name==='team')return isPAdmin()?renderEmployees():renderHome();if(r.name==='tickets')return renderList();
+  if(r.name==='products')return renderProducts();if(r.name==='team')return isPAdmin()?renderEmployees():renderHome();if(r.name==='tickets')return renderList();if(r.name==='complaints'||r.name==='complaint')return window.CMP.onRoute(r.name);
   if(r.name==='tasknew')return renderTaskForm(false);if(r.name==='taskdone')return renderTaskForm(true);if(r.name==='task')return renderTaskDetail(r.id);if(LISTS[r.name])return renderTaskList(r.name);if(r.name==='notifications')return renderNotifs();return renderHome()}
 const lib=c=>library.find(l=>l.code===c);
 const libFor=catId=>library.filter(l=>l.category_id===catId&&l.is_active);
@@ -972,7 +991,132 @@ document.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.tar
   if(f.id==='mform'){const fd=new FormData(f);try{await q(sb.rpc('add_member',{p_email:fd.get('email'),p_name:fd.get('name'),p_role:fd.get('role')}));teamMsg='✓ Added. Ask them to open this site and choose "First time? Create password".';await loadTeam()}catch(e){teamMsg=e.message}render();return}
 });
 window.addEventListener('hashchange',()=>{if(route().name!=='new')form=null;if(!['tasknew','taskdone'].includes(route().name))tForm=null;if(route().name!=='team'){empEdit=null;empMsg=''}window.scrollTo(0,0);render()});
+/* ---------- Customer complaint register (Service section) ---------- */
+window.CMP=(function(){
+const fields=[
+['Device info',[['product_name','Product name','product'],['model_no','Model no.','model'],['serial_number','Device serial number'],['batch_lot_no','Batch / lot no.']]],
+['Customer info',[['customer_name','Customer / hospital name'],['contact_phone','Phone (10 digits)','tel'],['contact_email','Email','email'],['complaint_source','Complaint source',['Customer','Sales','Hospital','Distributor']]]],
+['Complaint details',[['complaint_category','Complaint category','multi'],['description','Complaint description','long'],['date_received','Date of complaint','date'],['date_occurred','Date of occurrence','date'],['severity','Severity',['To be assessed','Critical','Major','Minor']],['failure_mode','Failure mode'],['history_notes','Complaint history register','long']]],
+['Investigation and root cause',[['investigation','Investigation','long'],['root_cause','Root cause','long']]],
+['CAPA',[['corrective_action','Corrective action','long'],['preventive_action','Preventive action','long']]],
+['Closure',[['device_received','Device received?','bool'],['date_device_received','Date device received','date'],['target_closure_date','Target closure date','date'],['actual_closure_date','Actual closure date','date'],['authorised_person','Authorised person'],['verification_note','Verification note','long']]]];
+const CATS=['Technical','Mechanical','Electrical','Software','Packaging','Pressure Control'];
+const STATUSES=['Open – Awaiting Device','Open – Under Investigation','CAPA in Progress','Pending Verification','Closed','Rejected/Invalid'];
+const closed=r=>r.status==='Closed'||r.status==='Rejected/Invalid';
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const similar=(a,b)=>{a=nrm(a);b=nrm(b);if(!a||!b)return false;if(a===b)return true;const x=new Set(a.split(' ')),y=new Set(b.split(' '));return [...x].filter(t=>y.has(t)).length/new Set([...x,...y]).size>=0.65};
+const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opt=(items,value,blank='Select')=>'<option value="">'+e(blank)+'</option>'+items.map(x=>'<option '+(x===value?'selected':'')+'>'+e(x)+'</option>').join('');
+const fmt=v=>Array.isArray(v)?v.join(' / '):typeof v==='boolean'?(v?'Yes':'No'):v??'';
+const dfmt=d=>d?new Date(String(d).length<=10?d+'T00:00:00':d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+const dtfmt=d=>d?new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const statusCls={'Open – Awaiting Device':'tp-Awaiting-Acceptance','Open – Under Investigation':'tp-In-Progress','CAPA in Progress':'tp-Pending-Approval','Pending Verification':'tp-Rework-Required','Closed':'tp-Completed','Rejected/Invalid':'tp-Cancelled'};
+const sevCls={'Critical':'pr-Critical','Major':'pr-High','Minor':'pr-Low','To be assessed':'tp-Draft'};
+const pill=(s,map)=>'<span class="pill '+(map[s]||'')+'">'+e(s)+'</span>';
+const overdue=r=>!closed(r)&&!r.is_archived&&r.target_closure_date&&r.target_closure_date<today();
+let rows=[],products=[],models=[],people={},loadedAt=0,activeRoot=null,token=0,filt={q:'',st:'',arch:false};
+async function query(q){const {data,error}=await q;if(error)throw error;return data}
+async function all(table,sort){let out=[];for(let i=0;;i+=500){const page=await query(sb.from(table).select('*').order(sort).range(i,i+499));out.push(...page);if(page.length<500)return out}}
+async function load(force){if(!force&&Date.now()-loadedAt<20000&&rows.length)return;
+  const [c,p,m,u]=await Promise.all([all('complaints','id'),all('complaint_products','name'),all('complaint_models','model_no'),query(sb.from('app_users').select('full_name,auth_user_id'))]);
+  rows=c;products=p;models=m;people={};for(const x of u)if(x.auth_user_id)people[x.auth_user_id]=x.full_name;loadedAt=Date.now()}
+function error(err){const el=activeRoot&&activeRoot.querySelector('.ccr-error');if(el){el.textContent=err.message||String(err);el.hidden=false;el.scrollIntoView({block:'nearest'})}}
+function root(title,sub){view.innerHTML='<section class="ccr"><a href="#complaints" class="backlink">← Complaints</a><div class="row" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>'+e(title)+'</h1>'+(sub?'<div class="ccr-sub">'+sub+'</div>':'')+'</div><div class="ccr-toolbar row" style="gap:8px;flex-wrap:wrap"></div></div><div class="ccr-error err" role="alert" hidden></div><div class="ccr-body"></div></section>';
+  activeRoot=view.firstElementChild;activeRoot.dataset.route=location.hash.slice(1);return activeRoot.querySelector('.ccr-body')}
+function button(label,fn,cls){const b=document.createElement('button');b.className='btn '+(cls||'alt');b.type='button';b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await fn()}catch(err){error(err)}finally{b.disabled=false}};activeRoot.querySelector('.ccr-toolbar').append(b)}
+async function save(id,stamp,patch){const res=await query(id?sb.from('complaints').update(patch).eq('id',id).eq('updated_at',stamp).select():sb.from('complaints').insert(patch).select());if(!res.length)throw Error('Someone else changed this complaint. Reload and try again.');await load(true);return res[0]}
+
+/* list */
+async function list(){const t=++token;view.innerHTML='<p class="sub">Loading complaints…</p>';
+  try{await load(false)}catch(err){if(t===token)view.innerHTML='<div class="card err">Could not load complaints: '+e(err.message)+'</div>';return}
+  if(t!==token)return;drawList()}
+function drawList(){const q=nrm(filt.q);let rs=rows.filter(r=>filt.arch?r.is_archived:!r.is_archived);
+  if(filt.st==='open')rs=rs.filter(r=>r.status.startsWith('Open'));else if(filt.st==='overdue')rs=rs.filter(overdue);else if(filt.st==='draft')rs=rs.filter(r=>r.is_draft);else if(filt.st)rs=rs.filter(r=>r.status===filt.st);
+  if(q)rs=rs.filter(r=>nrm([r.complaint_id,r.customer_name,r.serial_number,r.batch_lot_no,r.product_name,r.model_no,r.contact_phone,r.failure_mode,r.description].join(' ')).includes(q));
+  rs.sort((a,b)=>String(b.date_received||'9999').localeCompare(String(a.date_received||'9999'))||String(b.complaint_id).localeCompare(String(a.complaint_id)));
+  const live=rows.filter(r=>!r.is_archived),n=f=>live.filter(f).length;
+  const stats=[['open','Open',n(r=>r.status.startsWith('Open')),'tp-In-Progress'],['CAPA in Progress','CAPA in progress',n(r=>r.status==='CAPA in Progress'),'tp-Pending-Approval'],['Pending Verification','Pending verification',n(r=>r.status==='Pending Verification'),'tp-Rework-Required'],['Closed','Closed',n(r=>r.status==='Closed'),'tp-Completed'],['overdue','Overdue',n(overdue),'flag-od']];
+  view.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>Customer complaints</h1><p class="sub" style="margin:0">Complaint register · '+live.length+' complaint'+(live.length===1?'':'s')+'</p></div>'+(canWrite()?'<a class="btn" href="#complaint-new">+ New complaint</a>':'')+'</div>'+
+  '<div class="stats tstats">'+stats.map(([k,l,c,cls])=>'<button class="stat'+(filt.st===k?' on':'')+'" data-cst="'+e(k)+'"><div class="n">'+c+'</div><span class="pill '+cls+'">'+e(l)+'</span></button>').join('')+'</div>'+
+  '<div class="row tfilters" style="gap:10px;flex-wrap:wrap;margin:14px 0"><input id="cq" placeholder="Search complaint no., customer, serial, product or phone" value="'+e(filt.q)+'" style="flex:2 1 260px"><select id="cst" style="flex:1 1 180px"><option value="">All statuses</option><option value="draft"'+(filt.st==='draft'?' selected':'')+'>Incomplete drafts</option>'+STATUSES.map(s=>'<option'+(filt.st===s?' selected':'')+'>'+e(s)+'</option>').join('')+'</select>'+(isAdmin()?'<label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="carch" style="width:auto;min-height:0"'+(filt.arch?' checked':'')+'> Archived</label>':'')+'</div>'+
+  (rs.length?'<div class="scroll"><table class="stack"><thead><tr><th>Complaint</th><th>Product</th><th>Customer</th><th>Received</th><th>Severity</th><th>Status</th><th>Target closure</th></tr></thead><tbody>'+
+   rs.map(r=>'<tr class="click" data-cid="'+r.id+'"><td><a class="mono" href="#complaint-'+r.id+'">'+e(r.complaint_id||'—')+'</a>'+(r.is_draft?' <span class="pill tp-Draft">Draft</span>':'')+'</td><td>'+e(r.product_name)+(r.model_no?'<div class="sub" style="margin:0;font-size:12px">'+e(r.model_no)+'</div>':'')+'</td><td>'+e(r.customer_name||'—')+(r.serial_number&&r.serial_number.trim()!=='-'?'<div class="sub" style="margin:0;font-size:12px">S/N '+e(r.serial_number)+'</div>':'')+'</td><td>'+e(dfmt(r.date_received)||'—')+'</td><td>'+pill(r.severity,sevCls)+'</td><td>'+pill(r.status,statusCls)+'</td><td>'+e(dfmt(r.target_closure_date)||'—')+(overdue(r)?' <span class="pill flag-od">Overdue</span>':'')+'</td></tr>').join('')+'</tbody></table></div>'
+  :'<div class="empty">No complaints match these filters.</div>');
+  const cq=view.querySelector('#cq');cq.oninput=()=>{filt.q=cq.value;const pos=cq.selectionStart;drawList();const n2=view.querySelector('#cq');n2.focus();n2.setSelectionRange(pos,pos)};
+  view.querySelector('#cst').onchange=ev=>{filt.st=ev.target.value;drawList()};
+  const ca=view.querySelector('#carch');if(ca)ca.onchange=()=>{filt.arch=ca.checked;drawList()};
+  for(const b of view.querySelectorAll('[data-cst]'))b.onclick=()=>{filt.st=filt.st===b.dataset.cst?'':b.dataset.cst;drawList()};
+  for(const tr of view.querySelectorAll('tr[data-cid]'))tr.onclick=ev=>{if(!ev.target.closest('a'))location.hash='#complaint-'+tr.dataset.cid}}
+
+/* editor */
+function editor(r){r=r||{};const b=root(r.id?'Edit '+r.complaint_id:'New complaint',r.id?'':'A complaint number (CC-…) is given automatically when you save.');
+  if(!canWrite())throw Error('Only Admin and Engineer users can add or edit complaints');if(r.id&&closed(r))throw Error('Reopen this complaint before editing it');
+  const f=document.createElement('form');f.noValidate=true;
+  f.innerHTML=fields.map(([group,fs])=>'<section class="card"><h2>'+group+'</h2><div class="ccr-grid">'+fs.map(([k,label,type])=>{const val=r[k]??(k==='severity'?'To be assessed':'');let c;
+    if(type==='long')c='<textarea name="'+k+'" rows="3">'+e(val)+'</textarea>';
+    else if(type==='multi')c='<div class="ccr-chips">'+CATS.map(x=>'<label class="chip"><input type="checkbox" name="cat" value="'+e(x)+'"'+((r[k]||[]).includes(x)?' checked':'')+'> '+e(x)+'</label>').join('')+'</div>';
+    else if(type==='bool')c='<select name="'+k+'"><option value="false">No</option><option value="true"'+(val===true?' selected':'')+'>Yes</option></select>';
+    else if(type==='product')c='<select name="'+k+'">'+opt(products.filter(x=>x.is_active||x.name===r.product_name).map(x=>x.name),val)+'</select>';
+    else if(type==='model')c='<select name="'+k+'">'+opt(models.filter(x=>x.product_name===r.product_name&&(x.is_active||x.model_no===val)).map(x=>x.model_no),val)+'</select>';
+    else if(Array.isArray(type))c='<select name="'+k+'">'+opt(type,val)+'</select>';
+    else c='<input name="'+k+'" type="'+(type==='tel'?'tel':type||'text')+'" value="'+e(val)+'"'+(k==='contact_phone'?' inputmode="numeric" maxlength="10"':'')+'>';
+    return '<label'+(type==='long'||type==='multi'?' class="wide"':'')+'>'+e(label)+c+'</label>'}).join('')+'</div></section>').join('')+
+  (r.id?'':'<section class="card"><h2>Status</h2><label>Starting status<select name="status"><option>Open – Under Investigation</option><option>Open – Awaiting Device</option></select></label></section>')+
+  '<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Save complaint</button><button class="btn alt" type="button" id="ccr-draft">Save as incomplete draft</button><a class="btn alt" href="'+(r.id?'#complaint-'+r.id:'#complaints')+'">Cancel</a></div>';
+  b.append(f);let draft=false;f.querySelector('#ccr-draft').onclick=()=>{draft=true;f.requestSubmit()};
+  f.product_name.onchange=()=>{const ms=models.filter(m=>m.product_name===f.product_name.value&&m.is_active).map(m=>m.model_no);f.model_no.innerHTML=opt(ms,ms.length===1?ms[0]:'')};
+  f.onsubmit=async ev=>{ev.preventDefault();const sub=f.querySelector('button[type=submit]');sub.disabled=true;try{
+    const d=Object.fromEntries(new FormData(f));delete d.cat;d.complaint_category=[...f.querySelectorAll('input[name=cat]:checked')].map(x=>x.value);d.device_received=d.device_received==='true';d.is_draft=draft;draft=false;
+    for(const k of Object.keys(d))if(d[k]==='')d[k]=null;
+    if(d.contact_phone)d.contact_phone=d.contact_phone.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
+    if(!d.product_name)throw Error('Select the product');
+    if(!d.is_draft&&(!d.customer_name||!d.description||!d.date_received))throw Error('Customer name, complaint description and date of complaint are required (or save as an incomplete draft)');
+    if(d.contact_phone&&!/^[6-9]\d{9}$/.test(d.contact_phone))throw Error('Phone must be a 10-digit Indian mobile number');
+    if(d.date_occurred&&d.date_received&&d.date_occurred>d.date_received)throw Error('Date of occurrence cannot be after the date of complaint');
+    if(!d.device_received)d.date_device_received=null;
+    if((!d.serial_number||!d.batch_lot_no)&&!confirm('Serial number or batch number is missing. Save anyway?'))return;
+    const hits=rows.filter(x=>x.id!==r.id&&!x.is_archived&&d.model_no&&x.model_no===d.model_no&&similar(x.failure_mode,d.failure_mode));
+    if(hits.length){const line='Possible repeat complaints: '+hits.map(x=>x.complaint_id).join(', ');if(!confirm(line+'\nSave and add these references to the history?'))return;if(!(d.history_notes||'').includes(line))d.history_notes=[d.history_notes,line].filter(Boolean).join('\n')}
+    const res=await save(r.id,r.updated_at,d);location.hash='#complaint-'+res.id}catch(err){error(err)}finally{sub.disabled=false}}}
+
+/* detail */
+async function detail(r){const b=root((r.complaint_id||'Complaint')+(r.is_draft?' · incomplete draft':''),pill(r.status,statusCls)+' '+pill(r.severity,sevCls)+(overdue(r)?' <span class="pill flag-od">Overdue</span>':'')+(r.is_archived?' <span class="pill tp-Archived">Archived</span>':''));
+  if(canWrite()&&!closed(r))button('Edit',()=>{location.hash='#complaint-edit-'+r.id},'');
+  const next={'Open – Awaiting Device':['Open – Under Investigation'],'Open – Under Investigation':['Open – Awaiting Device','CAPA in Progress'],'CAPA in Progress':['Open – Under Investigation','Pending Verification'],'Pending Verification':['CAPA in Progress',...(isAdmin()?['Closed']:[])]};
+  let targets=next[r.status]||[];if(isAdmin())targets=closed(r)?['Open – Under Investigation']:[...targets,'Rejected/Invalid'];
+  if(canWrite())for(const st of targets)button((closed(r)?'Reopen':'Move to')+': '+st,async()=>{const p={status:st};
+    if(st==='Closed'){const v=prompt('Verification note');if(!v||!v.trim())return;const d=prompt('Actual closure date (YYYY-MM-DD)',today());if(!d)return;p.verification_note=v;p.actual_closure_date=d}
+    if(st==='Rejected/Invalid'||closed(r)){const reason=prompt('Reason for this status change');if(!reason||!reason.trim())return;p.status_reason=reason}
+    if(st==='Open – Awaiting Device'&&r.device_received)throw Error('The device is already marked as received');
+    await save(r.id,r.updated_at,p);show(location.hash.slice(1),true)});
+  if(isAdmin())button(r.is_archived?'Restore':'Archive',async()=>{const reason=prompt(r.is_archived?'Reason for restoring':'Reason for archiving');if(!reason||!reason.trim())return;await save(r.id,r.updated_at,{is_archived:!r.is_archived,archive_reason:reason});show(location.hash.slice(1),true)});
+  button('Print / Save PDF',()=>printReport(r));
+  b.innerHTML='<div class="grid2 ccr-detail">'+fields.map(([group,fs])=>'<section class="card"><h2>'+group+'</h2><dl class="ccr-dl">'+fs.map(([k,l,type])=>'<dt>'+e(l)+'</dt><dd class="ccr-pre">'+e((type==='date'?dfmt(r[k]):fmt(r[k]))||'—')+'</dd>').join('')+'</dl></section>').join('')+
+    (r.status_reason?'<section class="card"><h2>Status reason</h2><p class="ccr-pre">'+e(r.status_reason)+'</p></section>':'')+'</div>'+
+    '<section class="card"><h2>Change history</h2><div class="ccr-audit sub">Loading…</div></section>';
+  try{const a=await query(sb.from('complaint_audit_log').select('*').eq('complaint_id',r.complaint_id).order('changed_at',{ascending:false}).limit(500));
+    const box=b.querySelector('.ccr-audit');if(!box||!box.isConnected)return;box.classList.remove('sub');
+    box.innerHTML=a.length?'<ul class="hist">'+a.map(x=>'<li><b>'+e(x.field_changed)+'</b><div class="when">'+e(people[x.changed_by]||(x.changed_by?'Team member':'Data import'))+' · '+e(dtfmt(x.changed_at))+'</div><details><summary>Show change</summary><pre class="ccr-pre">'+e(JSON.stringify(x.old_value,null,1))+'\n→ '+e(JSON.stringify(x.new_value,null,1))+'</pre></details></li>').join('')+'</ul>':'<p class="sub">No changes recorded yet.</p>'}
+  catch(err){const box=b.querySelector('.ccr-audit');if(box)box.textContent='Could not load history: '+err.message}}
+function printReport(r){const rep=document.createElement('section');rep.id='ccr-print-report';
+  rep.innerHTML='<img width="200" src="SleepHealth_Logo_Color.svg" alt="SleepHealth Solutions"><h1>Customer complaint report · '+e(r.complaint_id)+'</h1><p>Status: '+e(r.status)+' · Severity: '+e(r.severity)+'</p>'+fields.map(([g,fs])=>'<h2>'+g+'</h2>'+fs.map(([k,l,type])=>'<p><strong>'+e(l)+': </strong>'+e((type==='date'?dfmt(r[k]):fmt(r[k]))||'—')+'</p>').join('')).join('')+'<p style="margin-top:24px;font-size:11px">Printed '+e(dtfmt(new Date()))+' · Meril providing complete solutions for sleep health tech</p>';
+  document.body.append(rep);try{window.print()}finally{rep.remove()}}
+
+async function show(hash,force){if(!force&&activeRoot&&activeRoot.isConnected&&activeRoot.dataset.route===hash)return;const t=++token;
+  view.innerHTML='<p class="sub">Loading complaint…</p>';
+  try{await load(!!force);if(t!==token)return;
+    if(hash==='complaint-new')return editor({});
+    const id=hash.replace(/^complaint-(edit-)?/,'');const r=rows.find(x=>String(x.id)===id);
+    if(!r){view.innerHTML='<a href="#complaints" class="backlink">← Complaints</a><div class="card">Complaint not found.</div>';return}
+    if(hash.startsWith('complaint-edit-'))editor(r);else await detail(r)}
+  catch(err){if(t===token){if(!activeRoot||!activeRoot.isConnected)root('Complaint');error(err)}}}
+function onRoute(name){if(name==='complaints'){activeRoot=null;return list()}return show(location.hash.slice(1),false)}
+return {onRoute,reload:()=>{loadedAt=0}};
 })();
+
+})();
+
 </script>
 </body>
 </html>
