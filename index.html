@@ -425,6 +425,19 @@ input[type=range],input[type=range]:focus{background:#e6edf1;box-shadow:none}
  .meril{padding:0;display:flex;justify-content:center}.meril img{height:16px}
  main{padding:26px 24px 48px}
 }
+
+/* work sharing */
+.slist,.olist{list-style:none;margin:0;padding:0}
+.slist li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(110px,40%);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.slist li.me .sname{color:var(--g1);font-weight:700}.sname{font-weight:600}
+.sbar{display:flex;align-items:center;gap:8px}.sbar .pbar{flex:1}
+.olist li{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f8fbf7;margin-top:8px}
+.sedit{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f8fbf7}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px;align-items:center;margin-bottom:8px}
+.spct{display:flex;align-items:center;gap:4px;font-weight:600}.spct input{text-align:right}
+.stotal{margin-left:auto;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px}.stotal.ok{background:#ebf6e6;color:#3b7d25}.stotal.bad{background:#fdeceb;color:#b8352a}
+.smy{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+@media (max-width:600px){.slist li{grid-template-columns:minmax(0,1fr) auto}.slist li .sbar{grid-column:1/-1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -553,7 +566,7 @@ const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const SERVICE_ROUTES=['tickets','new','library','products','ticket','complaints','complaint'];
 let curMod='tasks';
 function modOf(r){if(SERVICE_ROUTES.includes(r.name))return 'service';if(r.name==='team')return curMod;return 'tasks'}
-function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='complaint')return 'complaints';if(r.name==='task'||['tasks-created','tasks-awaiting','tasks-all'].includes(r.name))return 'tasks-my';if(r.name==='tasknew'||r.name==='taskdone')return 'task-new';return r.name}
+function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='complaint')return 'complaints';if(r.name==='task'||['tasks-created','tasks-awaiting','tasks-all','tasks-shared'].includes(r.name))return 'tasks-my';if(r.name==='tasknew'||r.name==='taskdone')return 'task-new';return r.name}
 function navItems(mod){const adm=me&&me.is_portal_admin,mgr=me&&(me.has_reports||me.is_vertical_head);
   if(mod==='service')return{side:[['tickets','ticket','Service tickets'],['complaints','cmp','Complaints'],['new','plus','New issue'],['library','lib','Issue library'],['products','box','Products'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['tickets','ticket','Tickets'],['complaints','cmp','Complaints'],['new','plus','New issue',1],['library','lib','Library'],['notifications','bell','Alerts']]};
@@ -721,16 +734,18 @@ const PRIOS=['Low','Medium','High','Critical'];
 const CONCERNS=['High workload','Deadline not feasible','Other high-priority task','Skills or resources needed','Requirement unclear','Other'];
 const CKINDS=['Comment','Progress update','Clarification','Delay explanation','Workload concern','Technical concern','Manager instruction','Reply'];
 const NEXT={'Accepted':['In Progress'],'In Progress':['In Progress','Blocked','On Hold'],'Blocked':['Blocked','In Progress'],'On Hold':['On Hold','In Progress'],'Rework Required':['In Progress']};
-let tasks=[],notifs=[],emps=[],tcats=[],assignable=[],recent=[],tasksReady=false,taskErr='';
+let tasks=[],notifs=[],emps=[],tcats=[],assignable=[],recent=[],pendReq=[],tasksReady=false,taskErr='';
 let tFilter={q:'',status:'',prio:''},tForm=null,empEdit=null,empMsg='';
-const tdd={},tHist={},tComm={},tSeen={};
-const TSEL2='*,assignee:app_users!tasks_assigned_to_fkey(id,full_name),creator:app_users!tasks_created_by_fkey(id,full_name),reviewer:app_users!tasks_reviewer_id_fkey(id,full_name),approver:app_users!tasks_approved_by_fkey(full_name),cat:task_categories(id,name,parent_id),product:products(name)';
+const tdd={},tHist={},tComm={},tSeen={},tReq={},tShare={};
+const TSEL2='*,assignee:app_users!tasks_assigned_to_fkey(id,full_name),creator:app_users!tasks_created_by_fkey(id,full_name),reviewer:app_users!tasks_reviewer_id_fkey(id,full_name),approver:app_users!tasks_approved_by_fkey(full_name),cat:task_categories(id,name,parent_id),product:products(name),shares:task_shares(user_id,pct,progress)';
 const todayIST=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const fdate=d=>{if(!d)return '';const x=new Date(d+'T00:00:00');return isNaN(x)?'':x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
 const isVH=()=>!!(me&&me.is_vertical_head);
 const isPAdmin=()=>!!(me&&me.is_portal_admin);
 const empName=id=>{const e=emps.find(x=>x.id===id);return e?e.full_name:''};
+function mgrsOf(id){const out=[];let e=emps.find(x=>x.id===id);while(e&&e.manager_id&&!out.includes(e.manager_id)){out.push(e.manager_id);e=emps.find(x=>x.id===e.manager_id)}return out}
+const myShare=t=>(t.shares||[]).find(s=>s.user_id===me.id);
 function subsOf(id){const out=[];const walk=m=>{for(const e of emps)if(e.manager_id===m&&!out.includes(e.id)){out.push(e.id);walk(e.id)}};walk(id);return out}
 const isOverdue=t=>t.current_due&&t.current_due<todayIST()&&T_OPEN.includes(t.status);
 const dueSoon=t=>t.current_due&&!isOverdue(t)&&T_OPEN.includes(t.status)&&t.current_due<=addDays(todayIST(),2);
@@ -740,21 +755,24 @@ function flags(t){return `${t.group_no?'<span class="pill tp-Group">Group</span>
 const progBar=p=>`<div class="pbar" title="${p}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="ptxt">${p}%</span>`;
 
 async function loadTaskData(){
-  try{[tasks,notifs,emps,tcats,assignable,recent]=await Promise.all([
+  try{[tasks,notifs,emps,tcats,assignable,recent,pendReq]=await Promise.all([
       q(sb.from('tasks').select(TSEL2).order('updated_at',{ascending:false}).limit(2000)),
       q(sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(200)),
       q(sb.from('app_users').select('id,full_name,email,role,is_active,auth_user_id,manager_id,designation,is_vertical_head').order('full_name')),
       q(sb.from('task_categories').select('*').order('sort_order').order('name')),
       q(sb.rpc('assignable_users')),
-      q(sb.from('task_updates').select('at,action,remarks,task_id,app_users(full_name),tasks(task_no,title)').order('at',{ascending:false}).limit(12))]);
+      q(sb.from('task_updates').select('at,action,remarks,task_id,app_users(full_name),tasks(task_no,title)').order('at',{ascending:false}).limit(12)),
+      q(sb.from('task_share_requests').select('id,task_id,requested_by,status').eq('status','Pending')).catch(()=>[])]);
     tasksReady=true;taskErr='';updBadge()}
   catch(e){taskErr=e.message||'Could not load tasks'}}
 async function refreshTask(id){const rows=await q(sb.from('tasks').select(TSEL2).eq('id',id));const t=rows[0];const i=tasks.findIndex(x=>x.id===id);
-  if(t){if(i>=0)tasks[i]=t;else tasks.unshift(t)}delete tHist[id];delete tComm[id];
+  if(t){if(i>=0)tasks[i]=t;else tasks.unshift(t)}delete tHist[id];delete tComm[id];delete tReq[id];
+  try{pendReq=await q(sb.from('task_share_requests').select('id,task_id,requested_by,status').eq('status','Pending'))}catch(e){}
   try{notifs=await q(sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(200));updBadge()}catch(e){}return t}
 function updBadge(){const n=notifs.filter(x=>!x.read_at).length;for(const b of document.querySelectorAll('[data-badge]')){b.textContent=n>99?'99+':n;b.hidden=!n}}
 async function loadTaskSide(id){
   if(!tHist[id]){tHist[id]='loading';try{tHist[id]=await q(sb.from('task_updates').select('*,app_users(full_name)').eq('task_id',id).order('at'))}catch(e){tHist[id]=[]}schedule()}
+  if(!tReq[id]){tReq[id]='loading';try{tReq[id]=await q(sb.from('task_share_requests').select('*').eq('task_id',id).order('created_at',{ascending:false}).limit(30))}catch(e){tReq[id]=[]}schedule()}
   if(!tComm[id]){tComm[id]='loading';try{tComm[id]=await q(sb.from('task_comments').select('*,app_users(full_name)').eq('task_id',id).order('at'))}catch(e){tComm[id]=[]}schedule()}
   if(!tSeen[id]){tSeen[id]=1;const ids=notifs.filter(n=>n.task_id===id&&!n.read_at).map(n=>n.id);
     if(ids.length){try{await q(sb.rpc('notifications_mark_read',{p_ids:ids}));const now=new Date().toISOString();for(const n of notifs)if(ids.includes(n.id))n.read_at=now;updBadge()}catch(e){}}}}
@@ -768,7 +786,8 @@ function needsAction(){const out=[];
     else if(t.status==='Pending Approval'&&t.assigned_to!==me.id&&(t.reviewer_id===me.id||isVH()))out.push([t,'Review completion']);
     else if(t.status==='Pending Approval'&&t.assigned_to===me.id&&isVH())out.push([t,'Approve your own task']);
     else if(t.assigned_to===me.id&&t.status==='Rework Required')out.push([t,'Rework and resubmit']);
-    if(t.concern_open&&t.assigned_to!==me.id&&(t.created_by===me.id||isVH()||subsOf(me.id).includes(t.assigned_to)))out.push([t,'Answer the concern'])}
+    if(t.concern_open&&t.assigned_to!==me.id&&(t.created_by===me.id||isVH()||subsOf(me.id).includes(t.assigned_to)))out.push([t,'Answer the concern'])
+    const offers=pendReq.filter(r=>r.task_id===t.id).length;if(offers&&(t.assigned_to===me.id||isVH()||subsOf(me.id).includes(t.assigned_to)))out.push([t,offers===1?'Review a work offer':'Review '+offers+' work offers'])}
   return out}
 function renderHome(){if(!tasksReady)return taskNotReady();
   const S=scopeTasks(),cnt=f=>S.filter(f).length,subs=subsOf(me.id);
@@ -796,11 +815,12 @@ function renderHome(){if(!tasksReady)return taskNotReady();
 /* --- Task lists --- */
 const LISTS={'tasks-my':['My tasks','Tasks assigned to you, including your own'],'tasks-team':['Team tasks','Tasks of everyone who reports to you, directly or indirectly'],
   'tasks-created':['Tasks I assigned','Tasks you created for other people'],'tasks-awaiting':['Awaiting acceptance','Assigned tasks not yet accepted'],
-  'tasks-approvals':['Pending approvals','Completed work waiting for review'],'tasks-all':['All tasks','Every task in the vertical']};
+  'tasks-approvals':['Pending approvals','Completed work waiting for review'],'tasks-shared':['Shared with me','Tasks of your managers you can help with, and tasks you have a share in'],'tasks-all':['All tasks','Every task in the vertical']};
 function listRows(kind){const subs=subsOf(me.id);
   if(kind==='tasks-my')return tasks.filter(t=>t.assigned_to===me.id);
   if(kind==='tasks-team')return tasks.filter(t=>isVH()?t.assigned_to!==me.id:subs.includes(t.assigned_to));
   if(kind==='tasks-created')return tasks.filter(t=>t.created_by===me.id&&t.assigned_to!==me.id);
+  if(kind==='tasks-shared'){const mg=mgrsOf(me.id);return tasks.filter(t=>t.assigned_to!==me.id&&(myShare(t)||(mg.includes(t.assigned_to)&&T_OPEN.includes(t.status))))}
   if(kind==='tasks-awaiting')return tasks.filter(t=>t.status==='Awaiting Acceptance');
   if(kind==='tasks-approvals')return tasks.filter(t=>t.status==='Pending Approval'&&(t.reviewer_id===me.id||isVH()||subs.includes(t.assigned_to)));
   return tasks}
@@ -808,7 +828,7 @@ function renderTaskList(kind){if(!tasksReady)return taskNotReady();
   let rows=listRows(kind);if(tFilter.status)rows=rows.filter(t=>tFilter.status==='Overdue'?isOverdue(t):t.status===tFilter.status);
   if(tFilter.prio)rows=rows.filter(t=>t.priority===tFilter.prio);
   if(tFilter.q){const s=tFilter.q.toLowerCase();rows=rows.filter(t=>[t.task_no,t.title,t.assignee&&t.assignee.full_name,t.creator&&t.creator.full_name].join(' ').toLowerCase().includes(s))}
-  const [title,sub]=LISTS[kind];const tabs=[['tasks-my','Mine'],(me.has_reports||me.is_vertical_head)&&['tasks-team','Team'],['tasks-created','Assigned by me'],['tasks-awaiting','Awaiting acceptance'],['tasks-approvals','Approvals'],me.is_vertical_head&&['tasks-all','All']].filter(Boolean);
+  const [title,sub]=LISTS[kind];const tabs=[['tasks-my','Mine'],(me.has_reports||me.is_vertical_head)&&['tasks-team','Team'],['tasks-created','Assigned by me'],!me.is_vertical_head&&['tasks-shared','Shared with me'],['tasks-awaiting','Awaiting acceptance'],['tasks-approvals','Approvals'],me.is_vertical_head&&['tasks-all','All']].filter(Boolean);
   view.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1>${title}</h1><p class="sub" style="margin:0">${sub} · ${rows.length} shown</p></div><a class="btn hide-m" href="#task-new">+ New task</a></div>
   <div class="tabs2" role="tablist">${tabs.map(([k,l])=>`<a href="#${k}" role="tab" class="${k===kind?'on':''}" aria-selected="${k===kind}">${l}<span>${listRows(k).filter(t=>T_OPEN.includes(t.status)).length}</span></a>`).join('')}</div>
   <div class="row tfilters" style="margin:18px 0 14px"><input id="tq" placeholder="Search task ID, title or person" value="${esc(tFilter.q)}" style="flex:2 1 240px">
@@ -880,8 +900,74 @@ function groupCard(t){const g=t.group_no;loadGroup(g);const R=gSum[g];
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Group task</h2><span class="mono sub" style="margin:0">${esc(g)}</span></div>
    <p class="sub" style="margin:6px 0 10px">${R.length} people · ${done} completed · ${avg}% average progress</p><div class="pcell big" style="margin-bottom:10px">${progBar(avg)}</div>
    <ul class="glist">${R.map(x=>`<li${x.task_no===t.task_no?' class="me"':''}><a href="#task-${esc(x.task_no)}">${esc(x.assignee)}</a>${tPill(x.status)}<span class="sub" style="margin:0;font-size:13px">${x.progress}%</span></li>`).join('')}</ul></div>`}
+
+/* --- Work sharing within a team --- */
+const SHARE_OPEN=['Awaiting Acceptance','Accepted','In Progress','Blocked','On Hold','Rework Required'];
+const shareEligible=t=>[t.assigned_to,...subsOf(t.assigned_to)].filter(id=>{const e=emps.find(x=>x.id===id);return e&&e.is_active});
+const shareNow=t=>(t.shares||[]).length?[...t.shares].sort((a,b)=>b.pct-a.pct).map(s=>({user_id:s.user_id,pct:s.pct})):[{user_id:t.assigned_to,pct:100}];
+const shareText=p=>p.map(x=>`${empName(x.user_id)} ${x.pct}%`).join(', ');
+function shareCard(t){const S=[...(t.shares||[])].sort((a,b)=>b.pct-a.pct),owner=t.assigned_to===me.id,auth=isVH()||subsOf(me.id).includes(t.assigned_to);
+  const team=subsOf(t.assigned_to).includes(me.id),open=SHARE_OPEN.includes(t.status),mineS=myShare(t),ed=tShare[t.id];
+  const R=Array.isArray(tReq[t.id])?tReq[t.id]:[],pend=R.filter(r=>r.status==='Pending'),past=R.filter(r=>r.status!=='Pending').slice(0,4);
+  if(!S.length&&!pend.length&&!past.length&&!((owner||auth)&&open)&&!(team&&open))return '';
+  const rows=S.length?`<ul class="slist">${S.map(s=>`<li${s.user_id===me.id?' class="me"':''}><span class="sname">${esc(empName(s.user_id))}${s.user_id===t.assigned_to?' <span class="sub" style="font-size:12px;margin:0">(owner)</span>':''}</span><span class="pill tp-Group">${s.pct}%</span><span class="sbar">${progBar(s.progress)}</span></li>`).join('')}</ul>`
+    :`<p class="sub" style="margin:0 0 6px">Not split. ${esc(empName(t.assigned_to))} is doing 100% of this task.</p>`;
+  let body='';
+  if(ed){const sum=ed.rows.reduce((a,r)=>a+(Number(r.pct)||0),0),elig=shareEligible(t);
+    body=`<div class="sedit"><p class="sub" style="margin:0 0 8px">${ed.mode==='offer'?`Propose how the work should be shared. ${esc(empName(t.assigned_to))} will approve or decline.`:'Choose who does what share of this task. Shares must add up to 100%.'}</p>
+     ${ed.rows.map((r,i)=>`<div class="srow"><select data-shf="user" data-i="${i}" aria-label="Person">${elig.map(id=>`<option value="${id}" ${Number(r.user_id)===id?'selected':''}>${esc(empName(id))}${id===me.id?' (me)':''}</option>`).join('')}</select>
+       <span class="spct"><input type="number" min="1" max="100" step="1" inputmode="numeric" value="${esc(r.pct)}" data-shf="pct" data-i="${i}" aria-label="Share in percent">%</span>
+       <button type="button" class="btn alt sm" data-shact="rm" data-id="${t.id}" data-i="${i}" ${ed.rows.length<2?'disabled':''} aria-label="Remove">✕</button></div>`).join('')}
+     <div class="row" style="gap:8px;margin:6px 0 10px;flex-wrap:wrap"><button type="button" class="btn alt sm" data-shact="add" data-id="${t.id}">+ Add person</button><button type="button" class="btn alt sm" data-shact="equal" data-id="${t.id}">Split equally</button>
+      <span class="stotal ${sum===100?'ok':'bad'}" id="stot-${t.id}">Total ${sum}%</span></div>
+     <textarea data-shf="msg" data-id="${t.id}" placeholder="${ed.mode==='offer'?'Message, e.g. Keval is busy, I can do his part':'Note for the team (optional)'}" style="min-height:56px">${esc(ed.msg||'')}</textarea>
+     <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-shact="save" data-id="${t.id}" ${busy?'disabled':''}>${ed.mode==='offer'?'Send offer':'Save split'}</button><button class="btn alt" data-shact="cancel" data-id="${t.id}">Cancel</button></div>
+     ${ed.err?`<p class="err" style="margin:8px 0 0">${esc(ed.err)}</p>`:''}</div>`}
+  else{
+    const btns=[];
+    if((owner||auth)&&open)btns.push(`<button class="btn alt sm" data-shact="set" data-id="${t.id}">${S.length?'Change split':'Split work'}</button>`);
+    if(team&&open&&!pend.some(r=>r.requested_by===me.id))btns.push(`<button class="btn sm" data-shact="offer" data-id="${t.id}">Offer to take more work</button>`);
+    body=btns.length?`<div class="row" style="gap:8px;margin-top:10px">${btns.join('')}</div>`:'';
+    if(mineS&&t.assigned_to!==me.id&&['Accepted','In Progress','Blocked','On Hold','Rework Required'].includes(t.status)){const m=tShare['my'+t.id]||(tShare['my'+t.id]={p:mineS.progress,rem:''});
+      body+=`<div class="smy"><label for="smy-${t.id}">My part (${mineS.pct}%): <b id="smyv-${t.id}">${m.p}%</b> done</label><input id="smy-${t.id}" type="range" min="0" max="100" step="5" value="${m.p}" data-shf="mypct" data-id="${t.id}" style="padding:0;min-height:30px">
+       <textarea data-shf="myrem" data-id="${t.id}" placeholder="What did you do? (optional)" style="min-height:50px">${esc(m.rem)}</textarea>
+       <button class="btn sm" style="margin-top:8px" data-shact="mypart" data-id="${t.id}" ${busy?'disabled':''}>Save my part</button>${m.err?`<p class="err" style="margin:6px 0 0">${esc(m.err)}</p>`:''}</div>`}}
+  const offers=pend.length?`<h3 style="margin:14px 0 6px">Work offers waiting</h3><ul class="olist">${pend.map(r=>{const can=owner||auth;const st=tShare['r'+r.id]||{};
+    return `<li><div><b>${esc(empName(r.requested_by))}</b> proposes: ${esc(shareText(r.proposal))}</div>${r.message?`<div class="sub" style="margin:2px 0 0">“${esc(r.message)}”</div>`:''}<div class="sub" style="margin:2px 0 6px;font-size:12.5px">${esc(fmt(r.created_at))}</div>
+      ${can?`<input data-shf="rrem" data-id="${r.id}" placeholder="Remarks (optional)" value="${esc(st.rem||'')}"><div class="row" style="gap:8px;margin-top:6px"><button class="btn sm" data-shact="approve" data-id="${t.id}" data-r="${r.id}" ${busy?'disabled':''}>Approve</button><button class="btn alt sm" data-shact="decline" data-id="${t.id}" data-r="${r.id}" ${busy?'disabled':''}>Decline</button></div>`
+      :r.requested_by===me.id?`<button class="btn alt sm" data-shact="withdraw" data-id="${t.id}" data-r="${r.id}">Withdraw my offer</button>`:''}${st.err?`<p class="err" style="margin:6px 0 0">${esc(st.err)}</p>`:''}</li>`}).join('')}</ul>`:'';
+  const hist=past.length?`<details style="margin-top:10px"><summary class="sub" style="cursor:pointer;margin:0">Earlier offers (${past.length})</summary><ul class="olist">${past.map(r=>`<li class="sub" style="margin:0">${esc(empName(r.requested_by))}: ${esc(shareText(r.proposal))} · <b>${esc(r.status)}</b>${r.decision_remarks?' · '+esc(r.decision_remarks):''}</li>`).join('')}</ul></details>`:'';
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Work split</h2>${S.length?`<span class="sub" style="margin:0;font-size:13px">Overall ${t.progress}% · weighted by share</span>`:''}</div>
+    <div style="margin-top:10px">${rows}</div>${body}${offers}${hist}</div>`}
+async function shareCall(t,fn,args,errKey,done){const st=errKey?(tShare[errKey]||(tShare[errKey]={})):null;if(st)st.err='';busy=true;render();
+  try{await q(sb.rpc(fn,args));if(done)done();await refreshTask(t.id)}catch(e){(st||tdraft(t)).err=e.message||'Could not save'}busy=false;render()}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-shact]');if(!b)return;ev.preventDefault();
+  const a=b.dataset.shact,t=tasks.find(x=>x.id===Number(b.dataset.id));if(!t)return;const ed=tShare[t.id];
+  if(a==='set'||a==='offer'){let rows=shareNow(t);if(a==='offer'&&!rows.some(r=>r.user_id===me.id)){const half=Math.floor(rows[0].pct/2);if(half>=1){rows[0]=Object.assign({},rows[0],{pct:rows[0].pct-half});rows.push({user_id:me.id,pct:half})}else rows.push({user_id:me.id,pct:1})}
+    tShare[t.id]={mode:a,rows:rows.map(r=>({user_id:r.user_id,pct:r.pct})),msg:''};return render()}
+  if(a==='cancel'){delete tShare[t.id];return render()}
+  if(a==='add'&&ed){const used=ed.rows.map(r=>Number(r.user_id)),next=shareEligible(t).find(id=>!used.includes(id));if(!next){ed.err='Everyone in the team is already in the split.';return render()}ed.rows.push({user_id:next,pct:0});ed.err='';return render()}
+  if(a==='rm'&&ed){ed.rows.splice(Number(b.dataset.i),1);return render()}
+  if(a==='equal'&&ed){const n=ed.rows.length,base=Math.floor(100/n);ed.rows.forEach((r,i)=>r.pct=base+(i<100-base*n?1:0));return render()}
+  if(a==='save'&&ed){const p=ed.rows.map(r=>({user_id:Number(r.user_id),pct:Number(r.pct)||0}));const sum=p.reduce((x,r)=>x+r.pct,0);
+    if(new Set(p.map(r=>r.user_id)).size!==p.length){ed.err='A person appears twice.';return render()}
+    if(p.some(r=>r.pct<1)){ed.err='Each person needs a share of at least 1%.';return render()}
+    if(sum!==100){ed.err='Shares must add up to 100% (now '+sum+'%).';return render()}
+    if(ed.mode==='offer')return shareCall(t,'task_share_request',{p_id:t.id,p:p,p_message:ed.msg||''},t.id,()=>{delete tShare[t.id]});
+    return shareCall(t,'task_set_shares',{p_id:t.id,p:p,p_remarks:ed.msg||''},t.id,()=>{delete tShare[t.id]})}
+  if(a==='approve'||a==='decline'){const k='r'+b.dataset.r,st=tShare[k]||{};if(a==='decline'&&!(st.rem||'').trim()){tShare[k]=Object.assign(st,{err:'Write a short reason for declining.'});return render()}
+    return shareCall(t,'task_share_decide',{p_request:Number(b.dataset.r),p_approve:a==='approve',p_remarks:st.rem||''},k,()=>{delete tShare[k]})}
+  if(a==='withdraw')return shareCall(t,'task_share_withdraw',{p_request:Number(b.dataset.r)},null);
+  if(a==='mypart'){const k='my'+t.id,m=tShare[k];return shareCall(t,'task_share_progress',{p_id:t.id,p_progress:Number(m.p),p_remarks:m.rem||''},k,()=>{delete tShare[k]})}});
+document.addEventListener('input',ev=>{const el=ev.target;if(!el.dataset||!el.dataset.shf)return;const f=el.dataset.shf;
+  if(f==='pct'||f==='msg'){const id=Number(el.closest('.card').querySelector('[data-shact]').dataset.id),ed=tShare[id];if(!ed)return;
+    if(f==='msg'){ed.msg=el.value;return}ed.rows[Number(el.dataset.i)].pct=el.value;const sum=ed.rows.reduce((a,r)=>a+(Number(r.pct)||0),0),tot=document.getElementById('stot-'+id);if(tot){tot.textContent='Total '+sum+'%';tot.className='stotal '+(sum===100?'ok':'bad')}return}
+  if(f==='mypct'||f==='myrem'){const k='my'+el.dataset.id,m=tShare[k];if(!m)return;if(f==='mypct'){m.p=Number(el.value);const v=document.getElementById('smyv-'+el.dataset.id);if(v)v.textContent=m.p+'%'}else m.rem=el.value;return}
+  if(f==='rrem'){const k='r'+el.dataset.id;(tShare[k]||(tShare[k]={})).rem=el.value}});
+document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset||el.dataset.shf!=='user')return;const id=Number(el.closest('.card').querySelector('[data-shact]').dataset.id),ed=tShare[id];if(!ed)return;ed.rows[Number(el.dataset.i)].user_id=Number(el.value);render()});
+
 /* --- Task detail --- */
-function tdraft(t){if(!tdd[t.id])tdd[t.id]={progress:t.progress,status:'',remarks:'',subRemarks:'',subDate:todayIST(),review:'',creason:CONCERNS[0],ctext:'',rtext:'',rdue:'',rprio:'',cancel:'',reopen:'',comment:'',ckind:'Comment',err:''};return tdd[t.id]}
+function tdraft(t){if(!tdd[t.id])tdd[t.id]={progress:myShare(t)&&t.assigned_to===me.id?myShare(t).progress:t.progress,status:'',remarks:'',subRemarks:'',subDate:todayIST(),review:'',creason:CONCERNS[0],ctext:'',rtext:'',rdue:'',rprio:'',cancel:'',reopen:'',comment:'',ckind:'Comment',err:''};return tdd[t.id]}
 function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks.find(x=>x.task_no===no);
   if(!t){view.innerHTML=`<h1>Task not found</h1><p class="sub">It doesn't exist or isn't visible to you. <a href="#home">Back to overview</a></p>`;return}
   loadTaskSide(t.id);const d=tdraft(t),H=Array.isArray(tHist[t.id])?tHist[t.id]:null,C=Array.isArray(tComm[t.id])?tComm[t.id]:null;
@@ -901,6 +987,7 @@ function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks
     ${t.completion_remarks?`<div class="hint"><b>Completion remarks:</b> ${esc(t.completion_remarks)}</div>`:''}
     ${t.approval_remarks?`<div class="hint"><b>Reviewer remarks:</b> ${esc(t.approval_remarks)}</div>`:''}
     <table style="margin-top:12px"><tbody>${info.map(r=>`<tr><th style="width:40%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
+   ${shareCard(t)}
    ${t.group_no?groupCard(t):''}
    <div class="card"><h2>Discussion</h2>${C?(C.length?`<ul class="clist">${C.map(c=>`<li class="${c.user_id===me.id?'mine':''}"><div class="cmeta"><b>${esc(c.app_users?c.app_users.full_name:'')}</b>${c.kind!=='Comment'?` · <span class="pill tp-Draft">${esc(c.kind)}</span>`:''} · ${esc(fmt(c.at))}</div><div style="white-space:pre-wrap">${esc(c.body)}</div></li>`).join('')}</ul>`:'<p class="sub">No comments yet.</p>'):'<p class="sub">Loading…</p>'}
     <div class="row" style="margin-top:10px;align-items:flex-start"><select data-td="ckind" style="flex:0 1 190px" aria-label="Comment type">${CKINDS.map(k=>`<option ${d.ckind===k?'selected':''}>${k}</option>`).join('')}</select>
@@ -915,7 +1002,7 @@ function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||
   const err=d.err?`<div class="err">${esc(d.err)}</div>`:'';
   if(mine&&t.status==='Awaiting Acceptance')parts.push(`<div class="card"><h2>New assignment</h2><p class="sub" style="margin:0 0 10px">Accept the task, or raise a concern if the workload or deadline is a problem. Assigned tasks can't be rejected.</p>
     <button class="btn" data-tact="accept" data-id="${id}">Accept task</button></div>`);
-  if(mine&&NEXT[t.status])parts.push(`<div class="card"><h2>Update progress</h2>
+  if(mine&&NEXT[t.status])parts.push(`<div class="card"><h2>${(t.shares||[]).length?(myShare(t)?'Update your part ('+myShare(t).pct+'%) and status':'Update status'):'Update progress'}</h2>
     <label for="tp-${id}">Progress: <b id="pv-${id}">${d.progress}%</b></label><input id="tp-${id}" type="range" min="0" max="100" step="5" value="${d.progress}" data-td="progress" style="padding:0;min-height:30px">
     <div class="grid2" style="margin-top:8px"><div><label>Status</label><select data-td="status">${NEXT[t.status].map(s=>`<option ${(d.status||NEXT[t.status][0])===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
     <div style="margin-top:8px"><label>Remarks (work done, next action, blockers)</label><textarea data-td="remarks">${esc(d.remarks)}</textarea></div>
