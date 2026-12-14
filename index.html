@@ -557,7 +557,6 @@ html[data-theme=dark] .tp-Pending-Approval,html[data-theme=dark] .flag-cn{backgr
 html[data-theme=dark] .tp-Rework-Required,html[data-theme=dark] .s-Open{background:rgba(255,155,122,.15);color:#ffbda6;border-color:rgba(255,155,122,.3)}
 html[data-theme=dark] .tp-Completed,html[data-theme=dark] .s-Resolved{background:rgba(124,196,94,.16);color:#a6e08c;border-color:rgba(124,196,94,.3)}
 html[data-theme=dark] .tp-Group{background:rgba(94,190,180,.15);color:#9be3da;border-color:rgba(94,190,180,.3)}
-html[data-theme=dark] .demobar{background:#13263a!important;color:#cfe0d0!important;border-color:var(--line)!important}
 
 /* simple task form */
 .tform{max-width:860px}
@@ -1240,7 +1239,7 @@ function renderTaskForm(done){if(!tasksReady)return taskNotReady();
   const PH={'Task':'What needs to be done?','Meeting':'Meeting with or about…','Follow-up':'Follow up with or on…','Reminder':'Remind me about…'};
   const chip=(attr,val,on,lab)=>`<button type="button" class="qd ${on?'on':''}" ${attr}="${val}" aria-pressed="${on}">${lab}</button>`;
   const PRI=[['Medium','Normal'],['High','High'],['Critical','Urgent']];
-  view.innerHTML=`<h1>${f.done?'Record completed work':'New task'}</h1>${f.done?'<p class="sub">Work you have already finished. It goes to your reporting head for approval.</p>':''}
+  view.innerHTML=`<h1>${f.done?'Record completed work':'New task'}</h1>${f.done?'<p class="sub">Work you have already finished. It is marked complete straight away and your reporting head is notified.</p>':''}
   <form id="ttform" class="card tform" novalidate>
    ${f.done?'':`<div class="tseg" role="radiogroup" aria-label="Type">${['Task','Meeting','Follow-up','Reminder'].map(k=>`<button type="button" role="radio" aria-checked="${K===k}" class="${K===k?'on':''}" data-tkind="${k}">${k}</button>`).join('')}</div>`}
    <input id="tt-title" class="tbig" data-tf="title" value="${esc(f.title)}" maxlength="200" placeholder="${f.done?'What did you finish?':PH[K]}" autocomplete="off" aria-label="Title">
@@ -1272,7 +1271,7 @@ function renderTaskForm(done){if(!tasksReady)return taskNotReady();
     ${isVH()&&!self&&!f.done?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400"><input type="checkbox" data-tf="vh_final_approval" style="width:auto;min-height:0" ${f.vh_final_approval?'checked':''}> I will approve it myself</label>`:''}
    </details>
    ${f.err?`<div class="err" style="margin-top:12px">${esc(f.err)}</div>`:''}
-   <div class="row tbtns"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Submit for approval':f.multi?'Create for '+(f.group.length||'several')+' people':K==='Meeting'?'Add meeting':K==='Follow-up'?'Add follow-up':K==='Reminder'?'Set reminder':'Add task'}</button>
+   <div class="row tbtns"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Save as completed':f.multi?'Create for '+(f.group.length||'several')+' people':K==='Meeting'?'Add meeting':K==='Follow-up'?'Add follow-up':K==='Reminder'?'Set reminder':'Add task'}</button>
    <a class="btn alt" href="#home">Cancel</a>
    ${!f.done&&self&&!f.multi&&K==='Task'?'<button type="button" class="linkbtn" data-tact="todone" style="margin-left:auto">Already done? Record it</button>':''}</div>
   </form>`;
@@ -1675,11 +1674,12 @@ function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||
     <div style="margin-top:8px"><label>Remarks (work done, next action, blockers)</label><textarea data-td="remarks">${esc(d.remarks)}</textarea></div>
     <button class="btn alt" style="margin-top:8px" data-tact="progress" data-id="${id}">Save update</button>
     <p class="sub" style="font-size:12.5px;margin:8px 0 0">100% progress doesn't complete the task; submit it for approval below.</p></div>`);
-  if(mine&&['Accepted','In Progress','Rework Required'].includes(t.status))parts.push(`<div class="card"><h2>Submit for approval</h2>
+  const own=t.is_self_created;
+  if(mine&&['Accepted','In Progress','Rework Required'].includes(t.status)&&!['Meeting','Follow-up','Reminder'].includes(t.kind))parts.push(`<div class="card"><h2>${own?'Mark as complete':'Submit for approval'}</h2>
     <div class="grid2"><div><label class="req">Actual completion date</label><input type="date" data-td="subDate" value="${esc(d.subDate)}" max="${todayIST()}"></div></div>
-    <div style="margin-top:8px"><label class="req">Completion remarks</label><textarea data-td="subRemarks">${esc(d.subRemarks)}</textarea></div>
-    <button class="btn" style="margin-top:8px" data-tact="submit" data-id="${id}">Submit for approval</button>
-    <p class="sub" style="font-size:12.5px;margin:8px 0 0">Goes to ${esc(t.reviewer?t.reviewer.full_name:'your reporting head')}.</p></div>`);
+    <div style="margin-top:8px"><label class="req">${own?'What was done':'Completion remarks'}</label><textarea data-td="subRemarks">${esc(d.subRemarks)}</textarea></div>
+    <button class="btn" style="margin-top:8px" data-tact="submit" data-id="${id}">${own?'Mark complete':'Submit for approval'}</button>
+    <p class="sub" style="font-size:12.5px;margin:8px 0 0">${own?'Your own task, so no approval is needed. '+esc(t.reviewer?t.reviewer.full_name:'Your reporting head')+' is notified.':'Goes to '+esc(t.reviewer?t.reviewer.full_name:'your reporting head')+' for approval.'}</p></div>`);
   if(canReview)parts.push(`<div class="card"><h2>Review completion</h2>${mine?'<p class="sub" style="margin:0 0 8px">Top-level policy: as Vertical Head you can approve your own task.</p>':''}
     <label>Remarks</label><textarea data-td="review" placeholder="Required when returning the task">${esc(d.review)}</textarea>
     <div class="row" style="margin-top:8px"><button class="btn" data-tact="approve" data-id="${id}">Approve</button><button class="btn alt" data-tact="rework" data-id="${id}">Return for rework</button><button class="btn alt" data-tact="info" data-id="${id}">Request more information</button></div></div>`);
