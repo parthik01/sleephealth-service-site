@@ -329,6 +329,9 @@ input[type=range],input[type=range]:focus{background:#e6edf1;box-shadow:none}
 .who b,.who strong{color:var(--ink)}
 .brand .tag{color:var(--mute)!important}
 .bnav a.on,body.mod-service .bnav a.on{box-shadow:none}
+.authbrand{background:#fff!important;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.authbrand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--brand)}
+.authbrand .authtag{color:var(--mute)!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -407,7 +410,7 @@ async function start(){
 function renderAuth(){
   const t=authMode;
   view.innerHTML=`<div class="auth"><div class="authbrand"><div class="logo"><img src="SleepHealth_Logo_Color.svg" alt="SleepHealth Solutions" onerror="this.outerHTML=\'<span class=txt>SleepHealth Solutions</span>\'"></div><div class="authtag">Management portal</div></div><div class="card"><h1 style="font-size:26px">${t==='up'?'Create your password':t==='reset'?'Reset password':'Sign in'}</h1>
-  <p class="sub">${t==='up'?'Use the work email your admin added to the team.':t==='reset'?'We will email you a link to set a new password.':'SleepHealth service team only.'}</p>
+  <p class="sub">${t==='up'?'Use the work email your admin added to the team.':t==='reset'?'We will email you a link to set a new password.':'Sleep Health Solutions team only.'}</p>
   <form id="authf" novalidate><label for="ae">Email</label><input id="ae" type="email" autocomplete="email" required>
   ${t!=='reset'?`<label for="ap" style="margin-top:10px">Password</label><input id="ap" type="password" autocomplete="${t==='up'?'new-password':'current-password'}" minlength="8" required>`:''}
   <button class="btn" style="margin-top:14px;width:100%;justify-content:center" type="submit">${t==='up'?'Create password':t==='reset'?'Send reset link':'Sign in'}</button>
