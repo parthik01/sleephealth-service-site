@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SleepHealth Portal</title>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f3f5f3">
 <script>try{var m=localStorage.getItem("sh-theme")||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.dataset.themeMode=m}catch(e){}</script>
 <meta name="description" content="Sleep Health Solutions management portal">
 <link rel="manifest" href="manifest.webmanifest">
@@ -574,6 +574,77 @@ html[data-theme=dark] .demobar{background:#13263a!important;color:#cfe0d0!import
 @media (max-width:900px){.trow{grid-template-columns:1fr 1fr}.trow .tfield:first-child{grid-column:1/-1}}
 @media (max-width:560px){.trow{grid-template-columns:1fr}.tseg{display:flex}.tseg button{flex:1;justify-content:center;padding:8px 6px}.tbig{font-size:16px!important}}
 html[data-theme=dark] .tseg{background:#0f2131;border-color:var(--line)}html[data-theme=dark] .tseg button.on{background:#1e3a55;color:#fff}
+
+/* ================= THEME: deep green dashboard (soft grey canvas, white panels, pill buttons) ================= */
+:root{--ink:#16231b;--mute:#6b7a71;--line:#e7ebe8;--g1:#1f7a4d;--g2:#14532d;--b1:#14532d;--dg:#14532d;--dg2:#1f7a4d;--lg:#e8f3ec;
+ --brand:linear-gradient(135deg,#2a8a57 0%,#14532d 100%);--glass:#ffffff;--glassline:transparent;--shadow:0 1px 2px rgba(22,35,27,.04),0 6px 20px -12px rgba(22,35,27,.12)}
+html,body{background:#f3f5f3}
+body::before{display:none}
+a{color:var(--dg)}
+h1{font-weight:700;letter-spacing:-.02em}
+.card,.stat,.empty,.scroll,.tcard,.umenu{background:#fff;border:0;border-radius:22px;box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+.auth .card{border-radius:26px}
+/* sidebar: light panel, green bar on the active item */
+.side,body.mod-service .side{background:#f8faf8;border-right:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.navh{color:#9aa69f;letter-spacing:.02em}
+nav a{color:#7b877f;font-weight:500;position:relative}nav a:hover{background:#eef3ef;color:var(--ink)}
+nav a.on,body.mod-service nav a.on{background:none;color:var(--ink);font-weight:700;box-shadow:none}
+nav a.on::before{content:"";position:absolute;left:-10px;top:6px;bottom:6px;width:4px;border-radius:0 4px 4px 0;background:var(--dg)}
+nav a.on svg{color:var(--dg)}
+.modsw{background:#fff;border:1px solid var(--line);border-radius:999px}.modsw a{border-radius:999px;color:#6b7a71}
+.modsw a.on,body.mod-service .modsw a.on{background:var(--dg);color:#fff;box-shadow:0 8px 18px -10px rgba(20,83,45,.6)}
+.who{background:#fff;border:1px solid var(--line);border-radius:16px}
+/* buttons and chips: pills */
+.btn{border-radius:999px;background:var(--dg);color:#fff;border:0;box-shadow:0 8px 18px -10px rgba(20,83,45,.55)}
+.btn:hover{background:#0f4123}
+.btn.alt{background:#fff;color:var(--dg);border:1.5px solid var(--dg);box-shadow:none}.btn.alt:hover{background:var(--lg)}
+.btn.sm{border-radius:999px}
+.qd,.tkind,.theme,.chip{border-radius:999px}
+.qd.on,.theme.on{border-color:var(--dg);background:var(--lg);color:var(--dg);box-shadow:none}
+.tseg{background:#f1f4f2;border-color:var(--line);border-radius:999px}.tseg button{border-radius:999px}.tseg button.on{background:var(--dg);color:#fff;box-shadow:none}
+input,select,textarea{border-radius:14px;border-color:#dfe5e1;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--dg2);box-shadow:0 0 0 3px rgba(31,122,77,.15)}
+.sw input:checked+span{background:var(--dg2)}
+/* stat cards: first one filled deep green, an arrow badge on each */
+.stat{border-radius:22px;padding-right:52px}
+.stat::before{content:"\2197";position:absolute;top:14px;right:14px;left:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #cfd8d2;background:#fff;color:var(--ink);opacity:1;
+ display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;height:30px}
+.stat::after{display:none}
+.stat.on{outline:2px solid var(--dg2)}
+.stats>.stat:first-child{background:radial-gradient(120% 90% at 100% 0%,#2f9a63 0%,transparent 55%),linear-gradient(135deg,#1f7a4d,#0f3f24);color:#fff}
+.stats>.stat:first-child .n,.stats>.stat:first-child .sub{color:#fff}
+.stats>.stat:first-child .pill{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)}
+.stats>.stat:first-child::before{background:#fff;border-color:#fff;color:var(--dg)}
+/* progress and highlights */
+.pbar{background:#e9eee9}.pbar i{background:linear-gradient(90deg,#2f9a63,#14532d)}
+.hint{background:var(--lg);border-color:#cfe5d6}
+.mbrand{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--dg)!important}.mbrand span{color:#6b7a71!important}
+.mtop:not([hidden]),body.mod-service .mtop:not([hidden]){background:rgba(243,245,243,.92)!important;border-bottom:1px solid var(--line)}
+.bnav:not([hidden]){background:#fff!important;border:1px solid var(--line)!important;border-radius:26px!important}
+.bnav a.on,body.mod-service .bnav a.on{color:var(--dg);background:var(--lg)}
+.bnav a.fab .ic{background:var(--dg)}
+.umenu{border-radius:18px}
+/* dark: same idea at night */
+html[data-theme=dark]{--g1:#4fbf82;--dg:#4fbf82;--dg2:#4fbf82;--lg:rgba(79,191,130,.14);--b1:#8fd6ac}
+html[data-theme=dark],html[data-theme=dark] body{background:#0c1510}
+html[data-theme=dark] .card,html[data-theme=dark] .stat,html[data-theme=dark] .empty,html[data-theme=dark] .scroll,html[data-theme=dark] .tcard,html[data-theme=dark] .umenu{background:#152019}
+html[data-theme=dark] .side,html[data-theme=dark] body.mod-service .side{background:#111b15;border-right-color:#22302a}
+html[data-theme=dark] nav a.on,html[data-theme=dark] body.mod-service nav a.on{background:none;color:#fff}
+html[data-theme=dark] .btn{background:#2a8a57;color:#fff}html[data-theme=dark] .btn.alt{background:transparent;color:#8fd6ac;border-color:#3a7a56}
+html[data-theme=dark] .modsw a.on,html[data-theme=dark] body.mod-service .modsw a.on{background:#2a8a57}
+html[data-theme=dark] .tseg button.on{background:#2a8a57;color:#fff}
+html[data-theme=dark] .stat::before{background:#152019;border-color:#33463b;color:#e6eee9}
+html[data-theme=dark] .stats>.stat:first-child{background:linear-gradient(135deg,#2a8a57,#103d25)}
+html[data-theme=dark] .stats>.stat:first-child::before{background:#fff;color:#14532d}
+html[data-theme=dark] .mtop:not([hidden]),html[data-theme=dark] body.mod-service .mtop:not([hidden]){background:rgba(12,21,16,.94)!important}
+html[data-theme=dark] .bnav:not([hidden]){background:#152019!important}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:#0f1a14;border-color:#2a3a31}
+html[data-theme=dark] .qd,html[data-theme=dark] .tkind,html[data-theme=dark] .theme,html[data-theme=dark] .tseg{background:#0f1a14;border-color:#2a3a31}
+
+.bar i,.pbar i{background:linear-gradient(90deg,#2f9a63,#14532d)}
+.ubtn,.avatar{background:var(--dg)!important;border-color:#fff}
+@media (max-width:600px){.stat{padding-right:12px}.stat::before{display:none}}
+html[data-theme=dark] .ubtn,html[data-theme=dark] .avatar{background:#2a8a57!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1195,7 +1266,7 @@ const NCATS=[['assigned','Tasks given to me','When someone assigns you a task or
 let nPref=null,nPrefMsg='',pwMsg='',awayMsg='',stBusy=false;
 async function loadPrefs(){if(nPref)return;nPref={off:[],phone_off:[]};try{const r=await q(sb.from('notification_prefs').select('off,phone_off').eq('user_id',me.id));if(r[0])nPref=r[0]}catch(e){}schedule()}
 function setTheme(m){try{localStorage.setItem('sh-theme',m)}catch(e){}const d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.themeMode=m;
-  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=d?'#0d1b26':'#ffffff'}
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=d?'#0c1510':'#f3f5f3'}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if((localStorage.getItem('sh-theme')||'system')==='system')setTheme('system')})}catch(e){}
 function renderSettings(){loadPrefs();const mode=document.documentElement.dataset.themeMode||'system';let start='tasks';try{start=localStorage.getItem('sh-start')||'tasks'}catch(e){}
   const P=nPref||{off:[],phone_off:[]},me2=emps.find(e=>e.id===me.id)||{},away=me2.away_from;
