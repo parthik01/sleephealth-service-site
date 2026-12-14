@@ -378,6 +378,53 @@ input[type=range],input[type=range]:focus{background:#e6edf1;box-shadow:none}
 .appbtns{gap:8px;flex-wrap:wrap;align-items:center}
 .apphow{font-size:14px;color:var(--ink);background:#f6f9fa;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 @media (max-width:640px){.appicon{width:44px;height:44px}}
+
+/* ===================== Laptop and desktop layout ===================== */
+@media (min-width:901px){
+ main{max-width:1480px;margin:0 auto;padding:30px clamp(20px,2.6vw,40px) 56px}
+ .note{max-width:1480px;margin-left:auto;margin-right:auto}
+ /* summary cards fit the width; labels wrap instead of being cut off */
+ .stats,.tstats{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;margin:18px 0}
+ .stat{padding:14px 16px}
+ .stat .n{font-size:clamp(26px,2.3vw,36px);margin-bottom:8px}
+ .stat .pill{white-space:normal;line-height:1.25;max-width:100%}
+ .row>h1,.row>div>h1{margin-bottom:2px}
+ table{font-size:14px}
+ .scroll{overflow-x:auto}
+}
+/* short laptop screens (768 px tall): keep the whole sidebar visible */
+@media (min-width:1200px) and (max-height:820px){
+ .side{gap:12px;padding:16px 14px 12px}
+ .brand{padding-bottom:12px}.brand .tag,.credit{display:none}
+ .side nav a{padding:8px 12px}
+ .sidefoot{gap:10px}
+}
+/* small laptops (901-1199 px): slim icon sidebar so tables get the room */
+@media (min-width:901px) and (max-width:1199px){
+ .shell{grid-template-columns:78px minmax(0,1fr)}
+ .side{padding:16px 10px 12px;gap:14px;align-items:stretch}
+ .brand{padding:0 0 12px;display:flex;justify-content:center}
+ .brand .tag,.credit,.navh{display:none}
+ .brand .logo{min-height:0;background:none!important;padding:0!important}
+ .brand .logo img{width:46px;height:46px;max-width:none;max-height:none;object-fit:cover;object-position:left center}
+ .brand .logo .txt{font-size:12px}
+ .modsw{display:flex!important;flex-direction:column;padding:4px;gap:4px;grid-template-columns:none!important}
+ .modsw a{width:100%}
+ .stats,.tstats{grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px}
+ .stat{padding:12px 12px}
+ .stat .pill{font-size:11.5px;padding:3px 8px}
+ .modsw a{justify-content:center;padding:9px 0}
+ .modsw a span{display:none}
+ nav a{justify-content:center;padding:11px 0;position:relative}
+ nav a span{display:none}
+ nav a.on{box-shadow:inset 0 0 0 1px rgba(105,178,77,.35)}
+ nav .nbadge{position:absolute;top:3px;right:6px;min-width:17px;height:16px;font-size:10px;padding:0 4px}
+ .who{flex-direction:column;padding:8px 4px;gap:6px}
+ .who>div:nth-child(2){display:none}
+ .who button{font-size:10.5px;padding:4px 7px}
+ .meril{padding:0;display:flex;justify-content:center}.meril img{height:16px}
+ main{padding:26px 24px 48px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -515,9 +562,9 @@ function navItems(mod){const adm=me&&me.is_portal_admin,mgr=me&&(me.has_reports|
 function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=true;return}
   const r=route();curMod=modOf(r);document.body.classList.toggle('mod-service',curMod==='service');document.body.classList.toggle('mod-tasks',curMod!=='service');
   const key=navKeyOf(r),it=navItems(curMod);let lastH='';
-  const sw=`<a href="#home" class="${curMod==='tasks'?'on':''}">${ic('check')}<span>Tasks</span></a><a href="#tickets" class="${curMod==='service'?'on':''}">${ic('wrench')}<span>Service</span></a>`;
+  const sw=`<a href="#home" title="Tasks" class="${curMod==='tasks'?'on':''}">${ic('check')}<span>Tasks</span></a><a href="#tickets" title="Service" class="${curMod==='service'?'on':''}">${ic('wrench')}<span>Service</span></a>`;
   $('#modsw').innerHTML=sw;$('#modsw2').innerHTML=sw;
-  $('#nav').innerHTML=it.side.map(([k,i,l,h])=>{const head=h&&h!==lastH?`<div class="navh">${h}</div>`:'';lastH=h||lastH;return head+`<a href="#${k}" class="${key===k?'on':''}">${ic(i)}<span>${l}</span>${k==='notifications'?'<b class="nbadge" data-badge hidden>0</b>':''}</a>`}).join('');
+  $('#nav').innerHTML=it.side.map(([k,i,l,h])=>{const head=h&&h!==lastH?`<div class="navh">${h}</div>`:'';lastH=h||lastH;return head+`<a href="#${k}" class="${key===k?'on':''}" title="${l}">${ic(i)}<span>${l}</span>${k==='notifications'?'<b class="nbadge" data-badge hidden>0</b>':''}</a>`}).join('');
   $('#bnav').innerHTML=it.bottom.map(([k,i,l,fab])=>`<a href="#${k}" class="${key===k?'on':''}${fab?' fab':''}" aria-label="${l}"><span class="ic">${ic(i)}${k==='notifications'?'<b class="nbadge" data-badge hidden>0</b>':''}</span><span class="lbl">${l}</span></a>`).join('');
   for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=false;
   $('#ubtn').textContent=(me.full_name||'?').trim().charAt(0).toUpperCase();
