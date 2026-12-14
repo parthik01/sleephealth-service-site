@@ -35,14 +35,14 @@ Deno.serve(async (req) => {
     if (req.headers.get("x-hook-secret") !== c.hook_secret) return json({ error: "Forbidden" }, 403);
     if (!Number.isInteger(body.id)) return json({ error: "Missing id" }, 400);
 
-    const { data: n, error } = await sb.from("notifications").select("id,user_id,kind,title,body,task_id,tasks(task_no)").eq("id", body.id).maybeSingle();
+    const { data: n, error } = await sb.from("notifications").select("id,user_id,kind,title,body,link,task_id,tasks(task_no)").eq("id", body.id).maybeSingle();
     if (error) throw error;
     if (!n) return json({ error: "Not found" }, 404);
     const { data: subs, error: e2 } = await sb.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("user_id", n.user_id);
     if (e2) throw e2;
 
     const taskNo = (n as any).tasks?.task_no;
-    const payload = JSON.stringify({ title: n.title, body: n.body || "Open the SleepHealth Portal for details", url: taskNo ? "#task-" + taskNo : "#notifications", tag: "n" + n.id });
+    const payload = JSON.stringify({ title: n.title, body: n.body || "Open the SleepHealth Portal for details", url: (n as any).link || (taskNo ? "#task-" + taskNo : "#notifications"), tag: "n" + n.id });
     let sent = 0, removed = 0;
     await Promise.all((subs || []).map(async (s) => {
       try {

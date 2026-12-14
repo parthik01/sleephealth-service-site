@@ -1,0 +1,11 @@
+-- Already applied to the live SleepHealth database (Supabase project lvjlpwgtrqrjevhhqtxl).
+-- Kept here as a record. Migrations, in order:
+--   notification_settings_service_alerts_reminders  : per-person notification on/off (portal and phone),
+--        service-ticket and complaint alerts, daily 9:00 IST reminders (pg_cron)
+--   cover_guides_and_away_status                     : "I'm away" + cover person, work_guides table, guide_save()
+--   task_types_checklist_meetings_followups          : Task / Main task / Meeting / Follow-up, steps (checklist),
+--        reminders every 15 minutes, task_quick_create(), task_mark_done()
+--   security_hardening_employee_guard                : only the Vertical Head can grant/remove Vertical Head access;
+--        only the person can set their own away status; TRUNCATE revoked from website roles
+--   guide_save_reporting_line_only                   : guides only by the person, their managers, the VH or the
+--        person covering; title/steps required
