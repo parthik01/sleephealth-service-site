@@ -14,12 +14,17 @@
       "output": "dist"
     },
     "files": [
-      "main.js",
-      "index.html",
-      "config.js",
+      "Meril_Logo_Color.svg",
       "SleepHealth_Logo_Color.png",
       "SleepHealth_Logo_Color.svg",
-      "Meril_Logo_Color.svg"
+      "badge-96.png",
+      "config.js",
+      "icon-192.png",
+      "icon-512.png",
+      "index.html",
+      "main.js",
+      "manifest.webmanifest",
+      "sw.js"
     ],
     "win": {
       "target": [

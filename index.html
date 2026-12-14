@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SleepHealth Service Desk</title>
+<title>SleepHealth Portal</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Sleep Health Solutions management portal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SleepHealth">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -351,6 +360,24 @@ input[type=range],input[type=range]:focus{background:#e6edf1;box-shadow:none}
 #ccr-print-report{display:none}
 @media print{body>*:not(#ccr-print-report){display:none!important}#ccr-print-report{display:block;color:#000;font:12pt/1.45 system-ui,sans-serif}#ccr-print-report h2{font-size:13pt;margin:16px 0 4px;color:#2a56a1}#ccr-print-report p{margin:2px 0}body::before{display:none}}
 @media (max-width:640px){.ccr-dl{grid-template-columns:1fr}.ccr-dl dt{margin-top:6px}}
+
+/* group tasks */
+.gtoggle{display:flex!important;gap:8px;align-items:center;margin:14px 0 0;font-weight:600;cursor:pointer}.gtoggle input{width:auto;min-height:0;accent-color:var(--g1)}
+.gpick{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f8fbf7}
+.gchips{display:flex;flex-wrap:wrap;gap:8px}
+.gchips .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #d5e0e6;border-radius:999px;background:#fff;font-weight:500;cursor:pointer;margin:0}
+.gchips .chip input{width:auto;min-height:0;margin:0;accent-color:var(--g1)}
+.gchips .chip.on{border-color:var(--g1);background:rgba(105,178,77,.12);color:#2f6b22}
+.glist{list-style:none;margin:0;padding:0}.glist li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.glist li a{flex:1;font-weight:600;text-decoration:none}
+.glist li.me a{color:var(--g1)}
+.tp-Group{background:#e8f4f2;color:#2f6f6a;border-color:#c7e3df}
+
+/* app + notifications card */
+.appcard{display:flex;gap:16px;align-items:flex-start;border:1px solid rgba(105,178,77,.35)!important;background:linear-gradient(135deg,rgba(105,178,77,.08),rgba(42,86,161,.06)),#fff!important}
+.appicon{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px -8px rgba(16,40,61,.35);flex:none}
+.appbtns{gap:8px;flex-wrap:wrap;align-items:center}
+.apphow{font-size:14px;color:var(--ink);background:#f6f9fa;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+@media (max-width:640px){.appicon{width:44px;height:44px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -497,7 +524,7 @@ function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+
   if(typeof updBadge==='function')updBadge()}
 function toggleUmenu(open){const m=$('#umenu');if(open===undefined)open=m.hidden;m.hidden=!open;$('#ubtn').setAttribute('aria-expanded',String(open));
   if(open)m.innerHTML=`<div class="uhead"><div class="avatar">${esc((me.full_name||'?').charAt(0).toUpperCase())}</div><div><b>${esc(me.full_name)}</b><div class="sub" style="margin:0;font-size:13px">${me.is_vertical_head?'Vertical Head':esc(me.role)+' · service'}</div></div></div>
-  ${me.is_portal_admin?`<a href="#team">${ic('users')}Employees</a>`:''}<a href="#notifications">${ic('bell')}Notifications</a><button id="signout">Sign out</button>`}
+  ${me.is_portal_admin?`<a href="#team">${ic('users')}Employees</a>`:''}<a href="#notifications">${ic('bell')}Notifications${pushState==='on'?' · on this phone':''}</a>${standalone()?'':`<a href="#notifications">${ic('plus')}Install app</a>`}<button id="signout">Sign out</button>`}
 document.addEventListener('click',ev=>{if(ev.target.closest('#ubtn')){toggleUmenu();return}if(!ev.target.closest('#umenu')&&!$('#umenu').hidden)toggleUmenu(false);else if(ev.target.closest('#umenu a'))toggleUmenu(false)});
 
 /* ---------- Routing / render ---------- */
@@ -662,7 +689,7 @@ const isOverdue=t=>t.current_due&&t.current_due<todayIST()&&T_OPEN.includes(t.st
 const dueSoon=t=>t.current_due&&!isOverdue(t)&&T_OPEN.includes(t.status)&&t.current_due<=addDays(todayIST(),2);
 const tPill=s=>`<span class="pill tp-${String(s).replace(/\s+/g,'-')}">${esc(s)}</span>`;
 const prPill=p=>`<span class="pill pr-${esc(p)}">${esc(p)}</span>`;
-function flags(t){return `${isOverdue(t)?'<span class="pill flag-od">Overdue</span>':''}${dueSoon(t)?'<span class="pill flag-ds">Due soon</span>':''}${t.concern_open?'<span class="pill flag-cn">Concern</span>':''}`}
+function flags(t){return `${t.group_no?'<span class="pill tp-Group">Group</span>':''}${isOverdue(t)?'<span class="pill flag-od">Overdue</span>':''}${dueSoon(t)?'<span class="pill flag-ds">Due soon</span>':''}${t.concern_open?'<span class="pill flag-cn">Concern</span>':''}`}
 const progBar=p=>`<div class="pbar" title="${p}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="ptxt">${p}%</span>`;
 
 async function loadTaskData(){
@@ -746,7 +773,7 @@ function renderTaskList(kind){if(!tasksReady)return taskNotReady();
   <div class="tcards">${rows.map(t=>`<a class="tcard" href="#task-${esc(t.task_no)}"><div class="tc1"><b>${esc(t.title)}</b>${prPill(t.priority)}</div><div class="tc2">${tPill(t.status)}${flags(t)}</div><div class="pcell">${progBar(t.progress)}</div><div class="tc3"><span>${esc(t.assignee?t.assignee.full_name:'')}</span><span>${t.current_due?'Due '+esc(fdate(t.current_due)):esc(t.task_no)}</span></div></a>`).join('')}</div>`:`<div class="empty">${tasks.length?'No tasks match these filters.':'No tasks yet. Create the first one with “New task”.'}</div>`}`}
 
 /* --- Create task --- */
-function blankTForm(done){return{done:!!done,title:'',assigned_to:String(me.id),priority:'Medium',due_date:'',description:'',adv:false,category_parent:'',category_id:'',product_id:'',related_ticket:'',start_date:'',deliverables:'',acceptance_criteria:'',vh_final_approval:false,completion_date:todayIST(),completion_remarks:'',err:''}}
+function blankTForm(done){return{done:!!done,title:'',assigned_to:String(me.id),priority:'Medium',due_date:'',description:'',adv:false,category_parent:'',category_id:'',product_id:'',related_ticket:'',start_date:'',deliverables:'',acceptance_criteria:'',vh_final_approval:false,completion_date:todayIST(),completion_remarks:'',multi:false,group:[],err:''}}
 function renderTaskForm(done){if(!tasksReady)return taskNotReady();
   if(!tForm||tForm.done!==!!done)tForm=blankTForm(done);const f=tForm;const self=String(f.assigned_to)===String(me.id);
   const parents=tcats.filter(c=>!c.parent_id&&c.is_active),subcats=tcats.filter(c=>c.parent_id&&String(c.parent_id)===String(f.category_parent)&&c.is_active);
@@ -754,10 +781,15 @@ function renderTaskForm(done){if(!tasksReady)return taskNotReady();
   <form id="ttform" class="card" novalidate>
    <div><label class="req">Task title</label><input data-tf="title" value="${esc(f.title)}" maxlength="200" placeholder="e.g. Validate BreathFlex APAP firmware v2.1"></div>
    <div class="grid2" style="margin-top:12px">
-    <div><label class="req">Assign to</label><select data-tf="assigned_to" ${f.done?'disabled':''}>${assignable.map(a=>`<option value="${a.id}" ${String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me ('+esc(a.full_name)+')':esc(a.full_name)}${a.designation&&!a.is_self?' · '+esc(a.designation):''}</option>`).join('')}</select></div>
+    ${f.multi&&!f.done?'':`<div><label class="req">Assign to</label><select data-tf="assigned_to" ${f.done?'disabled':''}>${assignable.map(a=>`<option value="${a.id}" ${String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me ('+esc(a.full_name)+')':esc(a.full_name)}${a.designation&&!a.is_self?' · '+esc(a.designation):''}</option>`).join('')}</select></div>`}
     <div><label>Priority</label><select data-tf="priority">${PRIOS.map(p=>`<option ${f.priority===p?'selected':''}>${p}</option>`).join('')}</select></div>
     ${f.done?'':`<div><label>Due date</label><input type="date" data-tf="due_date" value="${esc(f.due_date)}" min="${todayIST()}"></div>`}
    </div>
+   ${!f.done&&assignable.length>1?`<label class="gtoggle"><input type="checkbox" data-tf="multi" ${f.multi?'checked':''}> Assign to several people (group task)</label>
+   ${f.multi?`<div class="gpick"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="req" style="font-weight:700">Choose people <span class="sub" style="font-weight:400">· ${f.group.length} selected</span></span>
+     <span class="row" style="gap:6px"><button type="button" class="btn alt sm" data-tact="gall">Select all</button><button type="button" class="btn alt sm" data-tact="gnone">Clear</button></span></div>
+     <div class="gchips">${assignable.map(a=>`<label class="chip ${f.group.includes(String(a.id))?'on':''}"><input type="checkbox" data-tg="${a.id}" ${f.group.includes(String(a.id))?'checked':''}> ${a.is_self?'Me':esc(a.full_name)}</label>`).join('')}</div>
+     <p class="sub" style="margin:8px 0 0;font-size:13px">Each person gets their own copy of the task to accept, update and submit. You see everyone's progress together on the task page.</p></div>`:''}`:''}
    <div style="margin-top:12px"><label>Description</label><textarea data-tf="description" placeholder="What needs to be done and why">${esc(f.description)}</textarea></div>
    ${f.done?`<div class="hint" style="margin-top:14px"><div class="grid2"><div><label class="req">Actual completion date</label><input type="date" data-tf="completion_date" value="${esc(f.completion_date)}" max="${todayIST()}"></div></div>
      <div style="margin-top:10px"><label class="req">Work performed and remarks</label><textarea data-tf="completion_remarks">${esc(f.completion_remarks)}</textarea></div></div>`:''}
@@ -774,20 +806,33 @@ function renderTaskForm(done){if(!tasksReady)return taskNotReady();
     ${isVH()&&!self?`<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400"><input type="checkbox" data-tf="vh_final_approval" style="width:auto;min-height:0" ${f.vh_final_approval?'checked':''}> I will approve the completion myself (default: the employee's reporting head)</label>`:''}
    </details>
    ${f.err?`<div class="err" style="margin-top:12px">${esc(f.err)}</div>`:''}
-   <div class="row" style="margin-top:16px"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Record and submit for approval':'Create task'}</button>
-   ${!f.done&&self?'<button type="button" class="btn alt" data-tact="todone">Create and submit as completed</button>':''}
+   <div class="row" style="margin-top:16px"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Record and submit for approval':f.multi?'Create group task'+(f.group.length?' for '+f.group.length+' people':''):'Create task'}</button>
+   ${!f.done&&self&&!f.multi?'<button type="button" class="btn alt" data-tact="todone">Create and submit as completed</button>':''}
    <a class="btn alt" href="#home">Cancel</a></div>
   </form>`}
 async function saveTask(){const f=tForm;f.err='';
   if((f.title||'').trim().length<3){f.err='Enter a task title (at least 3 characters).';render();return}
   if(f.done&&!f.completion_remarks.trim()){f.err='Describe the work performed.';render();return}
+  if(f.multi&&!f.done&&f.group.length<2){f.err='Choose at least two people for a group task.';render();return}
   busy=true;render();
-  try{const no=await q(sb.rpc('task_create',{j:{title:f.title,assigned_to:f.done?me.id:f.assigned_to,priority:f.priority,due_date:f.done?'':f.due_date,description:f.description,
+  try{const J={title:f.title,assigned_to:f.done?me.id:f.assigned_to,priority:f.priority,due_date:f.done?'':f.due_date,description:f.description,
       category_id:f.category_id||f.category_parent,product_id:f.product_id,related_ticket:f.related_ticket,start_date:f.done?'':f.start_date,deliverables:f.deliverables,
-      acceptance_criteria:f.acceptance_criteria,vh_final_approval:f.vh_final_approval,completed:f.done,completion_date:f.completion_date,completion_remarks:f.completion_remarks}}));
+      acceptance_criteria:f.acceptance_criteria,vh_final_approval:f.vh_final_approval,completed:f.done,completion_date:f.completion_date,completion_remarks:f.completion_remarks};
+    let no;if(f.multi&&!f.done){delete J.assigned_to;delete J.completed;const rows=await q(sb.rpc('task_create_group',{j:J,p_assignees:f.group.map(Number)}));no=rows[0].task_no}
+    else no=await q(sb.rpc('task_create',{j:J}));
     await loadTaskData();tForm=null;busy=false;location.hash='#task-'+no}
   catch(e){busy=false;f.err=e.message||'Could not save';render()}}
 
+
+/* --- Group tasks --- */
+const gSum={};
+function loadGroup(g){if(gSum[g])return;gSum[g]='loading';q(sb.rpc('task_group_summary',{p_group:g})).then(r=>{gSum[g]=r||[];schedule()}).catch(e=>{gSum[g]={err:e.message};schedule()})}
+function groupCard(t){const g=t.group_no;loadGroup(g);const R=gSum[g];
+  if(!Array.isArray(R))return `<div class="card"><h2>Group task</h2><p class="sub">${R&&R.err?esc(R.err):'Loading…'}</p></div>`;
+  const done=R.filter(x=>x.status==='Completed').length,avg=R.length?Math.round(R.reduce((a,x)=>a+x.progress,0)/R.length):0;
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Group task</h2><span class="mono sub" style="margin:0">${esc(g)}</span></div>
+   <p class="sub" style="margin:6px 0 10px">${R.length} people · ${done} completed · ${avg}% average progress</p><div class="pcell big" style="margin-bottom:10px">${progBar(avg)}</div>
+   <ul class="glist">${R.map(x=>`<li${x.task_no===t.task_no?' class="me"':''}><a href="#task-${esc(x.task_no)}">${esc(x.assignee)}</a>${tPill(x.status)}<span class="sub" style="margin:0;font-size:13px">${x.progress}%</span></li>`).join('')}</ul></div>`}
 /* --- Task detail --- */
 function tdraft(t){if(!tdd[t.id])tdd[t.id]={progress:t.progress,status:'',remarks:'',subRemarks:'',subDate:todayIST(),review:'',creason:CONCERNS[0],ctext:'',rtext:'',rdue:'',rprio:'',cancel:'',reopen:'',comment:'',ckind:'Comment',err:''};return tdd[t.id]}
 function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks.find(x=>x.task_no===no);
@@ -809,6 +854,7 @@ function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks
     ${t.completion_remarks?`<div class="hint"><b>Completion remarks:</b> ${esc(t.completion_remarks)}</div>`:''}
     ${t.approval_remarks?`<div class="hint"><b>Reviewer remarks:</b> ${esc(t.approval_remarks)}</div>`:''}
     <table style="margin-top:12px"><tbody>${info.map(r=>`<tr><th style="width:40%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
+   ${t.group_no?groupCard(t):''}
    <div class="card"><h2>Discussion</h2>${C?(C.length?`<ul class="clist">${C.map(c=>`<li class="${c.user_id===me.id?'mine':''}"><div class="cmeta"><b>${esc(c.app_users?c.app_users.full_name:'')}</b>${c.kind!=='Comment'?` · <span class="pill tp-Draft">${esc(c.kind)}</span>`:''} · ${esc(fmt(c.at))}</div><div style="white-space:pre-wrap">${esc(c.body)}</div></li>`).join('')}</ul>`:'<p class="sub">No comments yet.</p>'):'<p class="sub">Loading…</p>'}
     <div class="row" style="margin-top:10px;align-items:flex-start"><select data-td="ckind" style="flex:0 1 190px" aria-label="Comment type">${CKINDS.map(k=>`<option ${d.ckind===k?'selected':''}>${k}</option>`).join('')}</select>
     <textarea data-td="comment" style="flex:1 1 260px;min-height:60px" placeholder="Write a comment" aria-label="Comment">${esc(d.comment)}</textarea></div>
@@ -853,13 +899,14 @@ function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||
   if(!parts.length)parts.push(`<div class="card"><h2>Status</h2><p class="sub" style="margin:0">${t.status==='Completed'?'Completed and approved.':t.status==='Pending Approval'?'Waiting for '+esc(t.reviewer?t.reviewer.full_name:'the reviewer')+' to review.':t.status==='Awaiting Acceptance'?'Waiting for '+esc(t.assignee?t.assignee.full_name:'')+' to accept.':'No action needed from you.'}</p></div>`);
   return (err?`<div class="card" style="border-color:rgba(179,38,30,.35)">${err}</div>`:'')+parts.join('')}
 async function tcall(t,fn,args,ok){const d=tdraft(t);d.err='';busy=true;render();
-  try{await q(sb.rpc(fn,args));if(ok)ok(d);await refreshTask(t.id);try{recent=await q(sb.from('task_updates').select('at,action,remarks,task_id,app_users(full_name),tasks(task_no,title)').order('at',{ascending:false}).limit(12))}catch(e){}}
+  try{await q(sb.rpc(fn,args));if(ok)ok(d);if(t.group_no)delete gSum[t.group_no];await refreshTask(t.id);try{recent=await q(sb.from('task_updates').select('at,action,remarks,task_id,app_users(full_name),tasks(task_no,title)').order('at',{ascending:false}).limit(12))}catch(e){}}
   catch(e){d.err=e.message||'Could not save'}busy=false;render()}
 
 /* --- Notifications --- */
 function renderNotifs(){if(!tasksReady)return taskNotReady();const un=notifs.filter(n=>!n.read_at).length;
   view.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1>Notifications</h1><p class="sub" style="margin:0">${un} unread</p></div>${un?'<button class="btn alt" data-tact="readall">Mark all as read</button>':''}</div>
-  <div class="card" style="margin-top:18px;padding:6px 0">${notifs.length?`<ul class="nlist">${notifs.map(n=>{const t=tasks.find(x=>x.id===n.task_id);return `<li class="${n.read_at?'':'unread'}" data-tact="nopen" data-id="${n.id}"><div><b>${esc(n.title)}</b>${n.body?`<div class="sub" style="margin:2px 0 0;font-size:13.5px">${esc(n.body)}</div>`:''}<div class="when">${esc(fmt(n.created_at))}${t?' · '+esc(t.task_no):''}</div></div>${n.read_at?'':'<span class="dot" aria-label="Unread"></span>'}</li>`}).join('')}</ul>`:'<p class="sub" style="padding:14px 20px;margin:0">No notifications yet.</p>'}</div>`}
+  <div style="margin-top:18px">${appCard()}</div>
+  <div class="card" style="padding:6px 0">${notifs.length?`<ul class="nlist">${notifs.map(n=>{const t=tasks.find(x=>x.id===n.task_id);return `<li class="${n.read_at?'':'unread'}" data-tact="nopen" data-id="${n.id}"><div><b>${esc(n.title)}</b>${n.body?`<div class="sub" style="margin:2px 0 0;font-size:13.5px">${esc(n.body)}</div>`:''}<div class="when">${esc(fmt(n.created_at))}${t?' · '+esc(t.task_no):''}</div></div>${n.read_at?'':'<span class="dot" aria-label="Unread"></span>'}</li>`}).join('')}</ul>`:'<p class="sub" style="padding:14px 20px;margin:0">No notifications yet.</p>'}</div>`}
 
 /* --- Employees and hierarchy --- */
 function blankEmp(){return{id:'',full_name:'',email:'',designation:'',manager_id:'',role:'Viewer',is_vertical_head:false,is_active:true}}
@@ -884,10 +931,61 @@ function renderEmployees(){if(!tasksReady)return taskNotReady();const E=empEdit;
   <div><div class="card"><h2>Reporting hierarchy</h2><ul class="tree">${roots.map(r=>`<li style="--d:0" class="${r.is_active?'':'off'}"><b>${esc(r.full_name)}</b>${r.is_vertical_head?' <span class="pill tp-Completed">Vertical Head</span>':''}</li>${treeHtml(r.id,1)}`).join('')}</ul></div>
   <div class="card"><h2>How sign-in works</h2><p class="sub" style="margin:0">Add the person's work email, then ask them to open this site and choose “First time? Create password” with that email. Only emails listed here can create a login.</p></div></div></div>`}
 
+
+/* ---------- Installable app + phone notifications ---------- */
+let installEvt=null,swReg=null,pushState='checking',pushMsg='',pushBusy=false;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installEvt=ev;schedule()});
+window.addEventListener('appinstalled',()=>{installEvt=null;pushMsg='App installed. Open it from your home screen.';schedule()});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;return refreshPush()}).catch(()=>{pushState='unsupported';schedule()});
+  navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='open'&&ev.data.url)location.hash=ev.data.url});
+}else pushState=isIOS&&!standalone()?'needs-install':'unsupported';
+async function refreshPush(){
+  if(!swReg||!('PushManager' in window)||!('Notification' in window)){pushState=isIOS&&!standalone()?'needs-install':'unsupported';schedule();return}
+  if(Notification.permission==='denied'){pushState='denied';schedule();return}
+  try{const s=await swReg.pushManager.getSubscription();pushState=s?'on':'off'}catch(e){pushState='off'}schedule()}
+function b64u(x){const p='='.repeat((4-x.length%4)%4);const raw=atob((x+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+async function enablePush(){
+  if(isIOS&&!standalone())throw Error('On iPhone, install the app first (Share, then Add to Home Screen), open it from the home screen and turn notifications on there.');
+  if(!swReg)throw Error('Open the portal from its web address (https) to turn on notifications.');
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){pushState=perm==='denied'?'denied':'off';throw Error('Notifications were not allowed. You can allow them in your browser or phone settings.')}
+  const key=await q(sb.rpc('push_public_key'));if(!key)throw Error('Phone notifications are not set up on the server yet.');
+  let sub=await swReg.pushManager.getSubscription();if(!sub)sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  await q(sb.rpc('push_subscribe',{p:sub.toJSON(),p_ua:navigator.userAgent}));pushState='on'}
+async function disablePush(){const sub=swReg&&await swReg.pushManager.getSubscription().catch(()=>null);
+  if(sub){try{await q(sb.rpc('push_unsubscribe',{p_endpoint:sub.endpoint}))}catch(e){}try{await sub.unsubscribe()}catch(e){}}if(pushState==='on')pushState='off'}
+function appCard(){
+  const inst=standalone()?`<span class="pill tp-Completed">Installed on this device</span>`
+    :installEvt?`<button class="btn" data-tact="install">Install app</button>`
+    :isIOS?`<div class="apphow"><b>Install on iPhone:</b> tap <b>Share</b> <span aria-hidden="true">⎙</span> at the bottom of Safari, then <b>Add to Home Screen</b>.</div>`
+    :`<div class="apphow">To install: open your browser menu <span aria-hidden="true">⋮</span> and choose <b>Install app</b> or <b>Add to Home screen</b>.</div>`;
+  const P={checking:'<span class="sub">Checking…</span>',
+    on:`<span class="pill tp-Completed">Notifications on</span><button class="btn alt sm" data-tact="pushtest">Send a test</button><button class="btn alt sm" data-tact="pushoff">Turn off</button>`,
+    off:`<button class="btn" data-tact="pushon">Turn on notifications</button>`,
+    denied:`<div class="apphow">Notifications are blocked for this site. Allow them in your browser or phone settings, then reload.</div>`,
+    'needs-install':`<div class="apphow">On iPhone, notifications work after you install the app and open it from the home screen.</div>`,
+    unsupported:`<div class="apphow">This browser can't show notifications. Use Chrome on Android, or the installed app on iPhone (iOS 16.4 or later).</div>`}[pushState]||'';
+  return `<div class="card appcard"><img src="icon-192.png" alt="" class="appicon"><div style="flex:1;min-width:0"><h2 style="margin:0 0 4px">SleepHealth on your phone</h2>
+   <p class="sub" style="margin:0 0 10px">Install the portal as an app and get a notification on this device whenever a task is assigned, accepted, submitted, approved, commented on or changed.</p>
+   <div class="row appbtns">${inst}</div><div class="row appbtns" style="margin-top:8px">${pushBusy?'<span class="sub">Please wait…</span>':P}</div>
+   ${pushMsg?`<p class="sub" style="margin:8px 0 0">${esc(pushMsg)}</p>`:''}</div></div>`}
+async function appAction(a){pushMsg='';pushBusy=true;render();
+  try{if(a==='install'&&installEvt){installEvt.prompt();const c=await installEvt.userChoice;installEvt=null;if(c.outcome!=='accepted')pushMsg='Install cancelled.'}
+    else if(a==='pushon'){await enablePush();pushMsg='Done. You will get notifications on this device.'}
+    else if(a==='pushoff'){await disablePush();pushMsg='Notifications turned off for this device.'}
+    else if(a==='pushtest'){await q(sb.rpc('push_test'));pushMsg='Test sent. It should arrive in a few seconds.';loadTaskData&&setTimeout(()=>loadTaskData().then(schedule).catch(()=>{}),1500)}}
+  catch(e){pushMsg=e.message||String(e)}pushBusy=false;render()}
+
 /* --- Task events --- */
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-tact]');if(!b||busy)return;const a=b.dataset.tact,id=Number(b.dataset.id);
   if(a==='open'){if(!ev.target.closest('a'))location.hash='#task-'+b.dataset.no;return}
+  if(['install','pushon','pushoff','pushtest'].includes(a))return appAction(a);
+  if(a==='gall'&&tForm){tForm.group=assignable.map(x=>String(x.id));render();return}
+  if(a==='gnone'&&tForm){tForm.group=[];render();return}
   if(a==='todone'){const f=tForm;tForm={...f,done:true,assigned_to:String(me.id)};location.hash='#task-done';render();return}
   if(a==='fromticket'){ev.preventDefault();tForm=blankTForm(false);tForm.related_ticket=b.dataset.ticket;tForm.adv=true;tForm.title='Investigate service ticket '+b.dataset.ticket;location.hash='#task-new';return}
   if(a==='readall'){try{await q(sb.rpc('notifications_mark_read',{p_ids:null}));const now=new Date().toISOString();for(const n of notifs)n.read_at=n.read_at||now;updBadge()}catch(e){note(e.message)}render();return}
@@ -913,8 +1011,9 @@ document.addEventListener('input',ev=>{const el=ev.target;
   if(el.dataset.td){const r=route();const t=tasks.find(x=>x.task_no===r.id);if(t){tdraft(t)[el.dataset.td]=el.value;if(el.dataset.td==='progress'){const p=document.getElementById('pv-'+t.id);if(p)p.textContent=el.value+'%'}}return}
   if(el.id==='tq'){tFilter.q=el.value;clearTimeout(window.__tq);window.__tq=setTimeout(()=>{const p=el.selectionStart;render();const n=$('#tq');if(n){n.focus();n.setSelectionRange(p,p)}},250)}});
 document.addEventListener('change',ev=>{const el=ev.target;
+  if(el.dataset.tg&&tForm){const id=el.dataset.tg;tForm.group=el.checked?[...new Set([...tForm.group,id])]:tForm.group.filter(x=>x!==id);pending=false;render();return}
   if(el.dataset.tf&&tForm){tForm[el.dataset.tf]=el.type==='checkbox'?el.checked:el.value;if(el.dataset.tf==='category_parent'){tForm.category_id=''}
-    if(['category_parent','assigned_to'].includes(el.dataset.tf)){tForm.adv=!!$('#tadv')&&$('#tadv').open;pending=false;render()}return}
+    if(['category_parent','assigned_to','multi'].includes(el.dataset.tf)){tForm.adv=!!$('#tadv')&&$('#tadv').open;pending=false;render()}return}
   if(el.dataset.ef&&empEdit){empEdit[el.dataset.ef]=el.type==='checkbox'?el.checked:el.value;return}
   if(el.id==='tstat'){tFilter.status=el.value;render();return}if(el.id==='tprio'){tFilter.prio=el.value;render();return}});
 document.addEventListener('toggle',ev=>{if(ev.target.id==='tadv'&&tForm)tForm.adv=ev.target.open},true);
@@ -926,7 +1025,7 @@ document.addEventListener('submit',async ev=>{const f=ev.target;
 /* ---------- Events ---------- */
 const armed={};function twice(b,k){if(armed[k]){delete armed[k];return true}armed[k]=1;b.textContent='Click again to confirm';setTimeout(()=>{if(armed[k]){delete armed[k];render()}},4000);return false}
 document.addEventListener('click',async ev=>{
-  if(ev.target.id==='signout'){await sb.auth.signOut();loaded=false;me=null;location.hash='';return}
+  if(ev.target.id==='signout'){try{await disablePush()}catch(e){}await sb.auth.signOut();loaded=false;me=null;location.hash='';return}
   const au=ev.target.closest('[data-auth]');if(au){ev.preventDefault();authMode=au.dataset.auth;authMsg='';renderAuth();return}
   const b=ev.target.closest('[data-act]');if(!b||busy)return;const act=b.dataset.act,id=b.dataset.id;
   if(act==='open'){if(!ev.target.closest('a'))location.hash='#t-'+id;return}
