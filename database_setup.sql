@@ -67,9 +67,6 @@ CREATE TABLE public.issues (
   device_unit_id INT NOT NULL REFERENCES public.device_units(id),
   issue_code TEXT REFERENCES public.issue_library(code),
   issue_other TEXT,
-  technician_name TEXT,
-  technician_email TEXT,
-  date_extracted DATE,
   description TEXT NOT NULL,
   priority TEXT NOT NULL DEFAULT 'Normal' CHECK (priority IN ('Low','Normal','High','Urgent')),
   route TEXT NOT NULL DEFAULT 'repair' CHECK (route IN ('repair','advice')),
@@ -127,8 +124,7 @@ SELECT i.ticket_no, c.name AS category, p.name AS product, d.serial_no,
        cu.name AS customer, cu.phone, cu.city,
        COALESCE(l.problem, i.issue_other) AS issue, i.issue_code,
        i.status, i.route, i.priority, i.spare_part, i.calibration_done,
-       i.root_cause, i.solution, i.created_at, i.updated_at, i.closed_at, i.is_deleted,
-       i.technician_name, i.technician_email, i.date_extracted
+       i.root_cause, i.solution, i.created_at, i.updated_at, i.closed_at, i.is_deleted
 FROM public.issues i
 JOIN public.device_units d ON d.id = i.device_unit_id
 JOIN public.products p ON p.id = d.product_id
@@ -213,39 +209,6 @@ CREATE TRIGGER issue_updates_fill BEFORE INSERT ON public.issue_updates FOR EACH
 CREATE TRIGGER issue_photos_fill BEFORE INSERT ON public.issue_photos FOR EACH ROW EXECUTE FUNCTION public.fill_user_cols();
 CREATE TRIGGER check_results_fill BEFORE INSERT OR UPDATE ON public.check_results FOR EACH ROW EXECUTE FUNCTION public.fill_user_cols();
 
-CREATE FUNCTION public.audit_check_result() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
-DECLARE v_ticket TEXT; v_user INT; v_note TEXT;
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    v_ticket := NEW.ticket_no;
-    v_user := COALESCE(public.app_uid(), NEW.checked_by);
-    v_note := format('Post-repair check %s marked %s', NEW.check_code, upper(NEW.result));
-  ELSIF TG_OP = 'UPDATE' THEN
-    IF NEW.result IS NOT DISTINCT FROM OLD.result THEN RETURN NEW; END IF;
-    v_ticket := NEW.ticket_no;
-    v_user := COALESCE(public.app_uid(), NEW.checked_by);
-    v_note := format('Post-repair check %s changed from %s to %s', OLD.check_code, upper(OLD.result), upper(NEW.result));
-  ELSE
-    v_ticket := OLD.ticket_no;
-    v_user := COALESCE(public.app_uid(), OLD.checked_by);
-    v_note := format('Post-repair check %s cleared (was %s)', OLD.check_code, upper(OLD.result));
-  END IF;
-  INSERT INTO public.issue_updates (ticket_no, user_id, note) VALUES (v_ticket, v_user, v_note);
-  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
-  RETURN NEW;
-END $$;
-CREATE TRIGGER check_results_audit_trg AFTER INSERT OR UPDATE OR DELETE ON public.check_results
-FOR EACH ROW EXECUTE FUNCTION public.audit_check_result();
-
-CREATE FUNCTION public.audit_issue_photo() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
-BEGIN
-  INSERT INTO public.issue_updates (ticket_no, user_id, note)
-  VALUES (NEW.ticket_no, COALESCE(public.app_uid(), NEW.uploaded_by), 'Photo uploaded');
-  RETURN NEW;
-END $$;
-CREATE TRIGGER issue_photos_audit_trg AFTER INSERT ON public.issue_photos
-FOR EACH ROW EXECUTE FUNCTION public.audit_issue_photo();
-
 CREATE FUNCTION public.issues_created() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
   INSERT INTO public.issue_updates (ticket_no, user_id, new_status, note) VALUES (NEW.ticket_no, NEW.created_by, NEW.status, 'Ticket created');
@@ -273,33 +236,26 @@ CREATE TRIGGER issues_touch_trg BEFORE UPDATE ON public.issues FOR EACH ROW EXEC
 
 -- ---------- Create / edit a ticket in one call ---------------------------
 CREATE FUNCTION public.save_ticket(j JSONB) RETURNS TEXT LANGUAGE plpgsql SET search_path = '' AS $$
-DECLARE v_prod INT; v_cust INT; v_dev INT; v_code TEXT; v_other TEXT; v_no TEXT; v_route TEXT; v_hb TEXT; v_is_app BOOLEAN; v_technician_name TEXT; v_technician_email TEXT; v_date_extracted DATE; n INT := 0;
+DECLARE v_prod INT; v_cust INT; v_dev INT; v_code TEXT; v_other TEXT; v_no TEXT; v_route TEXT; v_hb TEXT; n INT := 0;
 BEGIN
   IF public.app_role() IS NULL OR public.app_role() NOT IN ('Admin','Engineer') THEN RAISE EXCEPTION 'You do not have permission to save tickets'; END IF;
   v_prod := NULLIF(j->>'product_id','')::INT;
   IF v_prod IS NULL OR NOT EXISTS (SELECT 1 FROM public.products WHERE id = v_prod) THEN RAISE EXCEPTION 'Choose the product'; END IF;
-  SELECT product_type = 'App' INTO v_is_app FROM public.products WHERE id = v_prod;
   IF NULLIF(trim(j->>'serial'),'') IS NULL THEN RAISE EXCEPTION 'Enter the serial number'; END IF;
   IF NULLIF(trim(j->>'description'),'') IS NULL THEN RAISE EXCEPTION 'Write what the customer reported'; END IF;
-  v_technician_name := CASE WHEN v_is_app THEN NULLIF(trim(j->>'technician_name'),'') END;
-  v_technician_email := CASE WHEN v_is_app THEN NULLIF(trim(j->>'technician_email'),'') END;
-  IF v_technician_email IS NOT NULL AND v_technician_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' THEN RAISE EXCEPTION 'Enter a valid technician email address'; END IF;
-  v_date_extracted := CASE WHEN v_is_app THEN NULLIF(trim(j->>'date_extracted'),'')::DATE END;
   v_code := NULLIF(j->>'issue_code',''); v_other := NULLIF(trim(j->>'issue_other'),'');
   IF v_code IS NOT NULL THEN SELECT handled_by INTO v_hb FROM public.issue_library WHERE code = v_code;
     IF NOT FOUND THEN v_code := NULL; END IF; END IF;
   IF v_code IS NULL AND v_other IS NULL THEN RAISE EXCEPTION 'Choose an issue, or describe it under Other'; END IF;
 
-  SELECT id, customer_id INTO v_dev, v_cust FROM public.device_units WHERE product_id = v_prod AND serial_no = trim(j->>'serial') FOR UPDATE;
-  IF j ?| ARRAY['customer_name', 'phone', 'city', 'dealer'] THEN
-    IF v_cust IS NULL THEN
-      INSERT INTO public.customers (name, phone, city, dealer_or_doctor)
-      VALUES (NULLIF(trim(j->>'customer_name'),''), NULLIF(trim(j->>'phone'),''), NULLIF(trim(j->>'city'),''), NULLIF(trim(j->>'dealer'),''))
-      RETURNING id INTO v_cust;
-    ELSE
-      UPDATE public.customers SET name = NULLIF(trim(j->>'customer_name'),''), phone = NULLIF(trim(j->>'phone'),''),
-        city = NULLIF(trim(j->>'city'),''), dealer_or_doctor = NULLIF(trim(j->>'dealer'),'') WHERE id = v_cust;
-    END IF;
+  SELECT id, customer_id INTO v_dev, v_cust FROM public.device_units WHERE product_id = v_prod AND serial_no = trim(j->>'serial');
+  IF v_cust IS NULL THEN
+    INSERT INTO public.customers (name, phone, city, dealer_or_doctor)
+    VALUES (NULLIF(trim(j->>'customer_name'),''), NULLIF(trim(j->>'phone'),''), NULLIF(trim(j->>'city'),''), NULLIF(trim(j->>'dealer'),''))
+    RETURNING id INTO v_cust;
+  ELSE
+    UPDATE public.customers SET name = NULLIF(trim(j->>'customer_name'),''), phone = NULLIF(trim(j->>'phone'),''),
+      city = NULLIF(trim(j->>'city'),''), dealer_or_doctor = NULLIF(trim(j->>'dealer'),'') WHERE id = v_cust;
   END IF;
   IF v_dev IS NULL THEN
     INSERT INTO public.device_units (product_id, serial_no, customer_id, version, install_date, warranty_till)
@@ -318,71 +274,17 @@ BEGIN
       n := n + 1; IF n > 20 THEN RAISE EXCEPTION 'Could not create a ticket number'; END IF;
     END LOOP;
     v_route := CASE WHEN v_hb IN ('Patient','Clinician','Patient / clinician') THEN 'advice' ELSE 'repair' END;
-    INSERT INTO public.issues (ticket_no, device_unit_id, issue_code, issue_other, technician_name, technician_email, date_extracted, description, priority, route, status, spare_part)
-    VALUES (v_no, v_dev, v_code, CASE WHEN v_code IS NULL THEN v_other END, v_technician_name, v_technician_email, v_date_extracted, trim(j->>'description'),
+    INSERT INTO public.issues (ticket_no, device_unit_id, issue_code, issue_other, description, priority, route, status, spare_part)
+    VALUES (v_no, v_dev, v_code, CASE WHEN v_code IS NULL THEN v_other END, trim(j->>'description'),
             COALESCE(NULLIF(j->>'priority',''), 'Normal'), v_route, 'Open', 'None');
   ELSE
     UPDATE public.issues SET device_unit_id = v_dev, issue_code = v_code, issue_other = CASE WHEN v_code IS NULL THEN v_other END,
-      technician_name = v_technician_name, technician_email = v_technician_email, date_extracted = v_date_extracted,
       description = trim(j->>'description'), priority = COALESCE(NULLIF(j->>'priority',''), 'Normal'), last_note = 'Details edited'
     WHERE ticket_no = v_no;
     IF NOT FOUND THEN RAISE EXCEPTION 'Ticket % not found', v_no; END IF;
   END IF;
   RETURN v_no;
 END $$;
-
-ALTER TABLE public.issues
-  ADD COLUMN IF NOT EXISTS register_no BIGINT GENERATED ALWAYS AS IDENTITY UNIQUE,
-  ADD COLUMN IF NOT EXISTS model_no TEXT,
-  ADD COLUMN IF NOT EXISTS batch_lot_no TEXT,
-  ADD COLUMN IF NOT EXISTS contact_email TEXT,
-  ADD COLUMN IF NOT EXISTS complaint_source TEXT,
-  ADD COLUMN IF NOT EXISTS complaint_category TEXT,
-  ADD COLUMN IF NOT EXISTS date_received DATE,
-  ADD COLUMN IF NOT EXISTS date_occurred DATE,
-  ADD COLUMN IF NOT EXISTS severity TEXT,
-  ADD COLUMN IF NOT EXISTS failure_mode TEXT,
-  ADD COLUMN IF NOT EXISTS investigation TEXT,
-  ADD COLUMN IF NOT EXISTS preventive_action TEXT,
-  ADD COLUMN IF NOT EXISTS history_notes TEXT,
-  ADD COLUMN IF NOT EXISTS target_closure_date DATE,
-  ADD COLUMN IF NOT EXISTS authorised_person TEXT;
-
-CREATE OR REPLACE FUNCTION public.save_complaint_ticket(j JSONB, complaint JSONB)
-RETURNS TEXT LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
-DECLARE
-  ticket TEXT;
-  details public.issues;
-BEGIN
-  IF NULLIF(j->>'ticket_no','') IS NOT NULL THEN
-    PERFORM 1 FROM public.issues WHERE ticket_no = j->>'ticket_no'
-      AND updated_at = (j->>'expected_updated_at')::TIMESTAMPTZ FOR UPDATE;
-    IF NOT FOUND THEN RAISE EXCEPTION 'This ticket changed. Reopen it before saving.'; END IF;
-  END IF;
-  SELECT * INTO details FROM jsonb_populate_record(NULL::public.issues, complaint);
-  ticket := public.save_ticket(j);
-  UPDATE public.issues SET
-    model_no = details.model_no,
-    batch_lot_no = details.batch_lot_no,
-    contact_email = details.contact_email,
-    complaint_source = details.complaint_source,
-    complaint_category = details.complaint_category,
-    date_received = details.date_received,
-    date_occurred = details.date_occurred,
-    severity = details.severity,
-    failure_mode = details.failure_mode,
-    investigation = details.investigation,
-    root_cause = details.root_cause,
-    solution = details.solution,
-    preventive_action = details.preventive_action,
-    history_notes = details.history_notes,
-    target_closure_date = details.target_closure_date,
-    authorised_person = details.authorised_person
-  WHERE ticket_no = ticket;
-  RETURN ticket;
-END $$;
-REVOKE ALL ON FUNCTION public.save_complaint_ticket(JSONB,JSONB) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.save_complaint_ticket(JSONB,JSONB) TO authenticated;
 
 -- ---------- Row Level Security: every table locked by default -----------
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
@@ -437,7 +339,7 @@ CREATE POLICY "staff upload issue photos" ON storage.objects FOR INSERT TO authe
 -- ---------- Lock down function and anonymous access ---------------------
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.app_role(), public.app_uid(), public.my_profile(),
-  public.add_member(TEXT,TEXT,TEXT), public.save_ticket(JSONB), public.save_complaint_ticket(JSONB,JSONB) TO authenticated;
+  public.add_member(TEXT,TEXT,TEXT), public.save_ticket(JSONB) TO authenticated;
 REVOKE EXECUTE ON FUNCTION public.link_auth_user(), public.only_listed_signups() FROM authenticated;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon;
