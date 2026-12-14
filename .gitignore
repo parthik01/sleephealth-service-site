@@ -1,4 +1,5 @@
 node_modules/
-dist/win-unpacked/
-dist/*.blockmap
-dist/*.yml
+dist/
+.DS_Store
+.env
+*.zip

@@ -1,0 +1,12 @@
+-- Work sharing inside a team (applied to the live project on 14 Dec 2026 as migration "task_work_sharing").
+-- * Everyone below a task owner in the reporting line can see the owner's tasks.
+-- * The owner (or their managers) can split one task by % across themselves and their team (task_set_shares).
+-- * A team member can offer a different split, e.g. "I'll do 66%" (task_share_request); the owner approves or declines (task_share_decide).
+-- * Each share holder updates their own part (task_share_progress); overall progress = weighted by share.
+-- The full SQL is kept in Supabase > Database > Migrations > task_work_sharing.
+-- To re-create it on another project, copy that migration's SQL from the Supabase dashboard.
+
+-- Update (14 Dec 2026, migration "work_sharing_owner_decides"):
+-- * Only the task owner can split, hand over, and approve/decline offers (managers such as the Vertical Head are notified only).
+-- * Hand over: the owner can give 100% of the task to one team member and stays the owner (logged as "Handed over").
+-- * Every background change is logged in the task's activity: offers withdrawn by the requester or automatically.
