@@ -513,12 +513,12 @@ function renderAuth(){
 function renderRecovery(){view.innerHTML=`<div class="auth card"><h2>Set a new password</h2><form id="recf" novalidate><label for="np">New password (8+ characters)</label><input id="np" type="password" autocomplete="new-password" minlength="8"><button class="btn" style="margin-top:12px" type="submit">Save password</button>${authMsg?`<div class="err">${esc(authMsg)}</div>`:''}</form></div>`}
 
 /* ---------- Data ---------- */
-const TSEL='ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted)';
+const TSEL='ticket_no,issue_code,issue_other,description,priority,route,status,root_cause,solution,spare_part,calibration_done,is_deleted,created_at,updated_at,closed_at,device_units(id,serial_no,version,install_date,warranty_till,products(id,name,category_id),customers(name,phone,city,dealer_or_doctor)),check_results(check_code,result),issue_photos(file_url,is_deleted),creator:app_users!issues_created_by_fkey(full_name)';
 function catName(id){const c=cats.find(x=>x.id===id);return c?c.name:''}
 function norm(r){const d=r.device_units||{},p=d.products||{},c=d.customers||{};const ch={};for(const x of r.check_results||[])ch[x.check_code]=x.result;
   return{id:r.ticket_no,category:catName(p.category_id),categoryId:p.category_id,product:p.name||'',productId:p.id,serial:d.serial_no||'',version:d.version||'',installDate:d.install_date||'',warrantyTill:d.warranty_till||'',
     customerName:c.name||'',phone:c.phone||'',city:c.city||'',dealer:c.dealer_or_doctor||'',issueCode:r.issue_code||'',issueOther:r.issue_other||'',description:r.description||'',priority:r.priority,route:r.route,status:r.status,
-    rootCause:r.root_cause||'',solution:r.solution||'',sparePart:r.spare_part||'None',calibrationDone:!!r.calibration_done,deleted:!!r.is_deleted,createdAt:r.created_at,updatedAt:r.updated_at,closedAt:r.closed_at,checks:ch,
+    rootCause:r.root_cause||'',solution:r.solution||'',sparePart:r.spare_part||'None',calibrationDone:!!r.calibration_done,deleted:!!r.is_deleted,createdBy:(r.creator&&r.creator.full_name)||'',createdAt:r.created_at,updatedAt:r.updated_at,closedAt:r.closed_at,checks:ch,
     photos:(r.issue_photos||[]).filter(x=>!x.is_deleted).map(x=>x.file_url)}}
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 async function loadAll(){
@@ -592,7 +592,7 @@ const issueTitle=t=>{const l=lib(t.issueCode);return l?l.problem:(t.issueOther||
 function renderList(){const live=tickets.filter(t=>!t.deleted);const count=s=>live.filter(t=>t.status===s).length;
   let rows=filter.deleted?tickets.filter(t=>t.deleted):live;
   if(filter.status)rows=rows.filter(t=>t.status===filter.status);if(filter.cat)rows=rows.filter(t=>t.category===filter.cat);
-  if(filter.q){const s=filter.q.toLowerCase();rows=rows.filter(t=>[t.id,t.serial,t.customerName,t.phone,t.product,issueTitle(t)].join(' ').toLowerCase().includes(s))}
+  if(filter.q){const s=filter.q.toLowerCase();rows=rows.filter(t=>[t.id,t.serial,t.customerName,t.phone,t.product,t.createdBy,issueTitle(t)].join(' ').toLowerCase().includes(s))}
   const top={};for(const t of live)if(t.issueCode)top[t.issueCode]=(top[t.issueCode]||0)+1;const tl=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);const mx=tl[0]?tl[0][1]:1;
   view.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1>Service tickets</h1><p class="sub" style="margin:0">${live.length} active ticket${live.length===1?'':'s'}</p></div>
   <div class="row"><button class="btn alt" data-act="csv">Download CSV</button>${canWrite()?'<a class="btn" href="#new">+ New issue</a>':''}</div></div>
@@ -601,7 +601,7 @@ function renderList(){const live=tickets.filter(t=>!t.deleted);const count=s=>li
   <select id="fcat" style="flex:1 1 160px"><option value="">All categories</option>${cats.map(c=>`<option ${filter.cat===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
   ${isAdmin()?`<label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="fdel" style="width:auto;min-height:0" ${filter.deleted?'checked':''}> Removed tickets</label>`:''}</div>
   ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Ticket</th><th>Issue</th><th>Product</th><th>Serial no.</th><th>Status</th><th>Updated</th></tr></thead><tbody>
-  ${rows.map(t=>`<tr class="click" data-act="open" data-id="${esc(t.id)}"><td class="mono"><a href="#t-${esc(t.id)}">${esc(t.id)}</a></td><td>${esc(issueTitle(t))}</td><td>${esc(t.product)}<div class="sub" style="margin:0;font-size:13px">${esc(t.category)}</div></td><td class="mono">${esc(t.serial)}</td><td><span class="pill ${sCls(t.status)}">${esc(t.status)}</span></td><td class="mono">${esc(fmt(t.updatedAt))}</td></tr>`).join('')}
+  ${rows.map(t=>`<tr class="click" data-act="open" data-id="${esc(t.id)}"><td><a class="mono" href="#t-${esc(t.id)}">${esc(t.id)}</a>${t.createdBy?`<div class="sub" style="margin:0;font-size:12.5px">by ${esc(t.createdBy)}</div>`:''}</td><td>${esc(issueTitle(t))}</td><td>${esc(t.product)}<div class="sub" style="margin:0;font-size:13px">${esc(t.category)}</div></td><td class="mono">${esc(t.serial)}</td><td><span class="pill ${sCls(t.status)}">${esc(t.status)}</span></td><td class="mono">${esc(fmt(t.updatedAt))}</td></tr>`).join('')}
   </tbody></table></div>`:`<div class="empty">${tickets.length?'No tickets match these filters.':'No tickets yet.'}</div>`}
   ${tl.length?`<div class="card" style="margin-top:18px"><h2>Most reported issues</h2>${tl.map(([c,n])=>`<div class="bar"><span>${esc(c)} · ${esc(lib(c)?lib(c).problem:'')}</span><i style="width:${Math.max(4,n/mx*100)}%"></i><span class="mono">${n}</span></div>`).join('')}</div>`:''}`}
 
@@ -650,7 +650,7 @@ const calParts=()=>spares.filter(s=>s.needs_calibration_after).map(s=>s.name);
 function renderTicket(id){const t=tickets.find(x=>x.id===id);if(!t){view.innerHTML=`<h1>Ticket not found</h1><p class="sub"><a href="#tickets">Back to tickets</a></p>`;return}
   const d=draft(t),L=lib(t.issueCode);loadHist(id);loadPhotos(t);const H=Array.isArray(hist[id])?hist[id]:null;
   view.innerHTML=`<p style="margin:0 0 6px"><a href="#tickets">← All tickets</a></p>
-  <div class="row" style="justify-content:space-between"><div><h1 class="mono">${esc(t.id)}</h1><div class="row"><span class="pill ${sCls(t.status)}">${esc(t.status)}</span><span class="pill p-${t.route}">${t.route==='advice'?'Patient / doctor advice':'Repair'}</span>${t.deleted?'<span class="pill s-Closed">Removed</span>':''}<span class="sub" style="margin:0;font-size:14px">${esc(t.priority)} priority · opened ${esc(fmt(t.createdAt))}</span></div></div>
+  <div class="row" style="justify-content:space-between"><div><h1 class="mono">${esc(t.id)}</h1><div class="row"><span class="pill ${sCls(t.status)}">${esc(t.status)}</span><span class="pill p-${t.route}">${t.route==='advice'?'Patient / doctor advice':'Repair'}</span>${t.deleted?'<span class="pill s-Closed">Removed</span>':''}<span class="sub" style="margin:0;font-size:14px">${esc(t.priority)} priority · opened ${esc(fmt(t.createdAt))}${t.createdBy?' by <b>'+esc(t.createdBy)+'</b>':''}</span></div></div>
   <div class="row">${!t.deleted&&tasksReady?`<a class="btn alt" href="#task-new" data-tact="fromticket" data-ticket="${esc(t.id)}">Create internal task</a>`:''}${canWrite()&&!t.deleted?`<a class="btn alt" href="#edit-${esc(t.id)}">Edit details</a>`:''}</div></div>
   <div class="detail" style="margin-top:18px"><div>
    <div class="card"><h2>${esc(issueTitle(t))}</h2>${L?`<div class="hint"><b>${esc(L.code)}</b> · Likely cause: ${esc(L.cause)}<br><b>Manual fix:</b> ${esc(L.solution)}<br><span class="sub" style="font-size:13px">Handled by ${esc(L.handled_by)}${L.manual_ref?' · '+esc(L.manual_ref):''}</span></div>`:''}
@@ -709,7 +709,7 @@ function renderTeam(){view.innerHTML=`<h1>Team</h1><p class="sub">Only people li
   <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Login</th><th></th></tr></thead><tbody>
   ${team.map(u=>`<tr><td>${esc(u.full_name)}</td><td>${esc(u.email||'')}</td><td>${u.id===me.id?esc(u.role):`<select data-act="setrole" data-id="${u.id}" aria-label="Role">${['Admin','Engineer','Viewer'].map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}</select>`}</td><td>${u.auth_user_id?'Active':'Not signed up yet'}${u.is_active?'':' · disabled'}</td><td>${u.id===me.id?'':`<button class="btn alt sm" data-act="toggleuser" data-id="${u.id}">${u.is_active?'Disable':'Enable'}</button>`}</td></tr>`).join('')}</tbody></table></div>`}
 
-function csv(){const cols=[['Ticket','id'],['Category','category'],['Product','product'],['Serial','serial'],['Customer','customerName'],['Phone','phone'],['City','city'],['Issue code','issueCode'],['Issue',t=>issueTitle(t)],['Description','description'],['Status','status'],['Route','route'],['Priority','priority'],['Spare part','sparePart'],['Root cause','rootCause'],['Solution','solution'],['Created','createdAt'],['Updated','updatedAt'],['Closed','closedAt'],['Removed','deleted']];
+function csv(){const cols=[['Ticket','id'],['Created by','createdBy'],['Category','category'],['Product','product'],['Serial','serial'],['Customer','customerName'],['Phone','phone'],['City','city'],['Issue code','issueCode'],['Issue',t=>issueTitle(t)],['Description','description'],['Status','status'],['Route','route'],['Priority','priority'],['Spare part','sparePart'],['Root cause','rootCause'],['Solution','solution'],['Created','createdAt'],['Updated','updatedAt'],['Closed','closedAt'],['Removed','deleted']];
   const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const lines=[cols.map(c=>cell(c[0])).join(',')].concat(tickets.map(t=>cols.map(c=>cell(typeof c[1]==='function'?c[1](t):t[c[1]])).join(',')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));a.download='service-tickets-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()}
@@ -1227,7 +1227,8 @@ function editor(r){r=r||{};const b=root(r.id?'Edit '+r.complaint_id:'New complai
     const res=await save(r.id,r.updated_at,d);location.hash='#complaint-'+res.id}catch(err){error(err)}finally{sub.disabled=false}}}
 
 /* detail */
-async function detail(r){const b=root((r.complaint_id||'Complaint')+(r.is_draft?' · incomplete draft':''),pill(r.status,statusCls)+' '+pill(r.severity,sevCls)+(overdue(r)?' <span class="pill flag-od">Overdue</span>':'')+(r.is_archived?' <span class="pill tp-Archived">Archived</span>':''));
+async function detail(r){const who=[r.created_by?'Added by '+e(people[r.created_by]||'a team member')+' · '+e(dtfmt(r.created_at)):'Imported from the complaint register',r.updated_by&&r.updated_at!==r.created_at?'last changed by '+e(people[r.updated_by]||'a team member')+' · '+e(dtfmt(r.updated_at)):''].filter(Boolean).join(' · ');
+  const b=root((r.complaint_id||'Complaint')+(r.is_draft?' · incomplete draft':''),pill(r.status,statusCls)+' '+pill(r.severity,sevCls)+(overdue(r)?' <span class="pill flag-od">Overdue</span>':'')+(r.is_archived?' <span class="pill tp-Archived">Archived</span>':'')+'<span class="sub" style="margin:0;font-size:13.5px;flex-basis:100%">'+who+'</span>');
   if(canWrite()&&!closed(r))button('Edit',()=>{location.hash='#complaint-edit-'+r.id},'');
   const next={'Open – Awaiting Device':['Open – Under Investigation'],'Open – Under Investigation':['Open – Awaiting Device','CAPA in Progress'],'CAPA in Progress':['Open – Under Investigation','Pending Verification'],'Pending Verification':['CAPA in Progress',...(isAdmin()?['Closed']:[])]};
   let targets=next[r.status]||[];if(isAdmin())targets=closed(r)?['Open – Under Investigation']:[...targets,'Rejected/Invalid'];
