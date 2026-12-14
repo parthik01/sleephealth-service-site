@@ -442,6 +442,29 @@ input[type=range],input[type=range]:focus{background:#e6edf1;box-shadow:none}
 /* activity feed */
 .actday{margin:18px 0 6px;font-size:14px;color:var(--mute);font-weight:700}.actday:first-child{margin-top:0}
 .actlist li.ak-share::before{border-color:#2f6f6a!important;background:#e8f4f2!important}
+
+/* team statistics */
+.sthero .stat{cursor:default}
+.stleg{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.stleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:8px}.stleg i:first-child{margin-left:0}
+.c1{background:#2a56a1}.c2{background:#69b24d}
+.stchart{margin-top:14px}
+.strow{display:grid;grid-template-columns:minmax(120px,26%) minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.stname{font-weight:600;line-height:1.3}.stname span{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+.stbars{display:grid;gap:4px}
+.stb{display:flex;align-items:center;gap:8px;min-height:16px}
+.stb i{display:block;height:12px;border-radius:0 4px 4px 0;min-width:2px}
+.stb b{font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.stb .pill{font-size:11px;padding:2px 8px}
+.stcols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:190px;margin-top:10px;border-bottom:1px solid var(--line)}
+.stcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.stcol i{display:block;width:70%;max-width:34px;background:#2a56a1;border-radius:4px 4px 0 0;min-height:0}
+.stcol b{font-size:12px;font-weight:700;color:var(--ink)}
+.stcol span{font-size:11.5px;color:var(--mute);margin-bottom:-22px;height:18px}
+.stcols+p{margin-top:28px!important}
+@media (max-width:600px){.strow{grid-template-columns:minmax(0,1fr)}.stcols{gap:3px}.stcol span{font-size:10px}}
+.tabs2.stper{display:inline-grid;grid-template-columns:repeat(4,max-content);overflow:visible}
+@media (max-width:600px){.tabs2.stper{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%;width:100%;grid-column:1/-1}.tabs2.stper a{min-width:0;padding-left:6px;padding-right:6px}.tabs2.stper a{justify-content:center;text-align:center}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -560,7 +583,7 @@ setInterval(async()=>{if(document.visibilityState==='visible'&&me&&loaded&&!busy
 
 
 /* ---------- Sections and navigation ---------- */
-const IC={act:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',cmp:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3"/><path d="M12 14v.01"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+const IC={chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',act:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',cmp:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3"/><path d="M12 14v.01"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
  team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
  appr:'<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',ticket:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 5v12"/>',
@@ -574,7 +597,7 @@ function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='complain
 function navItems(mod){const adm=me&&me.is_portal_admin,mgr=me&&(me.has_reports||me.is_vertical_head);
   if(mod==='service')return{side:[['tickets','ticket','Service tickets'],['complaints','cmp','Complaints'],['new','plus','New issue'],['library','lib','Issue library'],['products','box','Products'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['tickets','ticket','Tickets'],['complaints','cmp','Complaints'],['new','plus','New issue',1],['library','lib','Library'],['notifications','bell','Alerts']]};
-  return{side:[['home','home','Overview'],['tasks-my','tasks','My tasks'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','New task'],['activity','act','Activity'],['notifications','bell','Notifications'],adm&&['team','users','Employees','Administration']].filter(Boolean),
+  return{side:[['home','home','Overview'],['tasks-my','tasks','My tasks'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','New task'],['activity','act','Activity'],canStats&&['stats','chart','Team statistics'],['notifications','bell','Notifications'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['home','home','Home'],['tasks-my','tasks','My tasks'],['task-new','plus','New task',1],['tasks-approvals','appr','Approvals'],['notifications','bell','Alerts']]}}
 function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=true;return}
   const r=route();curMod=modOf(r);document.body.classList.toggle('mod-service',curMod==='service');document.body.classList.toggle('mod-tasks',curMod!=='service');
@@ -588,11 +611,11 @@ function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+
   if(typeof updBadge==='function')updBadge()}
 function toggleUmenu(open){const m=$('#umenu');if(open===undefined)open=m.hidden;m.hidden=!open;$('#ubtn').setAttribute('aria-expanded',String(open));
   if(open)m.innerHTML=`<div class="uhead"><div class="avatar">${esc((me.full_name||'?').charAt(0).toUpperCase())}</div><div><b>${esc(me.full_name)}</b><div class="sub" style="margin:0;font-size:13px">${me.is_vertical_head?'Vertical Head':esc(me.role)+' · service'}</div></div></div>
-  ${me.is_portal_admin?`<a href="#team">${ic('users')}Employees</a>`:''}<a href="#notifications">${ic('bell')}Notifications${pushState==='on'?' · on this phone':''}</a>${standalone()?'':`<a href="#notifications">${ic('plus')}Install app</a>`}<button id="signout">Sign out</button>`}
+  ${me.is_portal_admin?`<a href="#team">${ic('users')}Employees</a>`:''}<a href="#notifications">${ic('bell')}Notifications${pushState==='on'?' · on this phone':''}</a><a href="#activity">${ic('act')}Activity</a>${canStats?`<a href="#stats">${ic('chart')}Team statistics</a>`:''}${standalone()?'':`<a href="#notifications">${ic('plus')}Install app</a>`}<button id="signout">Sign out</button>`}
 document.addEventListener('click',ev=>{if(ev.target.closest('#ubtn')){toggleUmenu();return}if(!ev.target.closest('#umenu')&&!$('#umenu').hidden)toggleUmenu(false);else if(ev.target.closest('#umenu a'))toggleUmenu(false)});
 
 /* ---------- Routing / render ---------- */
-function route(){const h=location.hash.slice(1);if(h==='task-new')return{name:'tasknew'};if(h==='task-done')return{name:'taskdone'};if(h.startsWith('task-'))return{name:'task',id:h.slice(5)};if(h.startsWith('tasks-')&&LISTS[h])return{name:h};if(['home','notifications','tickets','complaints','activity'].includes(h))return{name:h};if(h==='complaint-new'||/^complaint-(edit-)?\d+$/.test(h))return{name:'complaint'};if(h.startsWith('t-'))return{name:'ticket',id:h.slice(2)};if(h.startsWith('edit-'))return{name:'new',id:h.slice(5)};
+function route(){const h=location.hash.slice(1);if(h==='task-new')return{name:'tasknew'};if(h==='task-done')return{name:'taskdone'};if(h.startsWith('task-'))return{name:'task',id:h.slice(5)};if(h.startsWith('tasks-')&&LISTS[h])return{name:h};if(['home','notifications','tickets','complaints','activity','stats'].includes(h))return{name:h};if(h==='complaint-new'||/^complaint-(edit-)?\d+$/.test(h))return{name:'complaint'};if(h.startsWith('t-'))return{name:'ticket',id:h.slice(2)};if(h.startsWith('edit-'))return{name:'new',id:h.slice(5)};
   if(['new','library','products','team'].includes(h))return{name:h};return{name:'home'}}
 function schedule(){const a=document.activeElement;if(a&&view.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!pending)return;const a=document.activeElement;if(!(a&&view.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=false;render()}},150));
@@ -601,7 +624,7 @@ function render(){pending=false;if(!me)return;const r=route();
   if(!loaded){view.innerHTML='<p class="sub">Loading tickets…</p>';return}
   if(r.name==='new')return renderForm(r.id);if(r.name==='ticket')return renderTicket(r.id);if(r.name==='library')return renderLibrary();
   if(r.name==='products')return renderProducts();if(r.name==='team')return isPAdmin()?renderEmployees():renderHome();if(r.name==='tickets')return renderList();if(r.name==='complaints'||r.name==='complaint')return window.CMP.onRoute(r.name);
-  if(r.name==='tasknew')return renderTaskForm(false);if(r.name==='taskdone')return renderTaskForm(true);if(r.name==='task')return renderTaskDetail(r.id);if(LISTS[r.name])return renderTaskList(r.name);if(r.name==='notifications')return renderNotifs();if(r.name==='activity')return renderActivity();return renderHome()}
+  if(r.name==='tasknew')return renderTaskForm(false);if(r.name==='taskdone')return renderTaskForm(true);if(r.name==='task')return renderTaskDetail(r.id);if(LISTS[r.name])return renderTaskList(r.name);if(r.name==='notifications')return renderNotifs();if(r.name==='activity')return renderActivity();if(r.name==='stats')return renderStats();return renderHome()}
 const lib=c=>library.find(l=>l.code===c);
 const libFor=catId=>library.filter(l=>l.category_id===catId&&l.is_active);
 const issueTitle=t=>{const l=lib(t.issueCode);return l?l.problem:(t.issueOther||'Other issue')};
@@ -738,7 +761,7 @@ const PRIOS=['Low','Medium','High','Critical'];
 const CONCERNS=['High workload','Deadline not feasible','Other high-priority task','Skills or resources needed','Requirement unclear','Other'];
 const CKINDS=['Comment','Progress update','Clarification','Delay explanation','Workload concern','Technical concern','Manager instruction','Reply'];
 const NEXT={'Accepted':['In Progress'],'In Progress':['In Progress','Blocked','On Hold'],'Blocked':['Blocked','In Progress'],'On Hold':['On Hold','In Progress'],'Rework Required':['In Progress']};
-let tasks=[],notifs=[],emps=[],tcats=[],assignable=[],recent=[],pendReq=[],tasksReady=false,taskErr='';
+let tasks=[],notifs=[],emps=[],tcats=[],assignable=[],recent=[],pendReq=[],canStats=false,tasksReady=false,taskErr='';
 let tFilter={q:'',status:'',prio:''},tForm=null,empEdit=null,empMsg='';
 const tdd={},tHist={},tComm={},tSeen={},tReq={},tShare={};
 const TSEL2='*,assignee:app_users!tasks_assigned_to_fkey(id,full_name),creator:app_users!tasks_created_by_fkey(id,full_name),reviewer:app_users!tasks_reviewer_id_fkey(id,full_name),approver:app_users!tasks_approved_by_fkey(full_name),cat:task_categories(id,name,parent_id),product:products(name),shares:task_shares(user_id,pct,progress)';
@@ -759,14 +782,15 @@ function flags(t){return `${t.group_no?'<span class="pill tp-Group">Group</span>
 const progBar=p=>`<div class="pbar" title="${p}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="ptxt">${p}%</span>`;
 
 async function loadTaskData(){
-  try{[tasks,notifs,emps,tcats,assignable,recent,pendReq]=await Promise.all([
+  try{[tasks,notifs,emps,tcats,assignable,recent,pendReq,canStats]=await Promise.all([
       q(sb.from('tasks').select(TSEL2).order('updated_at',{ascending:false}).limit(2000)),
       q(sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(200)),
       q(sb.from('app_users').select('id,full_name,email,role,is_active,auth_user_id,manager_id,designation,is_vertical_head').order('full_name')),
       q(sb.from('task_categories').select('*').order('sort_order').order('name')),
       q(sb.rpc('assignable_users')),
       q(sb.from('task_updates').select('at,action,remarks,task_id,app_users(full_name),tasks(task_no,title)').order('at',{ascending:false}).limit(12)),
-      q(sb.from('task_share_requests').select('id,task_id,requested_by,status').eq('status','Pending')).catch(()=>[])]);
+      q(sb.from('task_share_requests').select('id,task_id,requested_by,status').eq('status','Pending')).catch(()=>[]),
+      q(sb.rpc('can_see_stats')).catch(()=>false)]);
     tasksReady=true;taskErr='';updBadge()}
   catch(e){taskErr=e.message||'Could not load tasks'}}
 async function refreshTask(id){const rows=await q(sb.from('tasks').select(TSEL2).eq('id',id));const t=rows[0];const i=tasks.findIndex(x=>x.id===id);
@@ -980,6 +1004,72 @@ document.addEventListener('input',ev=>{const el=ev.target;if(!el.dataset||!el.da
   if(f==='rrem'){const k='r'+el.dataset.id;(tShare[k]||(tShare[k]={})).rem=el.value}});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset&&el.dataset.shf==='hto'){const ed=tShare[Number(el.dataset.id)];if(ed)ed.to=Number(el.value);return}if(!el.dataset||el.dataset.shf!=='user')return;const id=Number(el.closest('.card').querySelector('[data-shact]').dataset.id),ed=tShare[id];if(!ed)return;ed.rows[Number(el.dataset.i)].user_id=Number(el.value);render()});
 
+
+
+/* --- Team statistics (only for people on the stats_viewers list) --- */
+let stData=null,stErr='',stLoading=false,stF={period:'year',team:''},stTable={};
+async function loadStats(force){if(stLoading||(stData&&!force))return;stLoading=true;try{stData=await q(sb.rpc('team_stats'));stErr=''}catch(e){stErr=e.message||'Could not load statistics'}stLoading=false;schedule()}
+function stTeams(P){const vh=P.find(p=>p.vh&&p.active),byId=Object.fromEntries(P.map(p=>[p.id,p])),kids=id=>P.filter(p=>p.manager_id===id);
+  const down=id=>{const o=[];const w=m=>{for(const k of kids(m))if(!o.includes(k.id)){o.push(k.id);w(k.id)}};w(id);return o};
+  const teams=[],seen=new Set();
+  for(const d of (vh?kids(vh.id):[]).sort((a,b)=>a.name.localeCompare(b.name))){
+    if(kids(d.id).length){const ids=[d.id,...down(d.id)];ids.forEach(i=>seen.add(i));teams.push({key:'t'+d.id,name:d.name.split(' ')[0]+'’s team',lead:d.name,ids})}
+    else{const label=(d.designation||d.name).split(',')[0].trim();let t=teams.find(x=>x.label===label);if(!t){t={key:'d'+label,name:label+' team',label,lead:'',ids:[]};teams.push(t)}t.ids.push(d.id);seen.add(d.id)}}
+  if(vh){seen.add(vh.id);teams.push({key:'vh',name:'Vertical Head',lead:vh.name,ids:[vh.id]})}
+  const rest=P.filter(p=>p.active&&!seen.has(p.id)).map(p=>p.id);if(rest.length)teams.push({key:'other',name:'Not in a team yet',lead:'',ids:rest});
+  return teams}
+function stCalc(D){const today=D.today,y=today.slice(0,4),m=today.slice(0,7);
+  const from={month:m+'-01',q3:(()=>{const d=new Date(today+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-2,1);return d.toISOString().slice(0,10)})(),year:y+'-01-01',all:'0000'}[stF.period];
+  const per={};const P=D.people;for(const p of P)per[p.id]={done:0,ontime:0,open:0,overdue:0,pending:0};
+  const credit=t=>t.sh&&t.sh.length?t.sh.map(x=>[x.u,x.pct/100]):[[t.a,1]];
+  const months={};
+  for(const t of D.tasks){const open=['Awaiting Acceptance','Accepted','In Progress','Blocked','On Hold','Rework Required'].includes(t.s);
+    if(t.s==='Completed'&&t.d){if(t.d>=from)for(const [u,c] of credit(t)){if(!per[u])continue;per[u].done+=c;if(!t.due||t.d<=t.due)per[u].ontime+=c}
+      const mk=t.d.slice(0,7);months[mk]=(months[mk]||0)+1}
+    if(open)for(const [u,c] of credit(t)){if(!per[u])continue;per[u].open+=c;if(t.cur&&t.cur<today)per[u].overdue+=c}
+    if(t.s==='Pending Approval'&&per[t.a])per[t.a].pending+=1}
+  return {per,months,from}}
+const r1=x=>Math.round(x*10)/10;
+function stBars(rows,label){const mx=Math.max(1,...rows.flatMap(r=>[r.done,r.open]));
+  return `<div class="stchart" role="img" aria-label="${esc(label)}">${rows.map(r=>`<div class="strow"><div class="stname" title="${esc(r.name)}">${esc(r.name)}${r.sub?`<span>${esc(r.sub)}</span>`:''}</div>
+   <div class="stbars"><div class="stb"><i class="c1" style="width:${r.done/mx*100}%" title="${esc(r.name)}: ${r1(r.done)} completed"></i><b>${r1(r.done)}</b></div>
+   <div class="stb"><i class="c2" style="width:${r.open/mx*100}%" title="${esc(r.name)}: ${r1(r.open)} open now"></i><b>${r1(r.open)}</b>${r.overdue?`<span class="pill flag-od">${r1(r.overdue)} overdue</span>`:''}</div></div></div>`).join('')}</div>`}
+function stTableHtml(rows){return `<div class="scroll"><table><thead><tr><th>Name</th><th>Completed</th><th>On time</th><th>Open now</th><th>Overdue now</th><th>Waiting for approval</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="mono">${r1(r.done)}</td><td class="mono">${r.done?Math.round(r.ontime/r.done*100)+'%':'—'}</td><td class="mono">${r1(r.open)}</td><td class="mono">${r1(r.overdue)}</td><td class="mono">${r.pending}</td></tr>`).join('')}</tbody></table></div>`}
+function renderStats(){if(!tasksReady)return taskNotReady();
+  if(!canStats){view.innerHTML='<h1>Team statistics</h1><div class="empty">This page is not available for your account.</div>';return}
+  loadStats(false);if(!stData){view.innerHTML=stErr?`<h1>Team statistics</h1><div class="empty">${esc(stErr)}</div>`:'<h1>Team statistics</h1><p class="sub">Loading…</p>';return}
+  const D=stData,P=D.people,{per,months}=stCalc(D),teams=stTeams(P),nm=id=>(P.find(p=>p.id===id)||{}).name||'';
+  const sum=(ids,k)=>ids.reduce((a,id)=>a+(per[id]?per[id][k]:0),0);
+  const teamRows=teams.map(t=>({key:t.key,name:t.name,sub:t.lead&&t.key!=='vh'?'Lead: '+t.lead+' · '+t.ids.length+' people':t.ids.length+' '+(t.ids.length===1?'person':'people'),done:sum(t.ids,'done'),ontime:sum(t.ids,'ontime'),open:sum(t.ids,'open'),overdue:sum(t.ids,'overdue'),pending:sum(t.ids,'pending')}));
+  const tSel=teams.find(t=>t.key===stF.team);
+  const ppl=(tSel?tSel.ids:teams.flatMap(t=>t.ids)).map(id=>({name:nm(id),team:(teams.find(t=>t.ids.includes(id))||{}).name,...per[id]})).filter(r=>r.name).sort((a,b)=>b.done-a.done||b.open-a.open||a.name.localeCompare(b.name));
+  const all=Object.values(per),T={done:all.reduce((a,x)=>a+x.done,0),ontime:all.reduce((a,x)=>a+x.ontime,0),open:all.reduce((a,x)=>a+x.open,0),overdue:all.reduce((a,x)=>a+x.overdue,0),pending:all.reduce((a,x)=>a+x.pending,0)};
+  const ml=[];{const d=new Date(D.today+'T00:00:00Z');d.setUTCDate(1);for(let i=11;i>=0;i--){const x=new Date(d);x.setUTCMonth(d.getUTCMonth()-i);ml.push(x.toISOString().slice(0,7))}}
+  const mmax=Math.max(1,...ml.map(k=>months[k]||0));
+  const PER={month:'This month',q3:'Last 3 months',year:'This year',all:'All time'};
+  view.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Team statistics</h1><p class="sub" style="margin:0">Completed tasks by team and by person · only visible to you and the people on the statistics list</p></div><button class="btn alt" data-stref="1">Refresh</button></div>
+   <div class="row tfilters" style="gap:10px;flex-wrap:wrap;margin:16px 0"><div class="tabs2 stper" role="tablist">${Object.entries(PER).map(([k,l])=>`<a href="#stats" data-stp="${k}" class="${stF.period===k?'on':''}">${l}</a>`).join('')}</div></div>
+   <div class="stats tstats sthero">
+    <div class="stat"><div class="n">${r1(T.done)}</div><span class="sub" style="margin:0">Completed · ${PER[stF.period].toLowerCase()}</span></div>
+    <div class="stat"><div class="n">${T.done?Math.round(T.ontime/T.done*100)+'%':'—'}</div><span class="sub" style="margin:0">Finished on time</span></div>
+    <div class="stat"><div class="n">${r1(T.open)}</div><span class="sub" style="margin:0">Open now</span></div>
+    <div class="stat"><div class="n">${r1(T.overdue)}</div><span class="sub" style="margin:0">Overdue now</span></div>
+    <div class="stat"><div class="n">${T.pending}</div><span class="sub" style="margin:0">Waiting for approval</span></div></div>
+   <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">By team</h2><span class="stleg"><i class="c1"></i>Completed (${PER[stF.period].toLowerCase()}) <i class="c2"></i>Open now</span></div>
+    ${stBars(teamRows,'Completed and open tasks by team')}
+    <details${stTable.team?' open':''} data-stt="team"><summary class="sub" style="cursor:pointer;margin:8px 0 0">Show as table</summary>${stTableHtml(teamRows)}</details></div>
+   <div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">By person</h2>
+     <select id="stteam" style="flex:0 1 240px"><option value="">Everyone</option>${teams.map(t=>`<option value="${t.key}" ${stF.team===t.key?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+    <p class="stleg" style="margin:8px 0 0"><i class="c1"></i>Completed (${PER[stF.period].toLowerCase()}) <i class="c2"></i>Open now · shared tasks count by each person's share</p>
+    ${ppl.length?stBars(ppl.map(r=>({...r,sub:tSel?'':r.team})),'Completed and open tasks by person'):'<p class="sub">No one in this team yet.</p>'}
+    <details${stTable.person?' open':''} data-stt="person"><summary class="sub" style="cursor:pointer;margin:8px 0 0">Show as table</summary>${stTableHtml(ppl)}</details></div>
+   <div class="card"><h2>Tasks completed per month</h2><div class="stcols" role="img" aria-label="Tasks completed per month, last 12 months">${ml.map(k=>{const v=months[k]||0;const lab=new Date(k+'-01T00:00:00Z').toLocaleDateString('en-IN',{month:'short',timeZone:'UTC'});
+      return `<div class="stcol" title="${lab} ${k.slice(0,4)}: ${v} completed"><b>${v||''}</b><i style="height:${v/mmax*100}%"></i><span>${lab}</span></div>`}).join('')}</div>
+    <p class="sub" style="font-size:12.5px;margin:8px 0 0">Approved tasks, by completion date · last 12 months, all teams</p></div>`;
+  for(const a of view.querySelectorAll('[data-stp]'))a.onclick=e=>{e.preventDefault();stF.period=a.dataset.stp;renderStats()};
+  view.querySelector('#stteam').onchange=e=>{stF.team=e.target.value;renderStats()};
+  for(const d of view.querySelectorAll('[data-stt]'))d.ontoggle=()=>{stTable[d.dataset.stt]=d.open};
+  view.querySelector('[data-stref]').onclick=()=>{stData=null;loadStats(true);renderStats()}}
 
 /* --- Activity feed --- */
 const SHARE_ACTS=['Work split changed','Handed over','Offered to take more work','Work offer approved','Work offer declined','Work offer withdrawn','Work offer withdrawn automatically','Updated my part','Part of group task'];

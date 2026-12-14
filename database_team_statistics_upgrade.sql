@@ -1,0 +1,6 @@
+-- Team statistics (applied to the live project on 14 Dec 2026 as migration "team_statistics_restricted").
+-- Only people listed in app_settings 'stats_viewers' can open the Team statistics page or call team_stats().
+-- Current list: Parthik Patel and Akshay Ghule. Nobody can change this list from the website.
+-- To change it, run in Supabase > SQL Editor, for example:
+--   UPDATE public.app_settings SET value = (SELECT jsonb_agg(id) FROM public.app_users
+--     WHERE full_name IN ('Parthik Patel','Akshay Ghule')) WHERE key = 'stats_viewers';
