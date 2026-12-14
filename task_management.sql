@@ -85,9 +85,8 @@ BEGIN
 END $$;
 CREATE TRIGGER app_users_audit AFTER INSERT OR UPDATE ON public.app_users FOR EACH ROW EXECUTE FUNCTION public.app_users_audit();
 
--- Profile now also returns hierarchy flags
-DROP FUNCTION IF EXISTS public.my_profile();
-CREATE FUNCTION public.my_profile() RETURNS TABLE (id INT, full_name TEXT, role TEXT, email TEXT, manager_id INT, is_vertical_head BOOLEAN, is_portal_admin BOOLEAN, has_reports BOOLEAN)
+-- Profile with hierarchy flags (my_profile is kept unchanged: other security rules use it)
+CREATE FUNCTION public.portal_profile() RETURNS TABLE (id INT, full_name TEXT, role TEXT, email TEXT, manager_id INT, is_vertical_head BOOLEAN, is_portal_admin BOOLEAN, has_reports BOOLEAN)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT u.id, u.full_name, u.role, u.email, u.manager_id, u.is_vertical_head, (u.is_vertical_head OR u.role = 'Admin'),
          EXISTS (SELECT 1 FROM public.app_users s WHERE s.manager_id = u.id AND s.is_active)
@@ -521,7 +520,7 @@ REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.task_notify(INT,BIGINT,TEXT,TEXT,TEXT,TEXT), public.task_log(BIGINT,TEXT,TEXT,TEXT,SMALLINT,SMALLINT,TEXT,JSONB),
   public.task_get_for_update(BIGINT), public.app_users_guard(), public.app_users_audit() FROM authenticated;
-GRANT EXECUTE ON FUNCTION public.app_role(), public.app_uid(), public.my_profile(), public.add_member(TEXT,TEXT,TEXT), public.save_ticket(JSONB),
+GRANT EXECUTE ON FUNCTION public.app_role(), public.app_uid(), public.my_profile(), public.portal_profile(), public.add_member(TEXT,TEXT,TEXT), public.save_ticket(JSONB),
   public.is_vh(), public.is_portal_admin(), public.subordinate_ids(INT), public.can_manage_user(INT), public.can_view_task(BIGINT), public.has_authority(public.tasks),
   public.employee_save(JSONB), public.assignable_users(), public.task_create(JSONB), public.task_accept(BIGINT),
   public.task_raise_concern(BIGINT,TEXT,TEXT), public.task_resolve_concern(BIGINT,TEXT,DATE,TEXT), public.task_progress(BIGINT,INT,TEXT,TEXT),
@@ -539,18 +538,18 @@ DECLARE
   v_id INT;
 BEGIN
   FOR r IN SELECT * FROM (VALUES
-      (1,'Ram Kushwaha',NULL,'Vertical Head, Sleep Health Solutions',TRUE),
-      (2,'Keval Patel','Ram Kushwaha','Functional Management',FALSE),
-      (3,'Kenil Patel','Ram Kushwaha','Production Management',FALSE),
-      (4,'Mudrakshi Bhandari','Ram Kushwaha','Documentation',FALSE),
-      (5,'Divya Patel','Ram Kushwaha','Documentation',FALSE),
-      (6,'Shrikant Pandey','Keval Patel',NULL,FALSE),
-      (7,'Ritesh Lomte','Keval Patel',NULL,FALSE),
+      (1,'Ramkumar Kushwaha',NULL,'Vertical Head, Sleep Health Solutions',TRUE),
+      (2,'Keval','Ramkumar Kushwaha','Functional Management',FALSE),
+      (3,'Kenil Patel','Ramkumar Kushwaha','Production Management',FALSE),
+      (4,'Mudrakshi Bhandari','Ramkumar Kushwaha','Documentation',FALSE),
+      (5,'Divyakumari Patel','Ramkumar Kushwaha','Documentation',FALSE),
+      (6,'Shrikant Pandey','Keval',NULL,FALSE),
+      (7,'Ritesh Lomte','Keval',NULL,FALSE),
       (8,'Akshay Ghule','Shrikant Pandey',NULL,FALSE),
       (9,'Parthik Patel','Shrikant Pandey',NULL,FALSE),
       (10,'Aanchal','Akshay Ghule',NULL,FALSE),
       (11,'Sanjay Patel','Kenil Patel',NULL,FALSE),
-      (12,'Rupesh Bhinjade','Kenil Patel',NULL,FALSE)) AS x(ord, name, manager, designation, vh)
+      (12,'Rupesh Binjhade','Kenil Patel',NULL,FALSE)) AS x(ord, name, manager, designation, vh)
     ORDER BY ord
   LOOP
     SELECT id INTO v_id FROM public.app_users WHERE lower(full_name) = lower(r.name) LIMIT 1;
@@ -571,14 +570,14 @@ DO $$
 DECLARE c RECORD; v_parent INT; s TEXT; v_owner INT;
 BEGIN
   FOR c IN SELECT * FROM (VALUES
-    (1,'Research and Development','Keval Patel', ARRAY['Product development','Product testing','Product validation','Technical evaluation','Feasibility studies','New product development','Product improvements','Technical troubleshooting']),
-    (2,'Apps and Digital Solutions','Keval Patel', ARRAY['riDream Patients','riDream Doctors','riDream Technicians','riDream Expert','Cloud platform','Website development','Software development','SDK integration','Device connectivity','Software bug fixing','Cybersecurity activities','Software testing','Release management']),
-    (3,'Sales Activities','Keval Patel', ARRAY['Sales support','Product demonstrations','Product training','Technical queries','Sales-related requirements','Sales team coordination']),
-    (4,'Marketing Materials','Keval Patel', ARRAY['Brochures','Standees','Product catalogues','Presentations','Promotional videos','Product graphics','Marketing material revisions','Design coordination']),
-    (5,'Content Management','Keval Patel', ARRAY['Website content','Product descriptions','Technical content','Product specifications','FAQs','Training content','Educational content']),
-    (6,'Cross-functional Coordination','Keval Patel', ARRAY['Vendor coordination','Service team coordination','IT coordination','Marketing coordination','Regulatory coordination','Sales coordination','Production coordination','Other departmental coordination']),
+    (1,'Research and Development','Keval', ARRAY['Product development','Product testing','Product validation','Technical evaluation','Feasibility studies','New product development','Product improvements','Technical troubleshooting']),
+    (2,'Apps and Digital Solutions','Keval', ARRAY['riDream Patients','riDream Doctors','riDream Technicians','riDream Expert','Cloud platform','Website development','Software development','SDK integration','Device connectivity','Software bug fixing','Cybersecurity activities','Software testing','Release management']),
+    (3,'Sales Activities','Keval', ARRAY['Sales support','Product demonstrations','Product training','Technical queries','Sales-related requirements','Sales team coordination']),
+    (4,'Marketing Materials','Keval', ARRAY['Brochures','Standees','Product catalogues','Presentations','Promotional videos','Product graphics','Marketing material revisions','Design coordination']),
+    (5,'Content Management','Keval', ARRAY['Website content','Product descriptions','Technical content','Product specifications','FAQs','Training content','Educational content']),
+    (6,'Cross-functional Coordination','Keval', ARRAY['Vendor coordination','Service team coordination','IT coordination','Marketing coordination','Regulatory coordination','Sales coordination','Production coordination','Other departmental coordination']),
     (7,'Production Management','Kenil Patel', ARRAY['Production activities','Manufacturing activities','Assembly','Production planning','Material coordination','Production quality coordination','Production targets','Production issues','Process improvements','Production-related documentation coordination']),
-    (8,'Documentation Management','Ram Kushwaha', ARRAY['CE documentation','R&O activities','Individual product documentation','Product-wise production documentation','Technical documentation','Regulatory documentation','Audit-related documentation','Document preparation','Document revision','Document review','Document approval tracking'])
+    (8,'Documentation Management','Ramkumar Kushwaha', ARRAY['CE documentation','R&O activities','Individual product documentation','Product-wise production documentation','Technical documentation','Regulatory documentation','Audit-related documentation','Document preparation','Document revision','Document review','Document approval tracking'])
   ) AS x(ord, name, owner, subs) ORDER BY ord
   LOOP
     SELECT id INTO v_owner FROM public.app_users WHERE lower(full_name) = lower(c.owner) LIMIT 1;

@@ -400,7 +400,7 @@ async function start(){
   if(!session){me=null;buildNav();document.body.classList.add('out');$('#who').innerHTML='';renderAuth();return}
   document.body.classList.remove('out');$('#who').innerHTML=`<div class="wname">${esc(session.user.email)}</div><button id="signout">Sign out</button>`;
   if(recovery){renderRecovery();return}
-  if(!me){const {data,error}=await sb.rpc('my_profile');
+  if(!me){const {data,error}=await sb.rpc('portal_profile');
     if(error){view.innerHTML=`<div class="empty">Could not check your access: ${esc(error.message)}</div>`;return}
     me=data&&data[0]||null}
   if(!me){buildNav();document.body.classList.add('out');view.innerHTML=`<div class="auth card"><h2>Waiting for access</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but this email isn't on the service team list yet.</p><p class="sub" style="margin:0">Ask your admin to add this email under Employees, then refresh this page.</p></div>`;return}
