@@ -558,6 +558,22 @@ html[data-theme=dark] .tp-Rework-Required,html[data-theme=dark] .s-Open{backgrou
 html[data-theme=dark] .tp-Completed,html[data-theme=dark] .s-Resolved{background:rgba(124,196,94,.16);color:#a6e08c;border-color:rgba(124,196,94,.3)}
 html[data-theme=dark] .tp-Group{background:rgba(94,190,180,.15);color:#9be3da;border-color:rgba(94,190,180,.3)}
 html[data-theme=dark] .demobar{background:#13263a!important;color:#cfe0d0!important;border-color:var(--line)!important}
+
+/* simple task form */
+.tform{max-width:860px}
+.tseg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:rgba(42,86,161,.06);border:1px solid var(--line);margin-bottom:12px}
+.tseg button{display:flex;align-items:center;gap:6px;font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border:0;border-radius:9px;background:none;color:var(--mute);cursor:pointer}
+.tseg button svg{width:16px;height:16px}.tseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,40,61,.12)}
+.tbig{font-size:18px!important;font-weight:600;padding:14px 16px!important;min-height:54px}
+.linkbtn{background:none;border:0;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--b1);cursor:pointer}.linkbtn:hover{text-decoration:underline}
+.tsteps{margin-top:10px}.tsteps textarea{min-height:96px}
+.trow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:14px;margin-top:14px;align-items:end}
+.tfield{display:flex;flex-direction:column;gap:6px;min-width:0}.tlab{font-size:13px;font-weight:700;color:var(--mute)}
+.tmore{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.tmore summary{cursor:pointer;font-weight:600;color:var(--b1);font-size:14px}
+.tbtns{margin-top:16px;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:900px){.trow{grid-template-columns:1fr 1fr}.trow .tfield:first-child{grid-column:1/-1}}
+@media (max-width:560px){.trow{grid-template-columns:1fr}.tseg{display:flex}.tseg button{flex:1;justify-content:center;padding:8px 6px}.tbig{font-size:16px!important}}
+html[data-theme=dark] .tseg{background:#0f2131;border-color:var(--line)}html[data-theme=dark] .tseg button.on{background:#1e3a55;color:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -971,55 +987,51 @@ function blankTForm(done){return{done:!!done,kind:'Task',meet_date:todayIST(),me
 function renderTaskForm(done){if(!tasksReady)return taskNotReady();
   if(!tForm||tForm.done!==!!done)tForm=blankTForm(done);const f=tForm;const self=String(f.assigned_to)===String(me.id);
   const parents=tcats.filter(c=>!c.parent_id&&c.is_active),subcats=tcats.filter(c=>c.parent_id&&String(c.parent_id)===String(f.category_parent)&&c.is_active);
-  const K=f.done?'Task':f.kind,KINDS=[['Task','tasks','Task','One piece of work'],['Main task','list','Main task','Has several steps'],['Meeting','cal','Meeting','Date and time, reminded'],['Follow-up','bell','Follow-up','Reminds you until done']];
-  const PH={'Task':'e.g. Send BreathFlex brochure to the design team','Main task':'e.g. Prepare CE technical file for TriPAP','Meeting':'e.g. Meeting with VentMed about the Glydro manual','Follow-up':'e.g. Follow up with Apollo Hospital on the CPAP demo'};
-  const dd=(k,lab)=>`<button type="button" class="qd ${f.due_date===k?'on':''}" data-tquick="${k}">${lab}</button>`;
-  view.innerHTML=`<h1>${f.done?'Record completed work':'New task'}</h1><p class="sub">${f.done?'Work you have already finished. It goes to your reporting head for approval and counts as completed only after approval.':'Pick a type, write what it is, and choose when. Everything else is optional.'}</p>
-  <form id="ttform" class="card" novalidate>
-   ${f.done?'':`<div class="tkinds" role="radiogroup" aria-label="Type">${KINDS.map(([k,i,l,d])=>`<button type="button" role="radio" aria-checked="${K===k}" class="tkind ${K===k?'on':''}" data-tkind="${k}">${ic(i)}<b>${l}</b><span>${d}</span></button>`).join('')}</div>`}
-   <div style="margin-top:14px"><label class="req" for="tt-title">${K==='Meeting'?'Meeting with / about':K==='Follow-up'?'Follow up on':'What needs to be done?'}</label><input id="tt-title" data-tf="title" value="${esc(f.title)}" maxlength="200" placeholder="${PH[K]}" autocomplete="off"></div>
-   ${f.done?'':K==='Meeting'?`<div class="grid2" style="margin-top:12px"><div><label class="req">Date</label><input type="date" data-tf="meet_date" value="${esc(f.meet_date)}" min="${todayIST()}"></div><div><label class="req">Time</label><input type="time" data-tf="meet_time" value="${esc(f.meet_time)}"></div></div>
-      <p class="sub" style="margin:6px 0 0;font-size:13px">You'll be reminded that morning and about 30 minutes before.</p>`
-    :K==='Follow-up'?`<div class="grid3" style="margin-top:12px"><div><label class="req">First follow-up</label><input type="date" data-tf="fu_date" value="${esc(f.fu_date)}" min="${todayIST()}"></div><div><label>Time</label><input type="time" data-tf="fu_time" value="${esc(f.fu_time)}"></div>
-      <div><label>Repeat</label><select data-tf="repeat_days">${[['','Don’t repeat'],['1','Every day'],['2','Every 2 days'],['3','Every 3 days'],['7','Every week'],['14','Every 2 weeks'],['30','Every month']].map(([v,l])=>`<option value="${v}" ${String(f.repeat_days)===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
-      <p class="sub" style="margin:6px 0 0;font-size:13px">It keeps reminding you until you mark it done.</p>`
-    :`<div style="margin-top:12px"><label>Due date</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${dd(todayIST(),'Today')}${dd(addDays(todayIST(),1),'Tomorrow')}${dd(addDays(todayIST(),7),'In a week')}<input type="date" data-tf="due_date" value="${esc(f.due_date)}" min="${todayIST()}" style="flex:0 1 180px"></div></div>`}
-   ${K==='Main task'?`<div style="margin-top:12px"><label for="tt-steps">Steps <span class="sub" style="font-weight:400">· one per line, tick them off as you go</span></label><textarea id="tt-steps" data-tf="steps" placeholder="Collect test reports&#10;Write risk section&#10;Send for review" style="min-height:110px">${esc(f.steps)}</textarea></div>`:''}
-   ${f.multi&&!f.done?'':`<div style="margin-top:12px"><label>For</label><select data-tf="assigned_to" ${f.done?'disabled':''}>${assignable.map(a=>`<option value="${a.id}" ${String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me ('+esc(a.full_name)+')':esc(a.full_name)}${a.designation&&!a.is_self?' · '+esc(a.designation):''}</option>`).join('')}</select></div>`}
-   ${!f.done&&K==='Task'&&assignable.length>1?`<label class="gtoggle"><input type="checkbox" data-tf="multi" ${f.multi?'checked':''}> Give it to several people (group task)</label>
-   ${f.multi?`<div class="gpick"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="req" style="font-weight:700">Choose people <span class="sub" style="font-weight:400">· ${f.group.length} selected</span></span>
-     <span class="row" style="gap:6px"><button type="button" class="btn alt sm" data-tact="gall">Select all</button><button type="button" class="btn alt sm" data-tact="gnone">Clear</button></span></div>
-     <div class="gchips">${assignable.map(a=>`<label class="chip ${f.group.includes(String(a.id))?'on':''}"><input type="checkbox" data-tg="${a.id}" ${f.group.includes(String(a.id))?'checked':''}> ${a.is_self?'Me':esc(a.full_name)}</label>`).join('')}</div>
-     <p class="sub" style="margin:8px 0 0;font-size:13px">Each person gets their own copy to accept, update and submit.</p></div>`:''}`:''}
-   ${f.done?`<div style="margin-top:12px"><label>Description</label><textarea data-tf="description" placeholder="What was done and why">${esc(f.description)}</textarea></div>`:''}
-   ${f.done?`<div class="hint" style="margin-top:14px"><div class="grid2"><div><label class="req">Actual completion date</label><input type="date" data-tf="completion_date" value="${esc(f.completion_date)}" max="${todayIST()}"></div></div>
-     <div style="margin-top:10px"><label class="req">Work performed and remarks</label><textarea data-tf="completion_remarks">${esc(f.completion_remarks)}</textarea></div></div>`:''}
-   <details ${f.adv?'open':''} id="tadv" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;color:var(--b1)">More details (optional)</summary>
-    ${f.done?'':`<div style="margin-top:12px"><label>Notes</label><textarea data-tf="description" placeholder="Anything that helps: background, links, who to contact">${esc(f.description)}</textarea></div>`}
-    <div class="grid2" style="margin-top:12px">
-     <div><label>Priority</label><select data-tf="priority">${PRIOS.map(p=>`<option ${f.priority===p?'selected':''}>${p}</option>`).join('')}</select></div>
-     ${f.done||K==='Meeting'||K==='Follow-up'?'':`<div><label>Remind me on</label><div class="row" style="gap:6px"><input type="date" data-tf="remind_date" value="${esc(f.remind_date)}" min="${todayIST()}"><input type="time" data-tf="remind_time" value="${esc(f.remind_time)}" style="max-width:130px"></div></div>`}
-     <div><label>Functional category</label><select data-tf="category_parent"><option value="">None</option>${parents.map(c=>`<option value="${c.id}" ${String(f.category_parent)===String(c.id)?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
-     <div><label>Subcategory</label><select data-tf="category_id" ${subcats.length?'':'disabled'}><option value="">${subcats.length?'None':'Choose a category first'}</option>${subcats.map(c=>`<option value="${c.id}" ${String(f.category_id)===String(c.id)?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+  const K=f.done?'Task':f.kind==='Main task'?'Task':f.kind;
+  const PH={'Task':'What needs to be done?','Meeting':'Meeting with or about…','Follow-up':'Follow up with or on…'};
+  const chip=(attr,val,on,lab)=>`<button type="button" class="qd ${on?'on':''}" ${attr}="${val}" aria-pressed="${on}">${lab}</button>`;
+  const PRI=[['Medium','Normal'],['High','High'],['Critical','Urgent']];
+  view.innerHTML=`<h1>${f.done?'Record completed work':'New task'}</h1>${f.done?'<p class="sub">Work you have already finished. It goes to your reporting head for approval.</p>':''}
+  <form id="ttform" class="card tform" novalidate>
+   ${f.done?'':`<div class="tseg" role="radiogroup" aria-label="Type">${['Task','Meeting','Follow-up'].map(k=>`<button type="button" role="radio" aria-checked="${K===k}" class="${K===k?'on':''}" data-tkind="${k}">${k}</button>`).join('')}</div>`}
+   <input id="tt-title" class="tbig" data-tf="title" value="${esc(f.title)}" maxlength="200" placeholder="${f.done?'What did you finish?':PH[K]}" autocomplete="off" aria-label="Title">
+   ${!f.done&&K==='Task'?(f.showSteps||f.steps?`<div class="tsteps"><label for="tt-steps">Steps <span class="sub" style="font-weight:400">· one per line</span></label><textarea id="tt-steps" data-tf="steps" placeholder="Collect test reports&#10;Write risk section&#10;Send for review">${esc(f.steps)}</textarea></div>`:`<button type="button" class="linkbtn" data-tsteps="1">+ Add steps (for bigger work)</button>`):''}
+   <div class="trow">
+    <div class="tfield"><span class="tlab">When</span>${f.done?`<input type="date" data-tf="completion_date" value="${esc(f.completion_date)}" max="${todayIST()}">`
+     :K==='Meeting'?`<div class="row" style="gap:6px"><input type="date" data-tf="meet_date" value="${esc(f.meet_date)}" min="${todayIST()}"><input type="time" data-tf="meet_time" value="${esc(f.meet_time)}" style="max-width:130px"></div>`
+     :K==='Follow-up'?`<div class="row" style="gap:6px;flex-wrap:wrap"><input type="date" data-tf="fu_date" value="${esc(f.fu_date)}" min="${todayIST()}" style="flex:1 1 150px"><input type="time" data-tf="fu_time" value="${esc(f.fu_time)}" style="max-width:130px"><select data-tf="repeat_days" style="flex:1 1 150px" aria-label="Repeat">${[['','Once'],['1','Every day'],['2','Every 2 days'],['3','Every 3 days'],['7','Every week'],['14','Every 2 weeks'],['30','Every month']].map(([v,l])=>`<option value="${v}" ${String(f.repeat_days)===v?'selected':''}>${l}</option>`).join('')}</select></div>`
+     :`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${chip('data-tquick',todayIST(),f.due_date===todayIST(),'Today')}${chip('data-tquick',addDays(todayIST(),1),f.due_date===addDays(todayIST(),1),'Tomorrow')}<input type="date" data-tf="due_date" value="${esc(f.due_date)}" min="${todayIST()}" style="flex:1 1 150px" aria-label="Due date"></div>`}</div>
+    ${f.done?'':`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)}</option>`).join('')}${K==='Task'&&assignable.length>1?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
+    ${K==='Task'?`<div class="tfield"><span class="tlab">Priority</span><div class="row" style="gap:6px">${PRI.map(([v,l])=>chip('data-tprio',v,f.priority===v||(v==='Medium'&&f.priority==='Low'),l)).join('')}</div></div>`:''}
+   </div>
+   ${f.multi&&!f.done?`<div class="gpick"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="req" style="font-weight:700">Choose people <span class="sub" style="font-weight:400">· ${f.group.length} selected · each gets their own copy</span></span>
+     <span class="row" style="gap:6px"><button type="button" class="btn alt sm" data-tact="gall">All</button><button type="button" class="btn alt sm" data-tact="gnone">Clear</button></span></div>
+     <div class="gchips">${assignable.map(a=>`<label class="chip ${f.group.includes(String(a.id))?'on':''}"><input type="checkbox" data-tg="${a.id}" ${f.group.includes(String(a.id))?'checked':''}> ${a.is_self?'Me':esc(a.full_name)}</label>`).join('')}</div></div>`:''}
+   ${f.done?`<div style="margin-top:12px"><label class="req">What was done</label><textarea data-tf="completion_remarks" placeholder="Work performed, results, where the files are">${esc(f.completion_remarks)}</textarea></div>`:''}
+   <details ${f.adv?'open':''} id="tadv" class="tmore"><summary>Notes and more</summary>
+    <div style="margin-top:10px"><label>Notes</label><textarea data-tf="description" placeholder="Background, links, who to contact">${esc(f.description)}</textarea></div>
+    <div class="grid2" style="margin-top:10px">
+     ${f.done||K!=='Task'?'':`<div><label>Remind me</label><div class="row" style="gap:6px"><input type="date" data-tf="remind_date" value="${esc(f.remind_date)}" min="${todayIST()}"><input type="time" data-tf="remind_time" value="${esc(f.remind_time)}" style="max-width:120px"></div></div>`}
+     <div><label>Area</label><select data-tf="category_parent"><option value="">None</option>${parents.map(c=>`<option value="${c.id}" ${String(f.category_parent)===String(c.id)?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+     ${subcats.length?`<div><label>Sub-area</label><select data-tf="category_id"><option value="">None</option>${subcats.map(c=>`<option value="${c.id}" ${String(f.category_id)===String(c.id)?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}
      <div><label>Product</label><select data-tf="product_id"><option value="">None</option>${products.filter(p=>p.is_active).map(p=>`<option value="${p.id}" ${String(f.product_id)===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
-     <div><label>Related service ticket</label><select data-tf="related_ticket"><option value="">None</option>${tickets.filter(t=>!t.deleted).map(t=>`<option value="${esc(t.id)}" ${f.related_ticket===t.id?'selected':''}>${esc(t.id)} · ${esc(t.product)} ${esc(t.serial)}</option>`).join('')}</select></div>
-     ${f.done?'':`<div><label>Start date</label><input type="date" data-tf="start_date" value="${esc(f.start_date)}"></div>`}
+     <div><label>Service ticket</label><select data-tf="related_ticket"><option value="">None</option>${tickets.filter(t=>!t.deleted).map(t=>`<option value="${esc(t.id)}" ${f.related_ticket===t.id?'selected':''}>${esc(t.id)} · ${esc(t.product)}</option>`).join('')}</select></div>
     </div>
-    <div style="margin-top:12px"><label>Expected deliverables</label><textarea data-tf="deliverables">${esc(f.deliverables)}</textarea></div>
-    <div style="margin-top:12px"><label>Acceptance criteria</label><textarea data-tf="acceptance_criteria">${esc(f.acceptance_criteria)}</textarea></div>
-    ${isVH()&&!self?`<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400"><input type="checkbox" data-tf="vh_final_approval" style="width:auto;min-height:0" ${f.vh_final_approval?'checked':''}> I will approve the completion myself (default: the employee's reporting head)</label>`:''}
+    ${!f.done&&K==='Task'&&(!self||f.multi)?`<div style="margin-top:10px"><label>What you expect back</label><textarea data-tf="deliverables" placeholder="e.g. Final PDF in the shared folder, checked by QA">${esc(f.deliverables)}</textarea></div>`:''}
+    ${isVH()&&!self&&!f.done?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400"><input type="checkbox" data-tf="vh_final_approval" style="width:auto;min-height:0" ${f.vh_final_approval?'checked':''}> I will approve it myself</label>`:''}
    </details>
    ${f.err?`<div class="err" style="margin-top:12px">${esc(f.err)}</div>`:''}
-   <div class="row" style="margin-top:16px"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Record and submit for approval':f.multi?'Create group task'+(f.group.length?' for '+f.group.length+' people':''):K==='Meeting'?'Add meeting':K==='Follow-up'?'Add follow-up':K==='Main task'?'Create main task':'Create task'}</button>
-   ${!f.done&&self&&!f.multi&&K==='Task'?'<button type="button" class="btn alt" data-tact="todone">Already done? Record it</button>':''}
-   <a class="btn alt" href="#home">Cancel</a></div>
-  </form>`}
+   <div class="row tbtns"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Submit for approval':f.multi?'Create for '+(f.group.length||'several')+' people':K==='Meeting'?'Add meeting':K==='Follow-up'?'Add follow-up':'Add task'}</button>
+   <a class="btn alt" href="#home">Cancel</a>
+   ${!f.done&&self&&!f.multi&&K==='Task'?'<button type="button" class="linkbtn" data-tact="todone" style="margin-left:auto">Already done? Record it</button>':''}</div>
+  </form>`;
+  const ti=$('#tt-title');if(ti&&!f.title&&document.activeElement===document.body)ti.focus()}
 async function saveTask(){const f=tForm;f.err='';
-  if((f.title||'').trim().length<3){f.err='Enter a task title (at least 3 characters).';render();return}
-  if(f.done&&!f.completion_remarks.trim()){f.err='Describe the work performed.';render();return}
+  if((f.title||'').trim().length<3){f.err='Write what needs to be done (at least 3 characters).';render();const i=$('#tt-title');if(i)i.focus();return}
+  if(f.done&&!f.completion_remarks.trim()){f.err='Write what was done.';render();return}
   if(f.multi&&!f.done&&f.group.length<2){f.err='Choose at least two people for a group task.';render();return}
   busy=true;render();
-  const K=f.done?'Task':f.kind,iso=(d,t)=>d?new Date(d+'T'+(t||'09:00')+':00').toISOString():'';
+  const K=f.done?'Task':f.kind==='Main task'?(f.steps.trim()?'Main task':'Task'):(f.kind==='Task'&&f.steps.trim()?'Main task':f.kind),iso=(d,t)=>d?new Date(d+'T'+(t||'09:00')+':00').toISOString():'';
   if(K==='Meeting'&&(!f.meet_date||!f.meet_time)){busy=false;f.err='Choose the meeting date and time.';render();return}
   if(K==='Follow-up'&&!f.fu_date){busy=false;f.err='Choose when to follow up.';render();return}
   try{const J={title:f.title,assigned_to:f.done?me.id:f.assigned_to,priority:f.priority,due_date:f.done?'':f.due_date,description:f.description,
@@ -1156,7 +1168,9 @@ function reminderCard(t){const own=[t.assigned_to,t.created_by].includes(me.id),
   window.__remLoc=loc;
   return `<div class="card"><h2>${t.kind==='Meeting'?'Meeting and reminders':t.kind==='Follow-up'?'Follow-up':'Reminder'}</h2>${body}${doneBox}</div>`}
 document.addEventListener('click',async ev=>{const b=ev.target;
-  const k=b.closest('[data-tkind]');if(k&&tForm){ev.preventDefault();tForm.kind=k.dataset.tkind;if(tForm.kind!=='Task')tForm.multi=false;render();const i=$('#tt-title');if(i)i.focus();return}
+  const sp=b.closest('[data-tsteps]');if(sp&&tForm){ev.preventDefault();tForm.showSteps=true;render();const t=$('#tt-steps');if(t)t.focus();return}
+  const pr=b.closest('[data-tprio]');if(pr&&tForm){ev.preventDefault();tForm.priority=pr.dataset.tprio;render();return}
+  const k=b.closest('[data-tkind]');if(k&&tForm){ev.preventDefault();tForm.kind=k.dataset.tkind;if(tForm.kind!=='Task'){tForm.multi=false;if(String(tForm.assigned_to)==='__multi')tForm.assigned_to=String(me.id)}render();const i=$('#tt-title');if(i)i.focus();return}
   const qd=b.closest('[data-tquick]');if(qd&&tForm){ev.preventDefault();tForm.due_date=qd.dataset.tquick;render();return}
   const rm=b.closest('[data-chkrm]');if(rm){ev.preventDefault();const t=tasks.find(x=>x.id===Number(rm.dataset.tid));if(t)return chkCall(t,'checklist_remove',{p_item:Number(rm.dataset.chkrm)})}
   const re=b.closest('[data-remedit]');if(re){ev.preventDefault();const L=window.__remLoc;const [rd,rt]=L(re.dataset.ra),[md,mt]=L(re.dataset.ma);tShare['rem'+re.dataset.remedit]={rd,rt:rt||'09:00',md,mt,rp:re.dataset.rp||''};return render()}
@@ -1546,6 +1560,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
 document.addEventListener('change',ev=>{const el=ev.target;
   if(el.dataset.tg&&tForm){const id=el.dataset.tg;tForm.group=el.checked?[...new Set([...tForm.group,id])]:tForm.group.filter(x=>x!==id);pending=false;render();return}
   if(el.dataset.tf&&tForm){tForm[el.dataset.tf]=el.type==='checkbox'?el.checked:el.value;if(el.dataset.tf==='category_parent'){tForm.category_id=''}
+    if(el.dataset.tf==='assigned_to'){if(el.value==='__multi'){tForm.multi=true;tForm.assigned_to=String(me.id)}else tForm.multi=false}
     if(['category_parent','assigned_to','multi'].includes(el.dataset.tf)){tForm.adv=!!$('#tadv')&&$('#tadv').open;pending=false;render()}return}
   if(el.dataset.ef&&empEdit){empEdit[el.dataset.ef]=el.type==='checkbox'?el.checked:el.value;return}
   if(el.id==='tstat'){tFilter.status=el.value;render();return}if(el.id==='tprio'){tFilter.prio=el.value;render();return}});
