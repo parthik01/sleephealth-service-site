@@ -7,7 +7,7 @@ function createWindow() {
     height: 800,
     minWidth: 900,
     minHeight: 650,
-    title: "SleepHealth Service Desk",
+    title: "SleepHealth Portal",
     icon: path.join(__dirname, "SleepHealth_Logo_Color.png"),
     webPreferences: {
       contextIsolation: true,
