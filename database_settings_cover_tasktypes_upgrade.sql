@@ -9,3 +9,7 @@
 --        only the person can set their own away status; TRUNCATE revoked from website roles
 --   guide_save_reporting_line_only                   : guides only by the person, their managers, the VH or the
 --        person covering; title/steps required
+--   personal_reminders                               : Reminder type (always your own), note shown in the notification,
+--        one-time reminders close themselves, not counted in team statistics
+--   approval_fallback_when_reviewer_has_no_login     : when the reviewer has not signed in yet, the nearest manager
+--        who has is notified as well

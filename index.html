@@ -733,6 +733,8 @@ h2{font-weight:600;letter-spacing:-.01em}
 .bnav a.fab .ic{color:#fff!important}.bnav a.fab .ic svg{stroke:#fff}
 
 .bnav a.on::before,.bnav a::before{display:none!important}
+
+@media (max-width:600px){.tabs2{flex-wrap:wrap;overflow:visible!important;height:auto;row-gap:4px}.tabs2 a{flex:0 0 auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1230,6 +1232,7 @@ function renderTaskList(kind){if(!tasksReady)return taskNotReady();
 
 /* --- Create task --- */
 function blankTForm(done){return{done:!!done,kind:'Task',meet_date:todayIST(),meet_time:'10:00',fu_date:todayIST(),fu_time:'10:00',repeat_days:'',remind_date:'',remind_time:'09:00',steps:'',title:'',assigned_to:String(me.id),priority:'Medium',due_date:'',description:'',adv:false,category_parent:'',category_id:'',product_id:'',related_ticket:'',start_date:'',deliverables:'',acceptance_criteria:'',vh_final_approval:false,completion_date:todayIST(),completion_remarks:'',multi:false,group:[],err:''}}
+const noLogin=id=>{const e=emps.find(x=>x.id===id);return !!e&&!e.auth_user_id};
 function renderTaskForm(done){if(!tasksReady)return taskNotReady();
   if(!tForm||tForm.done!==!!done)tForm=blankTForm(done);const f=tForm;const self=String(f.assigned_to)===String(me.id);
   const parents=tcats.filter(c=>!c.parent_id&&c.is_active),subcats=tcats.filter(c=>c.parent_id&&String(c.parent_id)===String(f.category_parent)&&c.is_active);
@@ -1247,12 +1250,13 @@ function renderTaskForm(done){if(!tasksReady)return taskNotReady();
      :K==='Meeting'?`<div class="row" style="gap:6px"><input type="date" data-tf="meet_date" value="${esc(f.meet_date)}" min="${todayIST()}"><input type="time" data-tf="meet_time" value="${esc(f.meet_time)}" style="min-width:140px;max-width:160px"></div>`
      :K==='Follow-up'||K==='Reminder'?`<div class="row" style="gap:6px;flex-wrap:wrap"><input type="date" data-tf="fu_date" value="${esc(f.fu_date)}" min="${todayIST()}" style="flex:1 1 150px"><input type="time" data-tf="fu_time" value="${esc(f.fu_time)}" style="min-width:140px;max-width:160px"><select data-tf="repeat_days" style="flex:1 1 150px" aria-label="Repeat">${[['','Once'],['1','Every day'],['2','Every 2 days'],['3','Every 3 days'],['7','Every week'],['14','Every 2 weeks'],['30','Every month']].map(([v,l])=>`<option value="${v}" ${String(f.repeat_days)===v?'selected':''}>${l}</option>`).join('')}</select></div>`
      :`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${chip('data-tquick',todayIST(),f.due_date===todayIST(),'Today')}${chip('data-tquick',addDays(todayIST(),1),f.due_date===addDays(todayIST(),1),'Tomorrow')}<input type="date" data-tf="due_date" value="${esc(f.due_date)}" min="${todayIST()}" style="flex:1 1 150px" aria-label="Due date"></div>`}</div>
-    ${f.done||K==='Reminder'?'':`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)}</option>`).join('')}${K==='Task'&&assignable.length>1?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
+    ${f.done||K==='Reminder'?'':`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)+(noLogin(a.id)?' (not signed in yet)':'')}</option>`).join('')}${K==='Task'&&assignable.length>1?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
     ${K==='Task'?`<div class="tfield"><span class="tlab">Priority</span><div class="row" style="gap:6px">${PRI.map(([v,l])=>chip('data-tprio',v,f.priority===v||(v==='Medium'&&f.priority==='Low'),l)).join('')}</div></div>`:''}
    </div>
+   ${!f.done&&!f.multi&&!self&&noLogin(Number(f.assigned_to))?`<div class="hint" style="margin-top:12px">${esc(empName(Number(f.assigned_to)))} has not signed in to the portal yet, so they will not see this task until they do. Ask them to sign in with their work email.</div>`:''}
    ${f.multi&&!f.done?`<div class="gpick"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="req" style="font-weight:700">Choose people <span class="sub" style="font-weight:400">· ${f.group.length} selected · each gets their own copy</span></span>
      <span class="row" style="gap:6px"><button type="button" class="btn alt sm" data-tact="gall">All</button><button type="button" class="btn alt sm" data-tact="gnone">Clear</button></span></div>
-     <div class="gchips">${assignable.map(a=>`<label class="chip ${f.group.includes(String(a.id))?'on':''}"><input type="checkbox" data-tg="${a.id}" ${f.group.includes(String(a.id))?'checked':''}> ${a.is_self?'Me':esc(a.full_name)}</label>`).join('')}</div></div>`:''}
+     <div class="gchips">${assignable.map(a=>`<label class="chip ${f.group.includes(String(a.id))?'on':''}"><input type="checkbox" data-tg="${a.id}" ${f.group.includes(String(a.id))?'checked':''}> ${a.is_self?'Me':esc(a.full_name)}${noLogin(a.id)?' <span class="sub" style="margin:0;font-size:11.5px">· not signed in</span>':''}</label>`).join('')}</div></div>`:''}
    ${f.done?`<div style="margin-top:12px"><label class="req">What was done</label><textarea data-tf="completion_remarks" placeholder="Work performed, results, where the files are">${esc(f.completion_remarks)}</textarea></div>`:''}
    ${K==='Reminder'?`<div style="margin-top:14px"><label for="tt-note">What to do <span class="sub" style="font-weight:400">· shown in the notification</span></label><textarea id="tt-note" data-tf="description" maxlength="500" placeholder="e.g. Ask for the purchase order and the delivery date" style="min-height:80px">${esc(f.description)}</textarea></div>`:''}
    <details ${f.adv?'open':''} id="tadv" class="tmore" ${K==='Reminder'?'hidden':''}><summary>Notes and more</summary>
@@ -2015,6 +2019,13 @@ return {onRoute,reload:()=>{loadedAt=0}};
 
 })();
 
+
+/* give every form field an accessible name (screen readers, voice control) */
+(function(){let q=0;const name=()=>{q=0;document.querySelectorAll('#view input:not([type=hidden]),#view select,#view textarea').forEach(el=>{
+  if(el.getAttribute('aria-label')||(el.labels&&el.labels.length)||el.closest('label'))return;
+  let t='';let p=el.parentElement;for(let i=0;i<3&&p&&!t;i++,p=p.parentElement){const l=p.querySelector(':scope > label, :scope > .tlab');if(l)t=l.textContent.trim()}
+  t=t||el.placeholder||(el.tagName==='SELECT'&&el.options[0]?el.options[0].text:'')||el.name||'';if(t)el.setAttribute('aria-label',t.replace(/\s*\*$/,'').slice(0,80))})};
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(name)}).observe(document.getElementById('view'),{childList:true,subtree:true})})();
 </script>
 </body>
 </html>
