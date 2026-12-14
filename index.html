@@ -727,6 +727,12 @@ h2{font-weight:600;letter-spacing:-.01em}
 @container (min-width:900px){.stats.kpis[style*='--k:5']{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 @container (min-width:1330px){.stats.kpis[style*='--k:7']{grid-template-columns:repeat(7,minmax(0,1fr))!important}}
 @media (max-width:600px){.stats.tstats.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tseg button{white-space:nowrap}
+@media (max-width:560px){.tseg{gap:2px;padding:3px}.tseg button{font-size:13px;padding:8px 4px}}
+.bnav a.fab .ic{color:#fff!important}.bnav a.fab .ic svg{stroke:#fff}
+
+.bnav a.on::before,.bnav a::before{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1127,7 +1133,7 @@ const isOverdue=t=>t.current_due&&t.current_due<todayIST()&&T_OPEN.includes(t.st
 const dueSoon=t=>t.current_due&&!isOverdue(t)&&T_OPEN.includes(t.status)&&t.current_due<=addDays(todayIST(),2);
 const tPill=s=>`<span class="pill tp-${String(s).replace(/\s+/g,'-')}">${esc(s)}</span>`;
 const prPill=p=>`<span class="pill pr-${esc(p)}">${esc(p)}</span>`;
-const KIND_PILL={'Main task':'tp-Group','Meeting':'tp-Pending-Approval','Follow-up':'tp-Awaiting-Acceptance'};
+const KIND_PILL={'Main task':'tp-Group','Meeting':'tp-Pending-Approval','Follow-up':'tp-Awaiting-Acceptance','Reminder':'tp-In-Progress'};
 const fmtTime=d=>d?new Date(d).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
 const fmtWhen=d=>d?new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
 function flags(t){return `${t.kind&&t.kind!=='Task'?`<span class="pill ${KIND_PILL[t.kind]}">${esc(t.kind)}${t.kind==='Meeting'&&t.meeting_at?' · '+esc(fmtWhen(t.meeting_at)):''}</span>`:''}${t.group_no?'<span class="pill tp-Group">Group</span>':''}${isOverdue(t)?'<span class="pill flag-od">Overdue</span>':''}${dueSoon(t)?'<span class="pill flag-ds">Due soon</span>':''}${t.concern_open?'<span class="pill flag-cn">Concern</span>':''}`}
@@ -1228,27 +1234,28 @@ function renderTaskForm(done){if(!tasksReady)return taskNotReady();
   if(!tForm||tForm.done!==!!done)tForm=blankTForm(done);const f=tForm;const self=String(f.assigned_to)===String(me.id);
   const parents=tcats.filter(c=>!c.parent_id&&c.is_active),subcats=tcats.filter(c=>c.parent_id&&String(c.parent_id)===String(f.category_parent)&&c.is_active);
   const K=f.done?'Task':f.kind==='Main task'?'Task':f.kind;
-  const PH={'Task':'What needs to be done?','Meeting':'Meeting with or about…','Follow-up':'Follow up with or on…'};
+  const PH={'Task':'What needs to be done?','Meeting':'Meeting with or about…','Follow-up':'Follow up with or on…','Reminder':'Remind me about…'};
   const chip=(attr,val,on,lab)=>`<button type="button" class="qd ${on?'on':''}" ${attr}="${val}" aria-pressed="${on}">${lab}</button>`;
   const PRI=[['Medium','Normal'],['High','High'],['Critical','Urgent']];
   view.innerHTML=`<h1>${f.done?'Record completed work':'New task'}</h1>${f.done?'<p class="sub">Work you have already finished. It goes to your reporting head for approval.</p>':''}
   <form id="ttform" class="card tform" novalidate>
-   ${f.done?'':`<div class="tseg" role="radiogroup" aria-label="Type">${['Task','Meeting','Follow-up'].map(k=>`<button type="button" role="radio" aria-checked="${K===k}" class="${K===k?'on':''}" data-tkind="${k}">${k}</button>`).join('')}</div>`}
+   ${f.done?'':`<div class="tseg" role="radiogroup" aria-label="Type">${['Task','Meeting','Follow-up','Reminder'].map(k=>`<button type="button" role="radio" aria-checked="${K===k}" class="${K===k?'on':''}" data-tkind="${k}">${k}</button>`).join('')}</div>`}
    <input id="tt-title" class="tbig" data-tf="title" value="${esc(f.title)}" maxlength="200" placeholder="${f.done?'What did you finish?':PH[K]}" autocomplete="off" aria-label="Title">
    ${!f.done&&K==='Task'?(f.showSteps||f.steps?`<div class="tsteps"><label for="tt-steps">Steps <span class="sub" style="font-weight:400">· one per line</span></label><textarea id="tt-steps" data-tf="steps" placeholder="Collect test reports&#10;Write risk section&#10;Send for review">${esc(f.steps)}</textarea></div>`:`<button type="button" class="linkbtn" data-tsteps="1">+ Add steps (for bigger work)</button>`):''}
    <div class="trow">
     <div class="tfield"><span class="tlab">When</span>${f.done?`<input type="date" data-tf="completion_date" value="${esc(f.completion_date)}" max="${todayIST()}">`
-     :K==='Meeting'?`<div class="row" style="gap:6px"><input type="date" data-tf="meet_date" value="${esc(f.meet_date)}" min="${todayIST()}"><input type="time" data-tf="meet_time" value="${esc(f.meet_time)}" style="max-width:130px"></div>`
-     :K==='Follow-up'?`<div class="row" style="gap:6px;flex-wrap:wrap"><input type="date" data-tf="fu_date" value="${esc(f.fu_date)}" min="${todayIST()}" style="flex:1 1 150px"><input type="time" data-tf="fu_time" value="${esc(f.fu_time)}" style="max-width:130px"><select data-tf="repeat_days" style="flex:1 1 150px" aria-label="Repeat">${[['','Once'],['1','Every day'],['2','Every 2 days'],['3','Every 3 days'],['7','Every week'],['14','Every 2 weeks'],['30','Every month']].map(([v,l])=>`<option value="${v}" ${String(f.repeat_days)===v?'selected':''}>${l}</option>`).join('')}</select></div>`
+     :K==='Meeting'?`<div class="row" style="gap:6px"><input type="date" data-tf="meet_date" value="${esc(f.meet_date)}" min="${todayIST()}"><input type="time" data-tf="meet_time" value="${esc(f.meet_time)}" style="min-width:140px;max-width:160px"></div>`
+     :K==='Follow-up'||K==='Reminder'?`<div class="row" style="gap:6px;flex-wrap:wrap"><input type="date" data-tf="fu_date" value="${esc(f.fu_date)}" min="${todayIST()}" style="flex:1 1 150px"><input type="time" data-tf="fu_time" value="${esc(f.fu_time)}" style="min-width:140px;max-width:160px"><select data-tf="repeat_days" style="flex:1 1 150px" aria-label="Repeat">${[['','Once'],['1','Every day'],['2','Every 2 days'],['3','Every 3 days'],['7','Every week'],['14','Every 2 weeks'],['30','Every month']].map(([v,l])=>`<option value="${v}" ${String(f.repeat_days)===v?'selected':''}>${l}</option>`).join('')}</select></div>`
      :`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${chip('data-tquick',todayIST(),f.due_date===todayIST(),'Today')}${chip('data-tquick',addDays(todayIST(),1),f.due_date===addDays(todayIST(),1),'Tomorrow')}<input type="date" data-tf="due_date" value="${esc(f.due_date)}" min="${todayIST()}" style="flex:1 1 150px" aria-label="Due date"></div>`}</div>
-    ${f.done?'':`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)}</option>`).join('')}${K==='Task'&&assignable.length>1?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
+    ${f.done||K==='Reminder'?'':`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)}</option>`).join('')}${K==='Task'&&assignable.length>1?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
     ${K==='Task'?`<div class="tfield"><span class="tlab">Priority</span><div class="row" style="gap:6px">${PRI.map(([v,l])=>chip('data-tprio',v,f.priority===v||(v==='Medium'&&f.priority==='Low'),l)).join('')}</div></div>`:''}
    </div>
    ${f.multi&&!f.done?`<div class="gpick"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="req" style="font-weight:700">Choose people <span class="sub" style="font-weight:400">· ${f.group.length} selected · each gets their own copy</span></span>
      <span class="row" style="gap:6px"><button type="button" class="btn alt sm" data-tact="gall">All</button><button type="button" class="btn alt sm" data-tact="gnone">Clear</button></span></div>
      <div class="gchips">${assignable.map(a=>`<label class="chip ${f.group.includes(String(a.id))?'on':''}"><input type="checkbox" data-tg="${a.id}" ${f.group.includes(String(a.id))?'checked':''}> ${a.is_self?'Me':esc(a.full_name)}</label>`).join('')}</div></div>`:''}
    ${f.done?`<div style="margin-top:12px"><label class="req">What was done</label><textarea data-tf="completion_remarks" placeholder="Work performed, results, where the files are">${esc(f.completion_remarks)}</textarea></div>`:''}
-   <details ${f.adv?'open':''} id="tadv" class="tmore"><summary>Notes and more</summary>
+   ${K==='Reminder'?`<div style="margin-top:14px"><label for="tt-note">What to do <span class="sub" style="font-weight:400">· shown in the notification</span></label><textarea id="tt-note" data-tf="description" maxlength="500" placeholder="e.g. Ask for the purchase order and the delivery date" style="min-height:80px">${esc(f.description)}</textarea></div>`:''}
+   <details ${f.adv?'open':''} id="tadv" class="tmore" ${K==='Reminder'?'hidden':''}><summary>Notes and more</summary>
     <div style="margin-top:10px"><label>Notes</label><textarea data-tf="description" placeholder="Background, links, who to contact">${esc(f.description)}</textarea></div>
     <div class="grid2" style="margin-top:10px">
      ${f.done||K!=='Task'?'':`<div><label>Remind me</label><div class="row" style="gap:6px"><input type="date" data-tf="remind_date" value="${esc(f.remind_date)}" min="${todayIST()}"><input type="time" data-tf="remind_time" value="${esc(f.remind_time)}" style="max-width:120px"></div></div>`}
@@ -1261,7 +1268,7 @@ function renderTaskForm(done){if(!tasksReady)return taskNotReady();
     ${isVH()&&!self&&!f.done?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400"><input type="checkbox" data-tf="vh_final_approval" style="width:auto;min-height:0" ${f.vh_final_approval?'checked':''}> I will approve it myself</label>`:''}
    </details>
    ${f.err?`<div class="err" style="margin-top:12px">${esc(f.err)}</div>`:''}
-   <div class="row tbtns"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Submit for approval':f.multi?'Create for '+(f.group.length||'several')+' people':K==='Meeting'?'Add meeting':K==='Follow-up'?'Add follow-up':'Add task'}</button>
+   <div class="row tbtns"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Submit for approval':f.multi?'Create for '+(f.group.length||'several')+' people':K==='Meeting'?'Add meeting':K==='Follow-up'?'Add follow-up':K==='Reminder'?'Set reminder':'Add task'}</button>
    <a class="btn alt" href="#home">Cancel</a>
    ${!f.done&&self&&!f.multi&&K==='Task'?'<button type="button" class="linkbtn" data-tact="todone" style="margin-left:auto">Already done? Record it</button>':''}</div>
   </form>`;
@@ -1274,13 +1281,15 @@ async function saveTask(){const f=tForm;f.err='';
   const K=f.done?'Task':f.kind==='Main task'?(f.steps.trim()?'Main task':'Task'):(f.kind==='Task'&&f.steps.trim()?'Main task':f.kind),iso=(d,t)=>d?new Date(d+'T'+(t||'09:00')+':00').toISOString():'';
   if(K==='Meeting'&&(!f.meet_date||!f.meet_time)){busy=false;f.err='Choose the meeting date and time.';render();return}
   if(K==='Follow-up'&&!f.fu_date){busy=false;f.err='Choose when to follow up.';render();return}
-  try{const J={title:f.title,assigned_to:f.done?me.id:f.assigned_to,priority:f.priority,due_date:f.done?'':f.due_date,description:f.description,
+  if(K==='Reminder'&&(!f.fu_date||!f.fu_time)){busy=false;f.err='Choose the date and time for the reminder.';render();return}
+  if(K==='Reminder'&&new Date(f.fu_date+'T'+f.fu_time+':00')<new Date()){busy=false;f.err='That time has already passed. Choose a later time.';render();return}
+  try{const J={title:f.title,assigned_to:f.done||K==='Reminder'?me.id:f.assigned_to,priority:f.priority,due_date:f.done?'':f.due_date,description:f.description,
       category_id:f.category_id||f.category_parent,product_id:f.product_id,related_ticket:f.related_ticket,start_date:f.done?'':f.start_date,deliverables:f.deliverables,
       acceptance_criteria:f.acceptance_criteria,vh_final_approval:f.vh_final_approval,completed:f.done,completion_date:f.completion_date,completion_remarks:f.completion_remarks};
     let no;if(f.multi&&!f.done){delete J.assigned_to;delete J.completed;const rows=await q(sb.rpc('task_create_group',{j:J,p_assignees:f.group.map(Number)}));no=rows[0].task_no}
     else if(f.done)no=await q(sb.rpc('task_create',{j:J}));
-    else{Object.assign(J,{kind:K,meeting_at:K==='Meeting'?iso(f.meet_date,f.meet_time):'',remind_at:K==='Follow-up'?iso(f.fu_date,f.fu_time):(f.remind_date?iso(f.remind_date,f.remind_time):''),
-      repeat_days:K==='Follow-up'?f.repeat_days:'',checklist:K==='Main task'?f.steps.split('\n').map(x=>x.trim()).filter(Boolean):[]});no=await q(sb.rpc('task_quick_create',{j:J}))}
+    else{Object.assign(J,{kind:K,meeting_at:K==='Meeting'?iso(f.meet_date,f.meet_time):'',remind_at:K==='Follow-up'||K==='Reminder'?iso(f.fu_date,f.fu_time):(f.remind_date?iso(f.remind_date,f.remind_time):''),
+      repeat_days:K==='Follow-up'||K==='Reminder'?f.repeat_days:'',checklist:K==='Main task'?f.steps.split('\n').map(x=>x.trim()).filter(Boolean):[]});no=await q(sb.rpc('task_quick_create',{j:J}))}
     await loadTaskData();tForm=null;busy=false;location.hash='#task-'+no}
   catch(e){busy=false;f.err=e.message||'Could not save';render()}}
 
@@ -1300,7 +1309,7 @@ const SHARE_OPEN=['Awaiting Acceptance','Accepted','In Progress','Blocked','On H
 const shareEligible=t=>[t.assigned_to,...subsOf(t.assigned_to)].filter(id=>{const e=emps.find(x=>x.id===id);return e&&e.is_active});
 const shareNow=t=>(t.shares||[]).length?[...t.shares].sort((a,b)=>b.pct-a.pct).map(s=>({user_id:s.user_id,pct:s.pct})):[{user_id:t.assigned_to,pct:100}];
 const shareText=p=>p.map(x=>`${empName(x.user_id)} ${x.pct}%`).join(', ');
-function shareCard(t){const S=[...(t.shares||[])].sort((a,b)=>b.pct-a.pct),owner=t.assigned_to===me.id,auth=false;
+function shareCard(t){if(t.kind==='Reminder')return '';const S=[...(t.shares||[])].sort((a,b)=>b.pct-a.pct),owner=t.assigned_to===me.id,auth=false;
   const team=subsOf(t.assigned_to).includes(me.id),open=SHARE_OPEN.includes(t.status),mineS=myShare(t),ed=tShare[t.id];
   const R=Array.isArray(tReq[t.id])?tReq[t.id]:[],pend=R.filter(r=>r.status==='Pending'),past=R.filter(r=>r.status!=='Pending').slice(0,4);
   if(!S.length&&!pend.length&&!past.length&&!((owner||auth)&&open)&&!(team&&open))return '';
@@ -1395,7 +1404,7 @@ function checklistCard(t){const C=Array.isArray(tChk[t.id])?tChk[t.id]:null;if(!
    ${can&&open?`<form class="row chkadd" data-tid="${t.id}" style="gap:8px;margin-top:10px"><input placeholder="Add a step" maxlength="300" aria-label="New step" style="flex:1"><button class="btn alt sm">Add</button></form>`:''}</div>`}
 function reminderCard(t){const own=[t.assigned_to,t.created_by].includes(me.id),open=T_OPEN.includes(t.status);if(!own||!open)return '';
   const r=tShare['rem'+t.id];const loc=d=>{if(!d)return['',''];const x=new Date(d);const p=n=>String(n).padStart(2,'0');return[`${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`,`${p(x.getHours())}:${p(x.getMinutes())}`]};
-  const selfDone=t.assigned_to===me.id&&t.is_self_created&&['Meeting','Follow-up'].includes(t.kind)&&['Accepted','In Progress','Blocked','On Hold','Rework Required'].includes(t.status);
+  const selfDone=t.assigned_to===me.id&&t.is_self_created&&['Meeting','Follow-up','Reminder'].includes(t.kind)&&['Accepted','In Progress','Blocked','On Hold','Rework Required'].includes(t.status);
   let body;
   if(r){body=`${t.kind==='Meeting'?`<div class="grid2"><div><label>Meeting date</label><input type="date" data-rem="md" value="${esc(r.md)}"></div><div><label>Time</label><input type="time" data-rem="mt" value="${esc(r.mt)}"></div></div>`:''}
     <div class="grid2" style="margin-top:8px"><div><label>${t.kind==='Meeting'?'Extra reminder':'Remind me on'}</label><div class="row" style="gap:6px"><input type="date" data-rem="rd" value="${esc(r.rd)}"><input type="time" data-rem="rt" value="${esc(r.rt)}" style="max-width:130px"></div></div>
@@ -1403,15 +1412,15 @@ function reminderCard(t){const own=[t.assigned_to,t.created_by].includes(me.id),
     <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-remsave="${t.id}" ${busy?'disabled':''}>Save</button><button class="btn alt sm" data-remcancel="${t.id}">Cancel</button>${t.remind_at?`<button class="btn alt sm" data-remclear="${t.id}">Turn off reminder</button>`:''}</div>${r.err?`<p class="err" style="margin:8px 0 0">${esc(r.err)}</p>`:''}`}
   else body=`<p style="margin:0">${t.kind==='Meeting'&&t.meeting_at?`Meeting <b>${esc(fmtWhen(t.meeting_at))}</b>. Reminded that morning and 30 minutes before.<br>`:''}${t.remind_at?`Next reminder <b>${esc(fmtWhen(t.remind_at))}</b>${t.repeat_days?`, then every ${t.repeat_days} day${t.repeat_days>1?'s':''} until done`:''}.`:t.kind==='Meeting'?'':'No reminder set.'}</p>
     <div class="row" style="gap:8px;margin-top:10px"><button class="btn alt sm" data-remedit="${t.id}" data-ra="${esc(t.remind_at||'')}" data-ma="${esc(t.meeting_at||'')}" data-rp="${t.repeat_days||''}">${t.remind_at||t.kind==='Meeting'?'Change':'Set a reminder'}</button></div>`;
-  const doneBox=selfDone?`<div class="smy"><label for="md-${t.id}">${t.kind==='Meeting'?'Meeting over? Note what was decided':'Followed up? Note the outcome'}</label><textarea id="md-${t.id}" data-mdone="${t.id}" placeholder="Optional" style="min-height:50px">${esc((tShare['md'+t.id]||{}).v||'')}</textarea>
-    <button class="btn sm" style="margin-top:8px" data-mdbtn="${t.id}" ${busy?'disabled':''}>${t.kind==='Meeting'?'Mark meeting done':'Mark follow-up done'}</button></div>`:'';
+  const doneBox=selfDone?`<div class="smy"><label for="md-${t.id}">${t.kind==='Meeting'?'Meeting over? Note what was decided':t.kind==='Reminder'?'Done? Add a note (optional)':'Followed up? Note the outcome'}</label><textarea id="md-${t.id}" data-mdone="${t.id}" placeholder="Optional" style="min-height:50px">${esc((tShare['md'+t.id]||{}).v||'')}</textarea>
+    <button class="btn sm" style="margin-top:8px" data-mdbtn="${t.id}" ${busy?'disabled':''}>${t.kind==='Meeting'?'Mark meeting done':t.kind==='Reminder'?'Mark done, stop reminding':'Mark follow-up done'}</button></div>`:'';
   window.__remLoc=loc;
   return `<div class="card"><h2>${t.kind==='Meeting'?'Meeting and reminders':t.kind==='Follow-up'?'Follow-up':'Reminder'}</h2>${body}${doneBox}</div>`}
 document.addEventListener('click',async ev=>{const b=ev.target;
   const ks=b.closest('[data-tstat]');if(ks){tFilter.status=ks.dataset.tstat}
   const sp=b.closest('[data-tsteps]');if(sp&&tForm){ev.preventDefault();tForm.showSteps=true;render();const t=$('#tt-steps');if(t)t.focus();return}
   const pr=b.closest('[data-tprio]');if(pr&&tForm){ev.preventDefault();tForm.priority=pr.dataset.tprio;render();return}
-  const k=b.closest('[data-tkind]');if(k&&tForm){ev.preventDefault();tForm.kind=k.dataset.tkind;if(tForm.kind!=='Task'){tForm.multi=false;if(String(tForm.assigned_to)==='__multi')tForm.assigned_to=String(me.id)}render();const i=$('#tt-title');if(i)i.focus();return}
+  const k=b.closest('[data-tkind]');if(k&&tForm){ev.preventDefault();tForm.kind=k.dataset.tkind;if(tForm.kind==='Reminder'&&new Date(tForm.fu_date+'T'+tForm.fu_time+':00')<new Date()){const n=new Date();n.setMinutes(0,0,0);n.setHours(n.getHours()+1);if(n.getHours()>=23||n.getHours()<7){tForm.fu_date=addDays(todayIST(),1);tForm.fu_time='09:00'}else{tForm.fu_date=todayIST();tForm.fu_time=String(n.getHours()).padStart(2,'0')+':00'}}if(tForm.kind!=='Task'){tForm.multi=false;if(String(tForm.assigned_to)==='__multi')tForm.assigned_to=String(me.id)}render();const i=$('#tt-title');if(i)i.focus();return}
   const qd=b.closest('[data-tquick]');if(qd&&tForm){ev.preventDefault();tForm.due_date=qd.dataset.tquick;render();return}
   const rm=b.closest('[data-chkrm]');if(rm){ev.preventDefault();const t=tasks.find(x=>x.id===Number(rm.dataset.tid));if(t)return chkCall(t,'checklist_remove',{p_item:Number(rm.dataset.chkrm)})}
   const re=b.closest('[data-remedit]');if(re){ev.preventDefault();const L=window.__remLoc;const [rd,rt]=L(re.dataset.ra),[md,mt]=L(re.dataset.ma);tShare['rem'+re.dataset.remedit]={rd,rt:rt||'09:00',md,mt,rp:re.dataset.rp||''};return render()}
@@ -1647,7 +1656,7 @@ function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks
     <button class="btn alt sm" style="margin-top:8px" data-tact="comment" data-id="${t.id}">Post comment</button></div>
   </div><div>
    ${reminderCard(t)}
-   ${canGuide(t.assigned_to)?`<div class="card"><h2>Help others cover this</h2><p class="sub" style="margin:0 0 8px">Turn this task into a how-to guide in the Cover guide, so someone can do it when ${t.assigned_to===me.id?'you are':esc(empName(t.assigned_to))+' is'} away.</p><button class="btn alt sm" data-fromtask="${t.id}">Write a how-to guide</button></div>`:''}
+   ${canGuide(t.assigned_to)&&t.kind!=='Reminder'?`<div class="card"><h2>Help others cover this</h2><p class="sub" style="margin:0 0 8px">Turn this task into a how-to guide in the Cover guide, so someone can do it when ${t.assigned_to===me.id?'you are':esc(empName(t.assigned_to))+' is'} away.</p><button class="btn alt sm" data-fromtask="${t.id}">Write a how-to guide</button></div>`:''}
    ${taskActions(t,d)}
    <div class="card"><h2>Activity history</h2>${H?`<ul class="hist">${[...H].reverse().map(h=>`<li><b>${esc(h.action)}</b>${h.new_status&&h.new_status!==h.old_status?' → '+tPill(h.new_status):''}${h.new_progress!==null&&h.new_progress!==h.old_progress?` <span class="sub" style="font-size:12.5px">${h.old_progress??0}% → ${h.new_progress}%</span>`:''}${h.remarks?`<div style="font-size:13.5px;margin-top:2px">${esc(h.remarks)}</div>`:''}<div class="when">${esc((h.app_users&&h.app_users.full_name)||'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>`:'<p class="sub">Loading…</p>'}</div>
   </div></div>`}
