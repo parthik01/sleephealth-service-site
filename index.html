@@ -734,6 +734,11 @@ h2{font-weight:600;letter-spacing:-.01em}
 .bnav a.on::before,.bnav a::before{display:none!important}
 
 @media (max-width:600px){.tabs2{flex-wrap:wrap;overflow:visible!important;height:auto;row-gap:4px}.tabs2 a{flex:0 0 auto}}
+
+.tp-Rejected{background:#fdecea;color:#b3261e;border-color:#f6c9c4}
+html[data-theme=dark] .tp-Rejected{background:rgba(255,120,110,.15);color:#ffaaa2;border-color:rgba(255,120,110,.3)}
+.rejbox summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card.rejected{border-left:4px solid #d0473c}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -939,7 +944,7 @@ setInterval(async()=>{if(document.visibilityState==='visible'&&me&&loaded&&!busy
 
 
 /* ---------- Sections and navigation ---------- */
-const IC={list:'<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6l1 1 2-2"/><path d="M4 12l1 1 2-2"/><path d="M4 18l1 1 2-2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',act:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',cmp:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3"/><path d="M12 14v.01"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+const IC={send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',list:'<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6l1 1 2-2"/><path d="M4 12l1 1 2-2"/><path d="M4 18l1 1 2-2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',act:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',cmp:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3"/><path d="M12 14v.01"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
  team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
  appr:'<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',ticket:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 5v12"/>',
@@ -949,12 +954,13 @@ const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const SERVICE_ROUTES=['tickets','new','library','products','ticket','complaints','complaint'];
 let curMod='tasks';
 function modOf(r){if(SERVICE_ROUTES.includes(r.name))return 'service';if(r.name==='team'||r.name==='settings'||r.name==='notifications')return curMod||'tasks';return 'tasks'}
-function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='complaint')return 'complaints';if(r.name==='task'||['tasks-created','tasks-awaiting','tasks-all','tasks-shared'].includes(r.name))return 'tasks-my';if(r.name==='tasknew'||r.name==='taskdone')return 'task-new';return r.name}
+function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='complaint')return 'complaints';if(r.name==='task'){const t=(typeof tasks!=='undefined'&&tasks||[]).find(x=>x.task_no===r.id);if(t&&t.assigned_to===me.id)return t.is_self_created?'tasks-daily':'tasks-assigned';return t&&t.status==='Rejected'?'tasks-team':t&&t.assigned_to!==me.id?'tasks-team':'tasks-daily'}if(['tasks-my','tasks-all','tasks-shared'].includes(r.name))return 'tasks-daily';if(['tasks-created','tasks-rejected'].includes(r.name))return 'tasks-team';if(r.name==='tasknew'||r.name==='taskdone')return 'task-new';if(r.name==='taskassign')return 'task-assign';return r.name}
 function navItems(mod){const adm=me&&me.is_portal_admin,mgr=me&&(me.has_reports||me.is_vertical_head);
   if(mod==='service')return{side:[['tickets','ticket','Service tickets'],['complaints','cmp','Complaints'],['new','plus','New issue'],['library','lib','Issue library'],['products','box','Products'],['settings','gear','Settings'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['tickets','ticket','Tickets'],['complaints','cmp','Complaints'],['new','plus','New issue',1],['library','lib','Library'],['notifications','bell','Alerts']]};
-  return{side:[['home','home','Overview'],['tasks-my','tasks','My tasks'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','New task'],['activity','act','Activity'],canStats&&['stats','chart','Team statistics'],['cover','book','Cover guide'],['notifications','bell','Notifications'],['settings','gear','Settings'],adm&&['team','users','Employees','Administration']].filter(Boolean),
-    bottom:[['home','home','Home'],['tasks-my','tasks','My tasks'],['task-new','plus','New task',1],['tasks-approvals','appr','Approvals'],['notifications','bell','Alerts']]}}
+  const canA=assignable.some(a=>!a.is_self);
+  return{side:[['home','home','Overview'],['tasks-daily','tasks','Daily tasks'],['tasks-assigned','list','Assigned to me'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','Add daily task'],canA&&['task-assign','send','Assign a task'],['activity','act','Activity'],canStats&&['stats','chart','Team statistics'],['cover','book','Cover guide'],['notifications','bell','Notifications'],['settings','gear','Settings'],adm&&['team','users','Employees','Administration']].filter(Boolean),
+    bottom:[['home','home','Home'],['tasks-daily','tasks','Daily'],['task-new','plus','Add',1],['tasks-assigned','list','Assigned'],['notifications','bell','Alerts']]}}
 function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=true;return}
   const r=route();curMod=modOf(r);document.body.classList.toggle('mod-service',curMod==='service');document.body.classList.toggle('mod-tasks',curMod!=='service');
   const key=navKeyOf(r),it=navItems(curMod);let lastH='';
@@ -971,7 +977,7 @@ function toggleUmenu(open){const m=$('#umenu');if(open===undefined)open=m.hidden
 document.addEventListener('click',ev=>{if(ev.target.closest('#ubtn')){toggleUmenu();return}if(!ev.target.closest('#umenu')&&!$('#umenu').hidden)toggleUmenu(false);else if(ev.target.closest('#umenu a'))toggleUmenu(false)});
 
 /* ---------- Routing / render ---------- */
-function route(){const h=location.hash.slice(1);if(h==='task-new')return{name:'tasknew'};if(h==='task-done')return{name:'taskdone'};if(h.startsWith('task-'))return{name:'task',id:h.slice(5)};if(h.startsWith('tasks-')&&LISTS[h])return{name:h};if(['home','notifications','tickets','complaints','activity','stats','settings','cover'].includes(h))return{name:h};if(/^cover-\d+$/.test(h))return{name:'cover',id:Number(h.slice(6))};if(h==='complaint-new'||/^complaint-(edit-)?\d+$/.test(h))return{name:'complaint'};if(h.startsWith('t-'))return{name:'ticket',id:h.slice(2)};if(h.startsWith('edit-'))return{name:'new',id:h.slice(5)};
+function route(){const h=location.hash.slice(1);if(h==='task-new')return{name:'tasknew'};if(h==='task-assign')return{name:'taskassign'};if(h==='tasks-awaiting')return{name:'tasks-assigned'};if(h==='task-done')return{name:'taskdone'};if(h.startsWith('task-'))return{name:'task',id:h.slice(5)};if(h.startsWith('tasks-')&&LISTS[h])return{name:h};if(['home','notifications','tickets','complaints','activity','stats','settings','cover'].includes(h))return{name:h};if(/^cover-\d+$/.test(h))return{name:'cover',id:Number(h.slice(6))};if(h==='complaint-new'||/^complaint-(edit-)?\d+$/.test(h))return{name:'complaint'};if(h.startsWith('t-'))return{name:'ticket',id:h.slice(2)};if(h.startsWith('edit-'))return{name:'new',id:h.slice(5)};
   if(['new','library','products','team'].includes(h))return{name:h};return{name:'home'}}
 function schedule(){const a=document.activeElement;if(a&&view.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!pending)return;const a=document.activeElement;if(!(a&&view.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=false;render()}},150));
@@ -980,7 +986,7 @@ function render(){pending=false;if(!me)return;const r=route();
   if(!loaded){view.innerHTML='<p class="sub">Loading tickets…</p>';return}
   if(r.name==='new')return renderForm(r.id);if(r.name==='ticket')return renderTicket(r.id);if(r.name==='library')return renderLibrary();
   if(r.name==='products')return renderProducts();if(r.name==='team')return isPAdmin()?renderEmployees():renderHome();if(r.name==='tickets')return renderList();if(r.name==='complaints'||r.name==='complaint')return window.CMP.onRoute(r.name);
-  if(r.name==='tasknew')return renderTaskForm(false);if(r.name==='taskdone')return renderTaskForm(true);if(r.name==='task')return renderTaskDetail(r.id);if(LISTS[r.name])return renderTaskList(r.name);if(r.name==='notifications')return renderNotifs();if(r.name==='activity')return renderActivity();if(r.name==='stats')return renderStats();if(r.name==='settings')return renderSettings();if(r.name==='cover')return renderCover(r.id);return renderHome()}
+  if(r.name==='tasknew')return renderTaskForm(false);if(r.name==='taskassign')return renderTaskForm(false,true);if(r.name==='taskdone')return renderTaskForm(true);if(r.name==='task')return renderTaskDetail(r.id);if(LISTS[r.name])return renderTaskList(r.name);if(r.name==='notifications')return renderNotifs();if(r.name==='activity')return renderActivity();if(r.name==='stats')return renderStats();if(r.name==='settings')return renderSettings();if(r.name==='cover')return renderCover(r.id);return renderHome()}
 const lib=c=>library.find(l=>l.code===c);
 const libFor=catId=>library.filter(l=>l.category_id===catId&&l.is_active);
 const issueTitle=t=>{const l=lib(t.issueCode);return l?l.problem:(t.issueOther||'Other issue')};
@@ -1112,7 +1118,7 @@ function csv(){const cols=[['Ticket','id'],['Created by','createdBy'],['Category
 
 /* ---------- Task management (Phase 1 + 2) ---------- */
 const T_OPEN=['Awaiting Acceptance','Accepted','In Progress','Blocked','On Hold','Pending Approval','Rework Required'];
-const T_ALL=T_OPEN.concat(['Completed','Cancelled']);
+const T_ALL=T_OPEN.filter(x=>x!=='Awaiting Acceptance').concat(['Rejected','Completed','Cancelled']);
 const PRIOS=['Low','Medium','High','Critical'];
 const CONCERNS=['High workload','Deadline not feasible','Other high-priority task','Skills or resources needed','Requirement unclear','Other'];
 const CKINDS=['Comment','Progress update','Clarification','Delay explanation','Workload concern','Technical concern','Manager instruction','Reply'];
@@ -1179,9 +1185,9 @@ function needsAction(){const out=[];
   return out}
 function renderHome(){if(!tasksReady)return taskNotReady();
   const S=scopeTasks(),cnt=f=>S.filter(f).length,subs=subsOf(me.id);
-  const cards=[['To accept',cnt(t=>t.status==='Awaiting Acceptance'),'amber','Not started','Awaiting Acceptance'],['In progress',cnt(t=>['Accepted','In Progress'].includes(t.status)),'blue','Being worked on','In Progress'],
+  const cards=[['In progress',cnt(t=>['Accepted','In Progress'].includes(t.status)),'blue','Being worked on','In Progress'],
     ['On hold',cnt(t=>['Blocked','On Hold'].includes(t.status)),'red','Paused','Blocked'],['For approval',cnt(t=>t.status==='Pending Approval'),'violet','Awaiting review','Pending Approval'],
-    ['Rework',cnt(t=>t.status==='Rework Required'),'orange','Sent back to fix','Rework Required'],['Overdue',cnt(isOverdue),'red','Past due date','Overdue'],['Completed',cnt(t=>t.status==='Completed'),'green','Approved','Completed']];
+    ['Rework',cnt(t=>t.status==='Rework Required'),'orange','Sent back to fix','Rework Required'],['Overdue',cnt(isOverdue),'red','Past due date','Overdue'],['Rejected',cnt(t=>t.status==='Rejected'),'red','Needs a new owner','Rejected'],['Completed',cnt(t=>t.status==='Completed'),'green','Done','Completed']];
   const act=needsAction();
   const up=S.filter(t=>T_OPEN.includes(t.status)&&t.current_due&&t.current_due<=addDays(todayIST(),7)).sort((a,b)=>a.current_due.localeCompare(b.current_due)).slice(0,8);
   const wl=(isVH()?emps.filter(e=>e.is_active&&e.id!==me.id).map(e=>e.id):subs).map(id=>{const mine=tasks.filter(t=>t.assigned_to===id);
@@ -1189,9 +1195,9 @@ function renderHome(){if(!tasksReady)return taskNotReady();
   const mx=Math.max(1,...wl.map(w=>w.open));
   view.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1>Good ${new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening'}, ${esc((me.full_name||'').split(' ')[0])}</h1>
   <p class="sub" style="margin:0">${isVH()?'Everything across Sleep Health Solutions':subs.length?'Your tasks and your team’s':'Your tasks'} · ${S.length} task${S.length===1?'':'s'}</p></div>
-  <div class="row"><a class="btn alt" href="#task-done">Record completed work</a><a class="btn" href="#task-new">+ New task</a></div></div>
+  <div class="row"><a class="btn alt" href="#task-done">Record completed work</a>${assignable.some(a=>!a.is_self)?'<a class="btn alt" href="#task-assign">Assign a task</a>':''}<a class="btn" href="#task-new">+ Add daily task</a></div></div>
   ${quickAdd()}
-  <div class="stats tstats kpis" style="--k:${cards.length}">${cards.map((c,i)=>`<a class="stat kpi${i===0?' hero':''}" href="${isVH()||subs.length?'#tasks-team':'#tasks-my'}" data-tstat="${c[4]}"><span class="kl">${c[0]}</span><span class="n">${c[1]}</span><span class="kh"><i class="dot d-${c[2]}"></i>${c[3]}</span></a>`).join('')}</div>
+  <div class="stats tstats kpis" style="--k:${cards.length}">${cards.map((c,i)=>`<a class="stat kpi${i===0?' hero':''}" href="${c[4]==='Rejected'?'#tasks-rejected':isVH()||subs.length?'#tasks-team':'#tasks-my'}" data-tstat="${c[4]==='Rejected'?'':c[4]}"><span class="kl">${c[0]}</span><span class="n">${c[1]}</span><span class="kh"><i class="dot d-${c[2]}"></i>${c[3]}</span></a>`).join('')}</div>
   <div class="detail"><div>
     ${todayCard()}
     <div class="card"><h2>Needs your action</h2>${act.length?`<ul class="alist">${act.map(([t,w])=>`<li><a href="#task-${esc(t.task_no)}"><b>${esc(t.title)}</b></a><div class="sub" style="margin:2px 0 0;font-size:13px">${esc(w)} · ${esc(t.task_no)} · ${esc(t.assignee?t.assignee.full_name:'')}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">Nothing waiting for you.</p>'}</div>
@@ -1202,13 +1208,19 @@ function renderHome(){if(!tasksReady)return taskNotReady();
   </div></div>`}
 
 /* --- Task lists --- */
-const LISTS={'tasks-my':['My tasks','Tasks assigned to you, including your own'],'tasks-team':['Team tasks','Tasks of everyone who reports to you, directly or indirectly'],
+const LISTS={'tasks-daily':['Daily tasks','Your own work log: tasks, meetings, follow-ups and reminders you add for yourself'],
+  'tasks-assigned':['Assigned to me','Work given to you by others. It is on your list straight away; reject it with a reason if you cannot take it'],
+  'tasks-rejected':['Rejected','Tasks you assigned that were rejected. Give them to someone else or cancel them'],
+  'tasks-my':['My tasks','Everything on your list, daily and assigned'],'tasks-team':['Team tasks','Tasks of everyone who reports to you, directly or indirectly'],
   'tasks-created':['Tasks I assigned','Tasks you created for other people'],'tasks-awaiting':['Awaiting acceptance','Assigned tasks not yet accepted'],
   'tasks-approvals':['Pending approvals','Completed work waiting for review'],'tasks-shared':['Shared with me','Tasks of your managers you can help with, and tasks you have a share in'],'tasks-all':['All tasks','Every task in the vertical']};
 function listRows(kind){const subs=subsOf(me.id);
-  if(kind==='tasks-my')return tasks.filter(t=>t.assigned_to===me.id);
+  if(kind==='tasks-my')return tasks.filter(t=>t.assigned_to===me.id&&t.status!=='Rejected');
+  if(kind==='tasks-daily')return tasks.filter(t=>t.assigned_to===me.id&&t.is_self_created);
+  if(kind==='tasks-assigned')return tasks.filter(t=>t.assigned_to===me.id&&!t.is_self_created);
+  if(kind==='tasks-rejected')return tasks.filter(t=>t.status==='Rejected'&&(t.created_by===me.id||isVH()||subs.includes(t.assigned_to)));
   if(kind==='tasks-team')return tasks.filter(t=>isVH()?t.assigned_to!==me.id:subs.includes(t.assigned_to));
-  if(kind==='tasks-created')return tasks.filter(t=>t.created_by===me.id&&t.assigned_to!==me.id);
+  if(kind==='tasks-created')return tasks.filter(t=>t.created_by===me.id&&!t.is_self_created);
   if(kind==='tasks-shared'){const mg=mgrsOf(me.id);return tasks.filter(t=>t.assigned_to!==me.id&&(myShare(t)||(mg.includes(t.assigned_to)&&T_OPEN.includes(t.status))))}
   if(kind==='tasks-awaiting')return tasks.filter(t=>t.status==='Awaiting Acceptance');
   if(kind==='tasks-approvals')return tasks.filter(t=>t.status==='Pending Approval'&&(t.reviewer_id===me.id||isVH()||subs.includes(t.assigned_to)));
@@ -1217,39 +1229,40 @@ function renderTaskList(kind){if(!tasksReady)return taskNotReady();
   let rows=listRows(kind);if(tFilter.status)rows=rows.filter(t=>tFilter.status==='Overdue'?isOverdue(t):t.status===tFilter.status);
   if(tFilter.prio)rows=rows.filter(t=>t.priority===tFilter.prio);
   if(tFilter.q){const s=tFilter.q.toLowerCase();rows=rows.filter(t=>[t.task_no,t.title,t.assignee&&t.assignee.full_name,t.creator&&t.creator.full_name].join(' ').toLowerCase().includes(s))}
-  const [title,sub]=LISTS[kind];const tabs=[['tasks-my','Mine'],(me.has_reports||me.is_vertical_head)&&['tasks-team','Team'],['tasks-created','Assigned by me'],!me.is_vertical_head&&['tasks-shared','Shared with me'],['tasks-awaiting','Awaiting acceptance'],['tasks-approvals','Approvals'],me.is_vertical_head&&['tasks-all','All']].filter(Boolean);
-  view.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1>${title}</h1><p class="sub" style="margin:0">${sub} · ${rows.length} shown</p></div><a class="btn hide-m" href="#task-new">+ New task</a></div>
-  ${kind==='tasks-my'?quickAdd():''}
+  const [title,sub]=LISTS[kind];const canAssign=assignable.some(a=>!a.is_self);const tabs=[['tasks-daily','Daily'],['tasks-assigned','Assigned to me'],(me.has_reports||me.is_vertical_head)&&['tasks-team','Team'],canAssign&&['tasks-created','Assigned by me'],!me.is_vertical_head&&['tasks-shared','Shared with me'],canAssign&&['tasks-rejected','Rejected'],['tasks-approvals','Approvals'],me.is_vertical_head&&['tasks-all','All']].filter(Boolean);
+  view.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1>${title}</h1><p class="sub" style="margin:0">${sub} · ${rows.length} shown</p></div>${kind==='tasks-daily'||kind==='tasks-my'?'<a class="btn hide-m" href="#task-new">+ Add daily task</a>':['tasks-created','tasks-team','tasks-rejected'].includes(kind)&&canAssign?'<a class="btn hide-m" href="#task-assign">+ Assign a task</a>':''}</div>
+  ${kind==='tasks-daily'||kind==='tasks-my'?quickAdd():''}
   <div class="tabs2" role="tablist">${tabs.map(([k,l])=>`<a href="#${k}" role="tab" class="${k===kind?'on':''}" aria-selected="${k===kind}">${l}<span>${listRows(k).filter(t=>T_OPEN.includes(t.status)).length}</span></a>`).join('')}</div>
   <div class="row tfilters" style="margin:18px 0 14px"><input id="tq" placeholder="Search task ID, title or person" value="${esc(tFilter.q)}" style="flex:2 1 240px">
   <select id="tstat" style="flex:1 1 160px"><option value="">All statuses</option>${T_ALL.concat(['Overdue']).map(s=>`<option ${tFilter.status===s?'selected':''}>${s}</option>`).join('')}</select>
   <select id="tprio" style="flex:1 1 120px"><option value="">All priorities</option>${PRIOS.map(p=>`<option ${tFilter.prio===p?'selected':''}>${p}</option>`).join('')}</select></div>
-  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:38%">Task</th><th>Assigned to</th><th>Priority</th><th>Status</th><th style="width:150px">Progress</th><th>Due</th></tr></thead><tbody>
-  ${rows.map(t=>`<tr class="click" data-tact="open" data-no="${esc(t.task_no)}"><td><a class="ttitle" href="#task-${esc(t.task_no)}">${esc(t.title)}</a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:12.5px"><span class="mono">${esc(t.task_no)}</span> · by ${esc(t.creator?t.creator.full_name:'')}${t.cat?' · '+esc(t.cat.name):''}</div></td><td>${esc(t.assignee?t.assignee.full_name:'')}</td><td>${prPill(t.priority)}</td><td>${tPill(t.status)}</td><td><div class="pcell">${progBar(t.progress)}</div></td><td class="mono">${esc(fdate(t.current_due))}</td></tr>`).join('')}
+  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:38%">Task</th><th>${kind==='tasks-daily'?'Type':kind==='tasks-assigned'?'Given by':'Assigned to'}</th><th>Priority</th><th>Status</th><th style="width:150px">Progress</th><th>Due</th></tr></thead><tbody>
+  ${rows.map(t=>`<tr class="click" data-tact="open" data-no="${esc(t.task_no)}"><td><a class="ttitle" href="#task-${esc(t.task_no)}">${esc(t.title)}</a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:12.5px"><span class="mono">${esc(t.task_no)}</span> · by ${esc(t.creator?t.creator.full_name:'')}${t.cat?' · '+esc(t.cat.name):''}</div></td><td>${kind==='tasks-daily'?esc(t.kind||'Task'):kind==='tasks-assigned'?esc(t.creator?t.creator.full_name:''):esc(t.assignee?t.assignee.full_name:'')}</td><td>${prPill(t.priority)}</td><td>${tPill(t.status)}</td><td><div class="pcell">${progBar(t.progress)}</div></td><td class="mono">${esc(fdate(t.current_due))}</td></tr>`).join('')}
   </tbody></table></div>
   <div class="tcards">${rows.map(t=>`<a class="tcard" href="#task-${esc(t.task_no)}"><div class="tc1"><b>${esc(t.title)}</b>${prPill(t.priority)}</div><div class="tc2">${tPill(t.status)}${flags(t)}</div><div class="pcell">${progBar(t.progress)}</div><div class="tc3"><span>${esc(t.assignee?t.assignee.full_name:'')}</span><span>${t.current_due?'Due '+esc(fdate(t.current_due)):esc(t.task_no)}</span></div></a>`).join('')}</div>`:`<div class="empty">${tasks.length?'No tasks match these filters.':'No tasks yet. Create the first one with “New task”.'}</div>`}`}
 
 /* --- Create task --- */
-function blankTForm(done){return{done:!!done,kind:'Task',meet_date:todayIST(),meet_time:'10:00',fu_date:todayIST(),fu_time:'10:00',repeat_days:'',remind_date:'',remind_time:'09:00',steps:'',title:'',assigned_to:String(me.id),priority:'Medium',due_date:'',description:'',adv:false,category_parent:'',category_id:'',product_id:'',related_ticket:'',start_date:'',deliverables:'',acceptance_criteria:'',vh_final_approval:false,completion_date:todayIST(),completion_remarks:'',multi:false,group:[],err:''}}
+function blankTForm(done,assign){const firstOther=(assignable.find(a=>!a.is_self)||{}).id;return{done:!!done,assign:!!assign,kind:'Task',meet_date:todayIST(),meet_time:'10:00',fu_date:todayIST(),fu_time:'10:00',repeat_days:'',remind_date:'',remind_time:'09:00',steps:'',title:'',assigned_to:assign&&firstOther?String(firstOther):String(me.id),priority:'Medium',due_date:'',description:'',adv:false,category_parent:'',category_id:'',product_id:'',related_ticket:'',start_date:'',deliverables:'',acceptance_criteria:'',vh_final_approval:false,completion_date:todayIST(),completion_remarks:'',multi:false,group:[],err:''}}
 const noLogin=id=>{const e=emps.find(x=>x.id===id);return !!e&&!e.auth_user_id};
-function renderTaskForm(done){if(!tasksReady)return taskNotReady();
-  if(!tForm||tForm.done!==!!done)tForm=blankTForm(done);const f=tForm;const self=String(f.assigned_to)===String(me.id);
+function renderTaskForm(done,assign){if(!tasksReady)return taskNotReady();
+  if(!tForm||tForm.done!==!!done||!!tForm.assign!==!!assign)tForm=blankTForm(done,assign);const f=tForm;const self=!f.assign&&String(f.assigned_to)===String(me.id);
+  if(f.assign&&!assignable.some(a=>!a.is_self)){view.innerHTML='<h1>Assign a task</h1><div class="empty">Nobody reports to you, so there is nobody to assign tasks to. Use <a href="#task-new">Add daily task</a> for your own work.</div>';return}
   const parents=tcats.filter(c=>!c.parent_id&&c.is_active),subcats=tcats.filter(c=>c.parent_id&&String(c.parent_id)===String(f.category_parent)&&c.is_active);
   const K=f.done?'Task':f.kind==='Main task'?'Task':f.kind;
   const PH={'Task':'What needs to be done?','Meeting':'Meeting with or about…','Follow-up':'Follow up with or on…','Reminder':'Remind me about…'};
   const chip=(attr,val,on,lab)=>`<button type="button" class="qd ${on?'on':''}" ${attr}="${val}" aria-pressed="${on}">${lab}</button>`;
   const PRI=[['Medium','Normal'],['High','High'],['Critical','Urgent']];
-  view.innerHTML=`<h1>${f.done?'Record completed work':'New task'}</h1>${f.done?'<p class="sub">Work you have already finished. It is marked complete straight away and your reporting head is notified.</p>':''}
+  view.innerHTML=`<h1>${f.done?'Record completed work':f.assign?'Assign a task':'Add daily task'}</h1>${f.assign?'<p class="sub">The person sees it on their list straight away. They can reject it, with a reason, if they cannot take it.</p>':''}${f.done?'<p class="sub">Work you have already finished. It is marked complete straight away and your reporting head is notified.</p>':''}
   <form id="ttform" class="card tform" novalidate>
-   ${f.done?'':`<div class="tseg" role="radiogroup" aria-label="Type">${['Task','Meeting','Follow-up','Reminder'].map(k=>`<button type="button" role="radio" aria-checked="${K===k}" class="${K===k?'on':''}" data-tkind="${k}">${k}</button>`).join('')}</div>`}
-   <input id="tt-title" class="tbig" data-tf="title" value="${esc(f.title)}" maxlength="200" placeholder="${f.done?'What did you finish?':PH[K]}" autocomplete="off" aria-label="Title">
+   ${f.done||f.assign?'':`<div class="tseg" role="radiogroup" aria-label="Type">${['Task','Meeting','Follow-up','Reminder'].map(k=>`<button type="button" role="radio" aria-checked="${K===k}" class="${K===k?'on':''}" data-tkind="${k}">${k}</button>`).join('')}</div>`}
+   <input id="tt-title" class="tbig" data-tf="title" value="${esc(f.title)}" maxlength="200" placeholder="${f.done?'What did you finish?':f.assign?'What should they do?':PH[K]}" autocomplete="off" aria-label="Title">
    ${!f.done&&K==='Task'?(f.showSteps||f.steps?`<div class="tsteps"><label for="tt-steps">Steps <span class="sub" style="font-weight:400">· one per line</span></label><textarea id="tt-steps" data-tf="steps" placeholder="Collect test reports&#10;Write risk section&#10;Send for review">${esc(f.steps)}</textarea></div>`:`<button type="button" class="linkbtn" data-tsteps="1">+ Add steps (for bigger work)</button>`):''}
    <div class="trow">
-    <div class="tfield"><span class="tlab">When</span>${f.done?`<input type="date" data-tf="completion_date" value="${esc(f.completion_date)}" max="${todayIST()}">`
+    <div class="tfield"><span class="tlab">${f.assign?'Due':'When'}</span>${f.done?`<input type="date" data-tf="completion_date" value="${esc(f.completion_date)}" max="${todayIST()}">`
      :K==='Meeting'?`<div class="row" style="gap:6px"><input type="date" data-tf="meet_date" value="${esc(f.meet_date)}" min="${todayIST()}"><input type="time" data-tf="meet_time" value="${esc(f.meet_time)}" style="min-width:140px;max-width:160px"></div>`
      :K==='Follow-up'||K==='Reminder'?`<div class="row" style="gap:6px;flex-wrap:wrap"><input type="date" data-tf="fu_date" value="${esc(f.fu_date)}" min="${todayIST()}" style="flex:1 1 150px"><input type="time" data-tf="fu_time" value="${esc(f.fu_time)}" style="min-width:140px;max-width:160px"><select data-tf="repeat_days" style="flex:1 1 150px" aria-label="Repeat">${[['','Once'],['1','Every day'],['2','Every 2 days'],['3','Every 3 days'],['7','Every week'],['14','Every 2 weeks'],['30','Every month']].map(([v,l])=>`<option value="${v}" ${String(f.repeat_days)===v?'selected':''}>${l}</option>`).join('')}</select></div>`
      :`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${chip('data-tquick',todayIST(),f.due_date===todayIST(),'Today')}${chip('data-tquick',addDays(todayIST(),1),f.due_date===addDays(todayIST(),1),'Tomorrow')}<input type="date" data-tf="due_date" value="${esc(f.due_date)}" min="${todayIST()}" style="flex:1 1 150px" aria-label="Due date"></div>`}</div>
-    ${f.done||K==='Reminder'?'':`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)+(noLogin(a.id)?' (not signed in yet)':'')}</option>`).join('')}${K==='Task'&&assignable.length>1?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
+    ${f.done||K==='Reminder'||!f.assign?'':`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.filter(a=>!a.is_self).map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)+(noLogin(a.id)?' (not signed in yet)':'')}</option>`).join('')}${K==='Task'&&assignable.length>1?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
     ${K==='Task'?`<div class="tfield"><span class="tlab">Priority</span><div class="row" style="gap:6px">${PRI.map(([v,l])=>chip('data-tprio',v,f.priority===v||(v==='Medium'&&f.priority==='Low'),l)).join('')}</div></div>`:''}
    </div>
    ${!f.done&&!f.multi&&!self&&noLogin(Number(f.assigned_to))?`<div class="hint" style="margin-top:12px">${esc(empName(Number(f.assigned_to)))} has not signed in to the portal yet, so they will not see this task until they do. Ask them to sign in with their work email.</div>`:''}
@@ -1271,9 +1284,9 @@ function renderTaskForm(done){if(!tasksReady)return taskNotReady();
     ${isVH()&&!self&&!f.done?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400"><input type="checkbox" data-tf="vh_final_approval" style="width:auto;min-height:0" ${f.vh_final_approval?'checked':''}> I will approve it myself</label>`:''}
    </details>
    ${f.err?`<div class="err" style="margin-top:12px">${esc(f.err)}</div>`:''}
-   <div class="row tbtns"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Save as completed':f.multi?'Create for '+(f.group.length||'several')+' people':K==='Meeting'?'Add meeting':K==='Follow-up'?'Add follow-up':K==='Reminder'?'Set reminder':'Add task'}</button>
+   <div class="row tbtns"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'Saving…':f.done?'Save as completed':f.multi?'Assign to '+(f.group.length||'several')+' people':f.assign?'Assign task':K==='Meeting'?'Add meeting':K==='Follow-up'?'Add follow-up':K==='Reminder'?'Set reminder':'Add task'}</button>
    <a class="btn alt" href="#home">Cancel</a>
-   ${!f.done&&self&&!f.multi&&K==='Task'?'<button type="button" class="linkbtn" data-tact="todone" style="margin-left:auto">Already done? Record it</button>':''}</div>
+   ${!f.done&&!f.assign&&K==='Task'?'<button type="button" class="linkbtn" data-tact="todone" style="margin-left:auto">Already done? Record it</button>':''}</div>
   </form>`;
   const ti=$('#tt-title');if(ti&&!f.title&&document.activeElement===document.body)ti.focus()}
 async function saveTask(){const f=tForm;f.err='';
@@ -1537,6 +1550,8 @@ document.addEventListener('submit',async ev=>{if(ev.target.id!=='gform')return;e
   if((g.title||'').trim().length<3){g.err='Write what work this is.';return render()}if((g.steps||'').trim().length<3){g.err='Write the steps.';return render()}
   gBusy=true;render();try{await q(sb.rpc('guide_save',{j:g}));gEdit=null;await loadGuides(true)}catch(e){g.err=e.message}gBusy=false;render()});
 
+
+document.addEventListener('toggle',e=>{const x=e.target;if(x.classList&&x.classList.contains('rejbox')){const t=tasks.find(k=>k.id===Number(x.dataset.id));if(t)tdraft(t).rejOpen=x.open}},true);
 /* --- Team statistics (only for people on the stats_viewers list) --- */
 let stData=null,stErr='',stLoading=false,stF={period:'year',team:''},stTable={};
 async function loadStats(force){if(stLoading||(stData&&!force))return;stLoading=true;try{stData=await q(sb.rpc('team_stats'));stErr=''}catch(e){stErr=e.message||'Could not load statistics'}stLoading=false;schedule()}
@@ -1659,15 +1674,24 @@ function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks
     <button class="btn alt sm" style="margin-top:8px" data-tact="comment" data-id="${t.id}">Post comment</button></div>
   </div><div>
    ${reminderCard(t)}
-   ${canGuide(t.assigned_to)&&t.kind!=='Reminder'?`<div class="card"><h2>Help others cover this</h2><p class="sub" style="margin:0 0 8px">Turn this task into a how-to guide in the Cover guide, so someone can do it when ${t.assigned_to===me.id?'you are':esc(empName(t.assigned_to))+' is'} away.</p><button class="btn alt sm" data-fromtask="${t.id}">Write a how-to guide</button></div>`:''}
+   ${canGuide(t.assigned_to)&&t.kind!=='Reminder'&&T_OPEN.includes(t.status)?`<div class="card"><h2>Help others cover this</h2><p class="sub" style="margin:0 0 8px">Turn this task into a how-to guide in the Cover guide, so someone can do it when ${t.assigned_to===me.id?'you are':esc(empName(t.assigned_to))+' is'} away.</p><button class="btn alt sm" data-fromtask="${t.id}">Write a how-to guide</button></div>`:''}
    ${taskActions(t,d)}
    <div class="card"><h2>Activity history</h2>${H?`<ul class="hist">${[...H].reverse().map(h=>`<li><b>${esc(h.action)}</b>${h.new_status&&h.new_status!==h.old_status?' → '+tPill(h.new_status):''}${h.new_progress!==null&&h.new_progress!==h.old_progress?` <span class="sub" style="font-size:12.5px">${h.old_progress??0}% → ${h.new_progress}%</span>`:''}${h.remarks?`<div style="font-size:13.5px;margin-top:2px">${esc(h.remarks)}</div>`:''}<div class="when">${esc((h.app_users&&h.app_users.full_name)||'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>`:'<p class="sub">Loading…</p>'}</div>
   </div></div>`}
 function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||subsOf(me.id).includes(t.assigned_to),open=T_OPEN.includes(t.status);
   const canReview=t.status==='Pending Approval'&&(mine?isVH():(t.reviewer_id===me.id||auth));const parts=[];
   const err=d.err?`<div class="err">${esc(d.err)}</div>`:'';
-  if(mine&&t.status==='Awaiting Acceptance')parts.push(`<div class="card"><h2>New assignment</h2><p class="sub" style="margin:0 0 10px">Accept the task, or raise a concern if the workload or deadline is a problem. Assigned tasks can't be rejected.</p>
-    <button class="btn" data-tact="accept" data-id="${id}">Accept task</button></div>`);
+  if(mine&&!t.is_self_created&&['Awaiting Acceptance','Accepted','In Progress','Blocked','On Hold','Rework Required'].includes(t.status))parts.push(`<details class="card rejbox" data-id="${id}" ${d.rejOpen||d.rejReason?'open':''}><summary><b>Can't take this task?</b> <span class="sub" style="margin:0">Reject it with a reason</span></summary>
+    <div style="margin-top:10px"><label class="req" for="rj-${id}">Reason</label><textarea id="rj-${id}" data-td="rejReason" placeholder="e.g. I am at the Valsad camp all next week">${esc(d.rejReason||'')}</textarea></div>
+    <button class="btn warn" style="margin-top:8px" data-tact="reject" data-id="${id}">${armed['rj'+id]?'Click again to reject':'Reject task'}</button>
+    <p class="sub" style="font-size:12.5px;margin:8px 0 0">${esc(t.creator?t.creator.full_name:'The person who assigned it')} is told, with your reason.</p></details>`);
+  if(t.status==='Rejected'){const R=(Array.isArray(tHist[id])?tHist[id]:[]).filter(h=>h.action==='Rejected').pop();
+    const canRe=t.created_by===me.id||auth;
+    parts.push(`<div class="card rejected"><h2>Rejected by ${esc(t.assignee?t.assignee.full_name:'')}</h2><p style="margin:0 0 4px"><b>Reason:</b> ${esc(R&&R.remarks?R.remarks:'(loading…)')}</p>
+    ${canRe?`<div class="grid2" style="margin-top:12px"><div><label for="ra-${id}">Give it to</label><select id="ra-${id}" data-td="reTo"><option value="">Choose a person</option>${assignable.filter(a=>a.id!==t.assigned_to).map(a=>`<option value="${a.id}" ${String(d.reTo)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)}${noLogin(a.id)?' (not signed in yet)':''}</option>`).join('')}</select></div>
+      <div><label for="rn-${id}">Note for them (optional)</label><input id="rn-${id}" data-td="reNote" value="${esc(d.reNote||'')}"></div></div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-tact="reassign" data-id="${id}">Reassign</button></div>
+      <p class="sub" style="font-size:12.5px;margin:8px 0 0">Or cancel it below with a reason.</p>`:''}</div>`);parts.unshift(parts.pop())}
   if(mine&&NEXT[t.status])parts.push(`<div class="card"><h2>${(t.shares||[]).length?(myShare(t)?'Update your part ('+myShare(t).pct+'%) and status':'Update status'):'Update progress'}</h2>
     ${t.kind==='Main task'&&Array.isArray(tChk[t.id])&&tChk[t.id].some(c=>!c.removed)&&!(t.shares||[]).length?`<p class="sub" style="margin:0 0 8px">Progress comes from the steps you tick (now ${t.progress}%). You can still change the status here.</p>`:(t.shares||[]).length&&!myShare(t)?`<p class="sub" style="margin:0 0 8px">Progress comes from your team's parts (now ${t.progress}%). You can still change the status here.</p>`:`<label for="tp-${id}">${(t.shares||[]).length?'Your part':'Progress'}: <b id="pv-${id}">${d.progress}%</b></label><input id="tp-${id}" type="range" min="0" max="100" step="5" value="${d.progress}" data-td="progress" style="padding:0;min-height:30px">`}
     <div class="grid2" style="margin-top:8px"><div><label>Status</label><select data-td="status">${NEXT[t.status].map(s=>`<option ${(d.status||NEXT[t.status][0])===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
@@ -1788,7 +1812,7 @@ document.addEventListener('click',async ev=>{
   if(a==='gall'&&tForm){tForm.group=assignable.map(x=>String(x.id));render();return}
   if(a==='gnone'&&tForm){tForm.group=[];render();return}
   if(a==='todone'){const f=tForm;tForm={...f,done:true,assigned_to:String(me.id)};location.hash='#task-done';render();return}
-  if(a==='fromticket'){ev.preventDefault();tForm=blankTForm(false);tForm.related_ticket=b.dataset.ticket;tForm.adv=true;tForm.title='Investigate service ticket '+b.dataset.ticket;location.hash='#task-new';return}
+  if(a==='fromticket'){ev.preventDefault();const ca=assignable.some(x=>!x.is_self);tForm=blankTForm(false,ca);tForm.related_ticket=b.dataset.ticket;tForm.adv=true;tForm.title='Investigate service ticket '+b.dataset.ticket;location.hash=ca?'#task-assign':'#task-new';return}
   if(a==='readall'){try{await q(sb.rpc('notifications_mark_read',{p_ids:null}));const now=new Date().toISOString();for(const n of notifs)n.read_at=n.read_at||now;updBadge()}catch(e){note(e.message)}render();return}
   if(a==='nopen'){const n=notifs.find(x=>x.id===id);if(!n)return;if(!n.read_at){try{await q(sb.rpc('notifications_mark_read',{p_ids:[n.id]}));n.read_at=new Date().toISOString();updBadge()}catch(e){}}
     const t=tasks.find(x=>x.id===n.task_id);if(n.link)location.hash=n.link;else if(t)location.hash='#task-'+t.task_no;else render();return}
@@ -1797,6 +1821,8 @@ document.addEventListener('click',async ev=>{
   if(a==='empcancel'){empEdit=null;empMsg='';render();return}
   const t=tasks.find(x=>x.id===id);if(!t)return;const d=tdraft(t);
   if(a==='accept')return tcall(t,'task_accept',{p_id:id});
+  if(a==='reject'){if((d.rejReason||'').trim().length<5){d.err='Write the reason for rejecting (at least 5 characters).';return render()}if(!twice(b,'rj'+id))return render();return tcall(t,'task_reject',{p_id:id,p_reason:d.rejReason},x=>{x.rejReason=''})}
+  if(a==='reassign'){if(!d.reTo){d.err='Choose who should take the task.';return render()}return tcall(t,'task_reassign',{p_id:id,p_to:Number(d.reTo),p_note:d.reNote||null},x=>{x.reTo='';x.reNote=''})}
   if(a==='progress')return tcall(t,'task_progress',{p_id:id,p_progress:Number(d.progress),p_status:d.status||NEXT[t.status][0],p_remarks:d.remarks},x=>{x.remarks='';x.status=''});
   if(a==='submit')return tcall(t,'task_submit',{p_id:id,p_remarks:d.subRemarks,p_completion_date:d.subDate},x=>{x.subRemarks=''});
   if(a==='approve'||a==='rework'||a==='info')return tcall(t,'task_review',{p_id:id,p_decision:a,p_remarks:d.review},x=>{x.review=''});
@@ -1891,7 +1917,7 @@ document.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.tar
     try{await q(sb.from('products').upsert({category_id:Number(fd.get('category_id')),name,product_type:fd.get('type'),is_active:true},{onConflict:'category_id,name'}));prodErr='';products=await q(sb.from('products').select('id,name,category_id,product_type,is_active').order('name'))}catch(e){prodErr=e.message}render();return}
   if(f.id==='mform'){const fd=new FormData(f);try{await q(sb.rpc('add_member',{p_email:fd.get('email'),p_name:fd.get('name'),p_role:fd.get('role')}));teamMsg='✓ Added. Ask them to open this site and choose "First time? Create password".';await loadTeam()}catch(e){teamMsg=e.message}render();return}
 });
-window.addEventListener('hashchange',()=>{if(route().name!=='new')form=null;if(!['tasknew','taskdone'].includes(route().name))tForm=null;if(route().name!=='team'){empEdit=null;empMsg=''}window.scrollTo(0,0);render()});
+window.addEventListener('hashchange',()=>{if(route().name!=='new')form=null;if(!['tasknew','taskdone','taskassign'].includes(route().name))tForm=null;if(route().name!=='team'){empEdit=null;empMsg=''}window.scrollTo(0,0);render()});
 /* ---------- Customer complaint register (Service section) ---------- */
 window.CMP=(function(){
 const fields=[

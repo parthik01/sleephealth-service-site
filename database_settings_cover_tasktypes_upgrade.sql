@@ -13,3 +13,7 @@
 --        one-time reminders close themselves, not counted in team statistics
 --   approval_fallback_when_reviewer_has_no_login     : when the reviewer has not signed in yet, the nearest manager
 --        who has is notified as well
+--   personal_tasks_close_without_approval_and_admin_roles : own tasks complete without approval (head notified);
+--        Admin = Parthik, Ramkumar, Akshay
+--   assigned_tasks_auto_accept_reject_with_reason    : assigned tasks are accepted automatically; the assignee can only
+--        reject, with a reason (task_reject); the assigner can give a rejected task to someone else (task_reassign)
