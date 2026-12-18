@@ -1138,7 +1138,8 @@ const myShare=t=>(t.shares||[]).find(s=>s.user_id===me.id);
 function subsOf(id){const out=[];const walk=m=>{for(const e of emps)if(e.manager_id===m&&!out.includes(e.id)){out.push(e.id);walk(e.id)}};walk(id);return out}
 const isOverdue=t=>t.current_due&&t.current_due<todayIST()&&T_OPEN.includes(t.status);
 const dueSoon=t=>t.current_due&&!isOverdue(t)&&T_OPEN.includes(t.status)&&t.current_due<=addDays(todayIST(),2);
-const tPill=s=>`<span class="pill tp-${String(s).replace(/\s+/g,'-')}">${esc(s)}</span>`;
+const SL=s=>s==='Accepted'||s==='Awaiting Acceptance'?'To do':s;
+const tPill=s=>`<span class="pill tp-${String(s).replace(/\s+/g,'-')}">${esc(SL(s))}</span>`;
 const prPill=p=>`<span class="pill pr-${esc(p)}">${esc(p)}</span>`;
 const KIND_PILL={'Main task':'tp-Group','Meeting':'tp-Pending-Approval','Follow-up':'tp-Awaiting-Acceptance','Reminder':'tp-In-Progress'};
 const fmtTime=d=>d?new Date(d).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
@@ -1176,7 +1177,7 @@ function taskNotReady(){view.innerHTML=taskErr?`<h1>Tasks</h1><div class="empty"
 /* --- Overview dashboard --- */
 function needsAction(){const out=[];
   for(const t of tasks){
-    if(t.assigned_to===me.id&&t.status==='Awaiting Acceptance')out.push([t,'Accept or raise a concern']);
+    if(t.status==='Rejected'&&(t.created_by===me.id||isVH()))out.push([t,'Rejected: give it to someone else']);
     else if(t.status==='Pending Approval'&&t.assigned_to!==me.id&&(t.reviewer_id===me.id||isVH()))out.push([t,'Review completion']);
     else if(t.status==='Pending Approval'&&t.assigned_to===me.id&&isVH())out.push([t,'Approve your own task']);
     else if(t.assigned_to===me.id&&t.status==='Rework Required')out.push([t,'Rework and resubmit']);
@@ -1201,7 +1202,7 @@ function renderHome(){if(!tasksReady)return taskNotReady();
   <div class="detail"><div>
     ${todayCard()}
     <div class="card"><h2>Needs your action</h2>${act.length?`<ul class="alist">${act.map(([t,w])=>`<li><a href="#task-${esc(t.task_no)}"><b>${esc(t.title)}</b></a><div class="sub" style="margin:2px 0 0;font-size:13px">${esc(w)} · ${esc(t.task_no)} · ${esc(t.assignee?t.assignee.full_name:'')}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">Nothing waiting for you.</p>'}</div>
-    <div class="card"><h2>Upcoming deadlines (7 days)</h2>${up.length?`<ul class="alist">${up.map(t=>`<li><a href="#task-${esc(t.task_no)}"><b>${esc(t.title)}</b></a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:13px">Due ${esc(fdate(t.current_due))} · ${esc(t.assignee?t.assignee.full_name:'')} · ${esc(t.status)}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No deadlines in the next 7 days.</p>'}</div>
+    <div class="card"><h2>Upcoming deadlines (7 days)</h2>${up.length?`<ul class="alist">${up.map(t=>`<li><a href="#task-${esc(t.task_no)}"><b>${esc(t.title)}</b></a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:13px">Due ${esc(fdate(t.current_due))} · ${esc(t.assignee?t.assignee.full_name:'')} · ${esc(SL(t.status))}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No deadlines in the next 7 days.</p>'}</div>
   </div><div>
     ${wl.length?`<div class="card"><h2>Team workload</h2>${wl.map(w=>`<div class="bar"><span>${esc(empName(w.id))}${w.od?` <span class="pill flag-od">${w.od} overdue</span>`:''}</span><i style="width:${Math.max(4,w.open/mx*100)}%"></i><span class="mono">${w.open}</span></div>`).join('')}<p class="sub" style="font-size:12.5px;margin:8px 0 0">Open tasks per person</p></div>`:''}
     <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Recent activity</h2><a href="#activity" style="font-size:14px;font-weight:600">See all</a></div><div style="height:10px"></div>${recent.length?`<ul class="hist">${recent.map(h=>`<li><b>${esc(h.action)}</b>${h.tasks?` · <a href="#task-${esc(h.tasks.task_no)}">${esc(h.tasks.title)}</a>`:''}<div class="when">${esc((h.app_users&&h.app_users.full_name)||'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No activity yet.</p>'}</div>
@@ -1234,7 +1235,7 @@ function renderTaskList(kind){if(!tasksReady)return taskNotReady();
   ${kind==='tasks-daily'||kind==='tasks-my'?quickAdd():''}
   <div class="tabs2" role="tablist">${tabs.map(([k,l])=>`<a href="#${k}" role="tab" class="${k===kind?'on':''}" aria-selected="${k===kind}">${l}<span>${listRows(k).filter(t=>T_OPEN.includes(t.status)).length}</span></a>`).join('')}</div>
   <div class="row tfilters" style="margin:18px 0 14px"><input id="tq" placeholder="Search task ID, title or person" value="${esc(tFilter.q)}" style="flex:2 1 240px">
-  <select id="tstat" style="flex:1 1 160px"><option value="">All statuses</option>${T_ALL.concat(['Overdue']).map(s=>`<option ${tFilter.status===s?'selected':''}>${s}</option>`).join('')}</select>
+  <select id="tstat" style="flex:1 1 160px"><option value="">All statuses</option>${T_ALL.concat(['Overdue']).map(s=>`<option value="${s}" ${tFilter.status===s?'selected':''}>${SL(s)}</option>`).join('')}</select>
   <select id="tprio" style="flex:1 1 120px"><option value="">All priorities</option>${PRIOS.map(p=>`<option ${tFilter.prio===p?'selected':''}>${p}</option>`).join('')}</select></div>
   ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:38%">Task</th><th>${kind==='tasks-daily'?'Type':kind==='tasks-assigned'?'Given by':'Assigned to'}</th><th>Priority</th><th>Status</th><th style="width:150px">Progress</th><th>Due</th></tr></thead><tbody>
   ${rows.map(t=>`<tr class="click" data-tact="open" data-no="${esc(t.task_no)}"><td><a class="ttitle" href="#task-${esc(t.task_no)}">${esc(t.title)}</a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:12.5px"><span class="mono">${esc(t.task_no)}</span> · by ${esc(t.creator?t.creator.full_name:'')}${t.cat?' · '+esc(t.cat.name):''}</div></td><td>${kind==='tasks-daily'?esc(t.kind||'Task'):kind==='tasks-assigned'?esc(t.creator?t.creator.full_name:''):esc(t.assignee?t.assignee.full_name:'')}</td><td>${prPill(t.priority)}</td><td>${tPill(t.status)}</td><td><div class="pcell">${progBar(t.progress)}</div></td><td class="mono">${esc(fdate(t.current_due))}</td></tr>`).join('')}
@@ -1524,7 +1525,7 @@ function renderCover(pid){if(!tasksReady)return taskNotReady();loadGuides(false)
       <h3>Steps</h3><p class="pre">${esc(g.steps)}</p>${g.contacts?`<h3>Who to contact</h3><p class="pre">${esc(g.contacts)}</p>`:''}${g.files?`<h3>Where the files are</h3><p class="pre">${esc(g.files)}</p>`:''}${g.notes?`<h3>Watch out for</h3><p class="pre">${esc(g.notes)}</p>`:''}
       <p class="sub" style="font-size:12.5px">Written by ${esc(empName(g.created_by))}${g.updated_by?' · updated by '+esc(empName(g.updated_by))+' '+esc(fmt(g.updated_at)):' · '+esc(fmt(g.created_at))}${g.task_id&&tasks.find(t=>t.id===g.task_id)?` · from task <a href="#task-${esc(tasks.find(t=>t.id===g.task_id).task_no)}">${esc(tasks.find(t=>t.id===g.task_id).task_no)}</a>`:''}</p>
       ${canGuide(g.owner_id)||g.created_by===me.id?`<div class="row" style="gap:8px"><button class="btn alt sm" data-gedit="${g.id}">Edit</button><button class="btn alt sm" data-garch="${g.id}">Archive</button></div>`:''}</details>`).join(''):`<p class="sub" style="margin:0">No guides yet.${canGuide(sel.id)?' Write one so others can cover this work.':''}</p>`):'<p class="sub">Loading…</p>'}${gErr?`<p class="err">${esc(gErr)}</p>`:''}</div>
-   <div class="card"><h2>Open work${open.length?' ('+open.length+')':''}</h2>${open.length?`<ul class="alist">${open.map(t=>`<li><a href="#task-${esc(t.task_no)}"><b>${esc(t.title)}</b></a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:13px">${esc(t.status)} · ${t.progress}%${t.current_due?' · due '+esc(fdate(t.current_due)):''}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No open tasks you can see.</p>'}
+   <div class="card"><h2>Open work${open.length?' ('+open.length+')':''}</h2>${open.length?`<ul class="alist">${open.map(t=>`<li><a href="#task-${esc(t.task_no)}"><b>${esc(t.title)}</b></a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:13px">${esc(SL(t.status))} · ${t.progress}%${t.current_due?' · due '+esc(fdate(t.current_due)):''}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No open tasks you can see.</p>'}
     <p class="sub" style="margin:8px 0 0;font-size:12.5px">You see the tasks your role allows, plus all of this person's tasks while you are covering for them.</p></div>
    <div class="card"><h2>Recently completed</h2>${done.length?`<ul class="alist">${done.map(t=>`<li><a href="#task-${esc(t.task_no)}"><b>${esc(t.title)}</b></a><div class="sub" style="margin:2px 0 0;font-size:13px">${esc(fdate(t.actual_completion_date))}${t.completion_remarks?' · '+esc(t.completion_remarks):''}</div></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">Nothing completed that you can see.</p>'}</div>
   </section></div>`;
@@ -1652,7 +1653,7 @@ function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks
   const info=[['Assigned to',t.assignee&&t.assignee.full_name],['Created by',t.creator&&t.creator.full_name],['Reviewer',t.reviewer&&t.reviewer.full_name],['Source',t.source],
     ['Category',t.cat?(t.cat.parent_id?(tcats.find(c=>c.id===t.cat.parent_id)||{}).name+' › ':'')+t.cat.name:''],['Product',t.product&&t.product.name],
     ['Start date',fdate(t.start_date)],['Original deadline',fdate(t.original_due)],['Current deadline',t.current_due!==t.original_due?fdate(t.current_due):''],
-    ['Accepted',t.accepted_at&&!t.is_self_created?fmt(t.accepted_at):''],['Completed on',fdate(t.actual_completion_date)],['Approved',t.approved_at?fmt(t.approved_at)+(t.approver?' by '+t.approver.full_name:''):'']].filter(r=>r[1]);
+    ['Assigned on',!t.is_self_created?fmt(t.created_at||t.accepted_at):''],['Completed on',fdate(t.actual_completion_date)],['Approved',t.approved_at?fmt(t.approved_at)+(t.approver?' by '+t.approver.full_name:''):'']].filter(r=>r[1]);
   view.innerHTML=`<p style="margin:0 0 6px"><a href="#tasks-my">← Tasks</a></p>
   <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mono sub" style="margin:0">${esc(t.task_no)}</div><h1>${esc(t.title)}</h1>
   <div class="row">${tPill(t.status)}${prPill(t.priority)}${flags(t)}${t.is_self_created?'<span class="pill tp-Draft">Self-created</span>':''}</div></div>
