@@ -739,6 +739,12 @@ h2{font-weight:600;letter-spacing:-.01em}
 html[data-theme=dark] .tp-Rejected{background:rgba(255,120,110,.15);color:#ffaaa2;border-color:rgba(255,120,110,.3)}
 .rejbox summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .card.rejected{border-left:4px solid #d0473c}
+
+.askwrap{position:fixed;inset:0;z-index:1000;background:rgba(10,20,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.askbox{background:#fff;border-radius:20px;padding:22px;width:min(460px,100%);box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+.askbox h2{margin:0 0 12px;font-size:18px}.askbox textarea{min-height:96px}.askbox .err{margin:8px 0 0}
+.askbtns{justify-content:flex-end;gap:8px;margin-top:16px}
+html[data-theme=dark] .askbox{background:#152019;color:#e6eee9}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1081,7 +1087,7 @@ function actionsHtml(t,d){const id=esc(t.id);const err=d.err?`<div class="err">$
   const sum=`${t.sparePart&&t.sparePart!=='None'?`<p style="margin:0 0 6px"><b>Spare part:</b> ${esc(t.sparePart)}${t.calibrationDone?' · pressure calibrated':''}</p>`:''}${t.rootCause?`<p style="margin:0 0 6px"><b>Root cause:</b> ${esc(t.rootCause)}</p>`:''}<p style="margin:0 0 6px"><b>${t.route==='advice'?'Advice given':'Solution'}:</b> ${esc(t.solution)}</p>`;
   if(t.status==='Resolved')return `<div class="card"><h2>Resolved</h2>${sum}<div class="row" style="margin-top:10px"><button class="btn" data-act="close" data-id="${id}">Close: customer confirmed</button><button class="btn alt" data-act="back" data-id="${id}">Back to repair</button></div></div>`;
   return `<div class="card"><h2>Closed</h2>${sum}<p class="sub" style="font-size:14px">Closed ${esc(fmt(t.closedAt))}</p><label for="dre">Problem came back? Reason</label><textarea id="dre" data-f="note">${esc(d.note)}</textarea>${err}<button class="btn alt" style="margin-top:8px" data-act="reopen" data-id="${id}">Reopen ticket</button></div>`}
-async function upd(id,data){busy=true;try{await q(sb.from('issues').update(data).eq('ticket_no',id));await refreshTicket(id);note('')}catch(e){note('Could not save: '+e.message)}busy=false;render()}
+async function upd(id,data,okMsg){busy=true;try{await q(sb.from('issues').update(data).eq('ticket_no',id));await refreshTicket(id);note(okMsg||'')}catch(e){note('Could not save: '+e.message)}busy=false;render()}
 
 function renderLibrary(){let rows=library.slice();if(libFilter.cat)rows=rows.filter(l=>catName(l.category_id)===libFilter.cat);
   if(libFilter.q){const s=libFilter.q.toLowerCase();rows=rows.filter(l=>[l.code,l.problem,l.cause,l.solution].join(' ').toLowerCase().includes(s))}const E=libEdit;
@@ -1451,7 +1457,7 @@ document.addEventListener('change',ev=>{const el=ev.target;
   if(el.dataset&&el.dataset.rem){const id=el.closest('.card').querySelector('[data-remsave]').dataset.remsave;const r=tShare['rem'+id];if(r)r[el.dataset.rem]=el.value}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset&&el.dataset.mdone)(tShare['md'+el.dataset.mdone]=tShare['md'+el.dataset.mdone]||{}).v=el.value;
   if(el.dataset&&el.dataset.rem&&el.tagName!=='SELECT'){const c=el.closest('.card').querySelector('[data-remsave]');if(c){const r=tShare['rem'+c.dataset.remsave];if(r)r[el.dataset.rem]=el.value}}});
-document.addEventListener('submit',ev=>{const f=ev.target;if(!f.classList||!f.classList.contains('chkadd'))return;ev.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const t=tasks.find(x=>x.id===Number(f.dataset.tid));if(t)chkCall(t,'checklist_add',{p_task:t.id,p_body:v})});
+document.addEventListener('submit',ev=>{const f=ev.target;if(!f.classList||!f.classList.contains('chkadd'))return;ev.preventDefault();const v=f.querySelector('input').value.trim();if(!v){const i=f.querySelector('input');i.placeholder='Type the step first, then press Add';i.focus();return}const t=tasks.find(x=>x.id===Number(f.dataset.tid));if(t)chkCall(t,'checklist_add',{p_task:t.id,p_body:v})});
 async function chkCall(t,fn,args){busy=true;render();try{await q(sb.rpc(fn,args));delete tChk[t.id];actRows=null;await refreshTask(t.id)}catch(e){tdraft(t).err=e.message||'Could not save'}busy=false;render()}
 
 
@@ -1831,7 +1837,7 @@ document.addEventListener('click',async ev=>{
   if(a==='resolve')return tcall(t,'task_resolve_concern',{p_id:id,p_remarks:d.rtext,p_new_due:d.rdue||null,p_new_priority:d.rprio||null},x=>{x.rtext='';x.rdue='';x.rprio=''});
   if(a==='cancel'){if(!twice(b,'tc'+id))return;return tcall(t,'task_cancel',{p_id:id,p_reason:d.cancel},x=>{x.cancel=''})}
   if(a==='reopen')return tcall(t,'task_reopen',{p_id:id,p_reason:d.reopen},x=>{x.reopen=''});
-  if(a==='comment'){if(!d.comment.trim())return;return tcall(t,'task_comment',{p_id:id,p_body:d.comment,p_kind:d.ckind},x=>{x.comment='';x.ckind='Comment'})}
+  if(a==='comment'){if(!d.comment.trim()){d.err='Write a comment first.';return render()}return tcall(t,'task_comment',{p_id:id,p_body:d.comment,p_kind:d.ckind},x=>{x.comment='';x.ckind='Comment'})}
 });
 document.addEventListener('input',ev=>{const el=ev.target;
   if(el.dataset.tf&&tForm){tForm[el.dataset.tf]=el.type==='checkbox'?el.checked:el.value;return}
@@ -1869,7 +1875,7 @@ document.addEventListener('click',async ev=>{
   const t=tickets.find(x=>x.id===id);if(!t)return;const d=draft(t);
   if(act==='start')return upd(id,{status:'In progress',last_note:'Repair started'});
   if(act==='advice'){if(!d.solution.trim()){d.err='Write the advice given before closing.';render();return}d.err='';return upd(id,{solution:d.solution.trim(),status:'Closed',last_note:'Closed with advice'})}
-  if(act==='saveprog')return upd(id,{root_cause:d.rootCause,solution:d.solution,spare_part:d.sparePart,calibration_done:d.calibrationDone,last_note:'Repair progress saved'});
+  if(act==='saveprog')return upd(id,{root_cause:d.rootCause,solution:d.solution,spare_part:d.sparePart,calibration_done:d.calibrationDone,last_note:'Repair progress saved'},'Repair progress saved.');
   if(act==='resolve'){const errs=[];if(!d.rootCause.trim())errs.push('root cause');if(!d.solution.trim())errs.push('solution');
     if(calParts().includes(d.sparePart)&&!d.calibrationDone)errs.push('pressure calibration');
     if(needsChecks(t)){const miss=checks.filter(c=>c.category_id===t.categoryId&&!c.is_optional&&t.checks[c.code]!=='pass');if(miss.length)errs.push('passing checks: '+miss.map(c=>c.name).join(', '))}
@@ -1878,7 +1884,7 @@ document.addEventListener('click',async ev=>{
   if(act==='close')return upd(id,{status:'Closed',last_note:'Customer confirmed'});
   if(act==='back')return upd(id,{status:'In progress',last_note:'Sent back to repair'});
   if(act==='reopen'){if(!d.note.trim()){d.err='Say why the ticket is reopened.';render();return}const n=d.note.trim();d.note='';d.err='';return upd(id,{status:'Open',last_note:'Reopened: '+n})}
-  if(act==='note'){if(!d.note.trim())return;const n=d.note.trim();busy=true;try{await q(sb.from('issue_updates').insert({ticket_no:id,note:n}));d.note='';delete hist[id]}catch(e){note('Could not add note: '+e.message)}busy=false;render();return}
+  if(act==='note'){if(!d.note.trim()){note('Write the note first.');return}const n=d.note.trim();busy=true;try{await q(sb.from('issue_updates').insert({ticket_no:id,note:n}));d.note='';delete hist[id]}catch(e){note('Could not add note: '+e.message)}busy=false;render();return}
   if(act==='chk'){const v=t.checks[b.dataset.c]===b.dataset.v?'':b.dataset.v;busy=true;
     try{if(v)await q(sb.from('check_results').upsert({ticket_no:id,check_code:b.dataset.c,result:v}));else await q(sb.from('check_results').delete().eq('ticket_no',id).eq('check_code',b.dataset.c));
       t.checks[b.dataset.c]=v}catch(e){note('Could not save check: '+e.message)}busy=false;render();return}
@@ -2003,9 +2009,9 @@ function editor(r){r=r||{};const b=root(r.id?'Edit '+r.complaint_id:'New complai
     if(d.contact_phone&&!/^[6-9]\d{9}$/.test(d.contact_phone))throw Error('Phone must be a 10-digit Indian mobile number');
     if(d.date_occurred&&d.date_received&&d.date_occurred>d.date_received)throw Error('Date of occurrence cannot be after the date of complaint');
     if(!d.device_received)d.date_device_received=null;
-    if((!d.serial_number||!d.batch_lot_no)&&!confirm('Serial number or batch number is missing. Save anyway?'))return;
+    if((!d.serial_number||!d.batch_lot_no)&&!(await askConfirm('Missing details','Serial number or batch number is missing. Save anyway?','Save anyway')))return;
     const hits=rows.filter(x=>x.id!==r.id&&!x.is_archived&&d.model_no&&x.model_no===d.model_no&&similar(x.failure_mode,d.failure_mode));
-    if(hits.length){const line='Possible repeat complaints: '+hits.map(x=>x.complaint_id).join(', ');if(!confirm(line+'\nSave and add these references to the history?'))return;if(!(d.history_notes||'').includes(line))d.history_notes=[d.history_notes,line].filter(Boolean).join('\n')}
+    if(hits.length){const line='Possible repeat complaints: '+hits.map(x=>x.complaint_id).join(', ');if(!(await askConfirm('Possible duplicate',line+'\nSave and add these references to the history?','Save')))return;if(!(d.history_notes||'').includes(line))d.history_notes=[d.history_notes,line].filter(Boolean).join('\n')}
     const res=await save(r.id,r.updated_at,d);location.hash='#complaint-'+res.id}catch(err){error(err)}finally{sub.disabled=false}}}
 
 /* detail */
@@ -2015,11 +2021,11 @@ async function detail(r){const who=[r.created_by?'Added by '+e(people[r.created_
   const next={'Open – Awaiting Device':['Open – Under Investigation'],'Open – Under Investigation':['Open – Awaiting Device','CAPA in Progress'],'CAPA in Progress':['Open – Under Investigation','Pending Verification'],'Pending Verification':['CAPA in Progress',...(isAdmin()?['Closed']:[])]};
   let targets=next[r.status]||[];if(isAdmin())targets=closed(r)?['Open – Under Investigation']:[...targets,'Rejected/Invalid'];
   if(canWrite())for(const st of targets)button((closed(r)?'Reopen':'Move to')+': '+st,async()=>{const p={status:st};
-    if(st==='Closed'){const v=prompt('Verification note');if(!v||!v.trim())return;const d=prompt('Actual closure date (YYYY-MM-DD)',today());if(!d)return;p.verification_note=v;p.actual_closure_date=d}
-    if(st==='Rejected/Invalid'||closed(r)){const reason=prompt('Reason for this status change');if(!reason||!reason.trim())return;p.status_reason=reason}
+    if(st==='Closed'){const v=await askText('Close complaint '+r.complaint_id,'Verification note','');if(!v)return;const d=await askText('Close complaint '+r.complaint_id,'Actual closure date',today(),{type:'date',ok:'Close complaint'});if(!d)return;p.verification_note=v;p.actual_closure_date=d}
+    if(st==='Rejected/Invalid'||closed(r)){const reason=await askText((closed(r)?'Reopen':'Move to '+st)+': '+r.complaint_id,'Reason for this status change','',{ok:closed(r)?'Reopen':'Change status',danger:st==='Rejected/Invalid'});if(!reason)return;p.status_reason=reason}
     if(st==='Open – Awaiting Device'&&r.device_received)throw Error('The device is already marked as received');
     await save(r.id,r.updated_at,p);show(location.hash.slice(1),true)});
-  if(isAdmin())button(r.is_archived?'Restore':'Archive',async()=>{const reason=prompt(r.is_archived?'Reason for restoring':'Reason for archiving');if(!reason||!reason.trim())return;await save(r.id,r.updated_at,{is_archived:!r.is_archived,archive_reason:reason});show(location.hash.slice(1),true)});
+  if(isAdmin())button(r.is_archived?'Restore':'Archive',async()=>{const reason=await askText((r.is_archived?'Restore ':'Archive ')+r.complaint_id,r.is_archived?'Reason for restoring':'Reason for archiving','',{ok:r.is_archived?'Restore':'Archive',danger:!r.is_archived});if(!reason||!reason.trim())return;await save(r.id,r.updated_at,{is_archived:!r.is_archived,archive_reason:reason});show(location.hash.slice(1),true)});
   button('Print / Save PDF',()=>printReport(r));
   b.innerHTML='<div class="grid2 ccr-detail">'+fields.map(([group,fs])=>'<section class="card"><h2>'+group+'</h2><dl class="ccr-dl">'+fs.map(([k,l,type])=>'<dt>'+e(l)+'</dt><dd class="ccr-pre">'+e((type==='date'?dfmt(r[k]):fmt(r[k]))||'—')+'</dd>').join('')+'</dl></section>').join('')+
     (r.status_reason?'<section class="card"><h2>Status reason</h2><p class="ccr-pre">'+e(r.status_reason)+'</p></section>':'')+'</div>'+
@@ -2053,6 +2059,23 @@ return {onRoute,reload:()=>{loadedAt=0}};
   let t='';let p=el.parentElement;for(let i=0;i<3&&p&&!t;i++,p=p.parentElement){const l=p.querySelector(':scope > label, :scope > .tlab');if(l)t=l.textContent.trim()}
   t=t||el.placeholder||(el.tagName==='SELECT'&&el.options[0]?el.options[0].text:'')||el.name||'';if(t)el.setAttribute('aria-label',t.replace(/\s*\*$/,'').slice(0,80))})};
  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(name)}).observe(document.getElementById('view'),{childList:true,subtree:true})})();
+
+/* in-page dialogs (browser pop-ups are blocked in some apps and previews) */
+(function(){
+  function box(title,body,okLabel,danger){return new Promise(res=>{const prev=document.activeElement;
+    const w=document.createElement('div');w.className='askwrap';w.innerHTML='<div class="askbox" role="dialog" aria-modal="true" aria-labelledby="asktitle"><h2 id="asktitle"></h2><div class="askbody"></div><div class="row askbtns"><button type="button" class="btn alt" data-ask="no">Cancel</button><button type="button" class="btn'+(danger?' warn':'')+'" data-ask="ok"></button></div></div>';
+    w.querySelector('#asktitle').textContent=title;w.querySelector('.askbody').append(body);w.querySelector('[data-ask=ok]').textContent=okLabel||'OK';document.body.append(w);
+    const inp=w.querySelector('input,textarea'),err=document.createElement('p');err.className='err';err.hidden=true;w.querySelector('.askbody').append(err);
+    const done=v=>{w.remove();document.removeEventListener('keydown',key,true);if(prev&&prev.focus)prev.focus();res(v)};
+    const ok=()=>{if(inp){const v=inp.value.trim();if(!v){err.textContent='This is required.';err.hidden=false;inp.focus();return}done(v)}else done(true)};
+    const key=e=>{if(e.key==='Escape'){e.preventDefault();done(inp?null:false)}else if(e.key==='Enter'&&(!inp||inp.tagName!=='TEXTAREA')){e.preventDefault();ok()}};
+    document.addEventListener('keydown',key,true);
+    w.addEventListener('click',e=>{if(e.target===w||e.target.dataset.ask==='no')done(inp?null:false);else if(e.target.dataset.ask==='ok')ok()});
+    setTimeout(()=>(inp||w.querySelector('[data-ask=ok]')).focus(),0)})}
+  window.askText=(title,label,value,opt={})=>{const f=document.createElement('div');const l=document.createElement('label');l.textContent=label;l.className='req';
+    const i=document.createElement(opt.multiline===false||opt.type?'input':'textarea');if(opt.type)i.type=opt.type;i.value=value||'';i.id='askinput';l.htmlFor='askinput';f.append(l,i);return box(title,f,opt.ok||'Save',opt.danger)};
+  window.askConfirm=(title,message,okLabel,danger)=>{const p=document.createElement('p');p.style.whiteSpace='pre-line';p.style.margin='0';p.textContent=message;return box(title,p,okLabel||'Yes, continue',danger)};
+})();
 </script>
 </body>
 </html>
