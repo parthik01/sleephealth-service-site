@@ -830,18 +830,23 @@ html[data-theme=dark] .timeline .tl-note{background:rgba(124,196,94,.1)}
 .card.delbox{border-color:rgba(179,38,30,.35)}.card.delbox summary b{color:var(--danger,#b3261e)}
 .sec-title{font-size:17px;margin:22px 0 10px}
 .teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:18px}
-.teamcard{margin:0;display:flex;flex-direction:column;gap:12px}
-.tc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.tc-head h3{margin:0 0 2px;font-size:16px}
-.tc-size{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--mute);white-space:nowrap}
-.tc-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tc-nums div{background:rgba(31,122,77,.07);border-radius:10px;padding:8px 6px;text-align:center;min-width:0}
-.tc-nums b{display:block;font-size:20px;line-height:1.1}.tc-nums span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.teamcard{margin:0;display:flex;flex-direction:column;gap:12px;container-type:inline-size;min-width:0}
+.tc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.tc-head>div{min-width:0}.tc-head h3{margin:0 0 2px;font-size:16px}
+.tc-sub{margin:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-size{flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(31,122,77,.10);color:var(--g1);white-space:nowrap}
+/* four number boxes in one row when the card is wide, two-by-two when it is narrow */
+.tc-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@container (max-width:400px){.tc-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tc-nums div{background:rgba(31,122,77,.07);border-radius:10px;padding:8px 6px;text-align:center;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.tc-nums b{display:block;font-size:20px;line-height:1.1}.tc-nums span{display:block;font-size:12px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tc-nums .bad{background:rgba(179,38,30,.09)}.tc-nums .bad b{color:#b3261e}.tc-nums .good b{color:var(--g1)}
 .tc-people{list-style:none;margin:0;padding:0}
-.tc-people li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.tc-people li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .tc-name{flex:1;min-width:0;overflow-wrap:anywhere}.tc-open{color:var(--mute);font-size:13px;white-space:nowrap}
-.avatar.sm{width:26px;height:26px;font-size:12px;flex:none}
-html[data-theme=dark] .tc-nums div{background:rgba(255,255,255,.06)}html[data-theme=dark] .tc-nums .bad{background:rgba(255,99,88,.14)}html[data-theme=dark] .tc-nums .bad b{color:#ff8a80}
+.tc-people .avatar{width:28px;height:28px;font-size:12px;flex:none;box-shadow:none;background:var(--g1);color:#fff}
+html[data-theme=dark] .tc-size{background:rgba(79,191,130,.14);color:#86d9aa}
+html[data-theme=dark] .tc-nums div{background:rgba(255,255,255,.05)}html[data-theme=dark] .tc-nums .bad{background:rgba(255,99,88,.14)}html[data-theme=dark] .tc-nums .bad b{color:#ff8a80}
+html[data-theme=dark] .tc-nums .good b{color:#6fd39b}html[data-theme=dark] .tc-people .avatar{background:#2f8f5b}
 .card.editone{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1389,7 +1394,9 @@ function renderHome(){if(!tasksReady)return taskNotReady();
    - people reporting to the Vertical Head with nobody under them are grouped by job title (e.g. Documentation) */
 function teamCards(){
   const P=emps.map(e=>({id:e.id,name:e.full_name,manager_id:e.manager_id,vh:e.is_vertical_head,active:e.is_active,designation:e.designation}));
-  const T=stTeams(P).filter(t=>t.key!=='vh');
+  // teams with a leader first (Keval's, Kenil's), then job-title groups, then anyone not in a team
+  const rank=t=>t.key==='other'?2:t.lead?0:1;
+  const T=stTeams(P).filter(t=>t.key!=='vh').sort((x,y)=>rank(x)-rank(y));
   const cards=T.map(t=>{const ids=t.ids.filter(id=>(emps.find(e=>e.id===id)||{}).is_active);
     const mine=tasks.filter(x=>ids.includes(x.assigned_to));
     const open=mine.filter(x=>T_OPEN.includes(x.status)).length,od=mine.filter(isOverdue).length,
@@ -1398,7 +1405,7 @@ function teamCards(){
     // members: the lead first, then everyone else by name
     const people=ids.slice().sort((a,b)=>(empName(a)===t.lead?-1:empName(b)===t.lead?1:empName(a).localeCompare(empName(b))));
     const sub=t.lead?'Led by '+t.lead:people.map(empName).join(', ');
-    return `<div class="card teamcard"><div class="tc-head"><div><h3>${esc(t.name)}</h3><div class="sub" style="margin:0;font-size:13px">${esc(sub)}</div></div>
+    return `<div class="card teamcard"><div class="tc-head"><div><h3>${esc(t.name)}</h3><div class="sub tc-sub" title="${esc(sub)}">${esc(sub)}</div></div>
       <span class="tc-size">${ids.length} ${ids.length===1?'person':'people'}</span></div>
       <div class="tc-nums"><div><b>${open}</b><span>Open</span></div><div class="${od?'bad':''}"><b>${od}</b><span>Overdue</span></div><div><b>${pa}</b><span>For approval</span></div><div class="good"><b>${done}</b><span>Completed</span></div></div>
       <ul class="tc-people">${people.map(id=>{const n=tasks.filter(x=>x.assigned_to===id&&T_OPEN.includes(x.status)).length,o=tasks.filter(x=>x.assigned_to===id&&isOverdue(x)).length;
