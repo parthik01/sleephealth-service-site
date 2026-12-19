@@ -827,6 +827,7 @@ body.entering .mtop,body.entering .bnav{animation:enFade .5s ease both}
 @media (max-width:600px){.timeline .tl-item{grid-template-columns:1fr;gap:2px}.timeline .tl-time{order:2;font-size:12px}}
 html[data-theme=dark] .timeline .tl-item::before{background:#152019}
 html[data-theme=dark] .timeline .tl-note{background:rgba(124,196,94,.1)}
+.card.delbox{border-color:rgba(179,38,30,.35)}.card.delbox summary b{color:var(--danger,#b3261e)}
 .card.editone{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1019,10 +1020,13 @@ async function start(){
   if(recovery){renderRecovery();return}
   if(!me){const {data,error}=await sb.rpc('portal_profile');
     if(error){view.innerHTML=`<div class="empty">Could not check your access: ${esc(error.message)}</div>`;return}
-    me=data&&data[0]||null}
+    me=data&&data[0]||null;
+    // Super Admin (Parthik and Akshay only) is checked by the database, never decided in the browser.
+    // The browser only uses it to show or hide buttons; the database refuses anyone else anyway.
+    if(me){try{const sa=await sb.rpc('is_super_admin');me.is_super_admin=!sa.error&&sa.data===true}catch(e){me.is_super_admin=false}}}
   if(!me){buildNav();document.body.classList.add('out');view.innerHTML=`<div class="auth card"><h2>Waiting for access</h2><p>You're signed in as <b>${esc(session.user.email)}</b>, but this email isn't on the service team list yet.</p><p class="sub" style="margin:0">Ask your admin to add this email under Employees, then refresh this page.</p></div>`;return}
   document.body.classList.remove('out');buildNav();
-  $('#who').innerHTML=`<div class="avatar">${esc((me.full_name||'?').trim().charAt(0).toUpperCase())}</div><div><div class="wname">${esc(me.full_name)}</div><div class="wrole">${me.is_vertical_head?'Vertical Head':esc(me.role)+' · service'}</div></div><button id="signout" title="Sign out">Sign out</button>`;
+  $('#who').innerHTML=`<div class="avatar">${esc((me.full_name||'?').trim().charAt(0).toUpperCase())}</div><div><div class="wname">${esc(me.full_name)}</div><div class="wrole">${isSA()?'Super Admin':me.is_vertical_head?'Vertical Head':esc(me.role)+' · service'}</div></div><button id="signout" title="Sign out">Sign out</button>`;
   if(!loaded)await loadAll();schedule()}
 function renderAuth(){
   const t=authMode;
@@ -1124,7 +1128,7 @@ function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+
   $('#ubtn').textContent=(me.full_name||'?').trim().charAt(0).toUpperCase();
   if(typeof updBadge==='function')updBadge()}
 function toggleUmenu(open){const m=$('#umenu');if(open===undefined)open=m.hidden;m.hidden=!open;$('#ubtn').setAttribute('aria-expanded',String(open));
-  if(open)m.innerHTML=`<div class="uhead"><div class="avatar">${esc((me.full_name||'?').charAt(0).toUpperCase())}</div><div><b>${esc(me.full_name)}</b><div class="sub" style="margin:0;font-size:13px">${me.is_vertical_head?'Vertical Head':esc(me.role)+' · service'}</div></div></div>
+  if(open)m.innerHTML=`<div class="uhead"><div class="avatar">${esc((me.full_name||'?').charAt(0).toUpperCase())}</div><div><b>${esc(me.full_name)}</b><div class="sub" style="margin:0;font-size:13px">${isSA()?'Super Admin':me.is_vertical_head?'Vertical Head':esc(me.role)+' · service'}</div></div></div>
   ${me.is_portal_admin?`<a href="#team">${ic('users')}Employees</a>`:''}<a href="#notifications">${ic('bell')}Notifications${pushState==='on'?' · on this phone':''}</a><a href="#activity">${ic('act')}Activity</a><a href="#cover">${ic('book')}Cover guide</a><a href="#settings">${ic('gear')}Settings</a><button type="button" class="umth" data-theme-toggle><span class="th-to-dark">${ic('moon')}Dark mode</span><span class="th-to-light">${ic('sun')}Light mode</span></button>${canStats?`<a href="#stats">${ic('chart')}Team statistics</a>`:''}${standalone()?'':`<a href="#notifications">${ic('plus')}Install app</a>`}<button id="signout">Sign out</button>`}
 document.addEventListener('click',ev=>{if(ev.target.closest('#ubtn')){toggleUmenu();return}if(!ev.target.closest('#umenu')&&!$('#umenu').hidden)toggleUmenu(false);else if(ev.target.closest('#umenu a'))toggleUmenu(false)});
 
@@ -1283,6 +1287,8 @@ const todayIST=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const fdate=d=>{if(!d)return '';const x=new Date(d+'T00:00:00');return isNaN(x)?'':x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
 const isVH=()=>!!(me&&me.is_vertical_head);
+// isSA(): true only for Super Admins. They can edit, reassign and delete ANY task.
+const isSA=()=>!!(me&&me.is_super_admin);
 const isPAdmin=()=>!!(me&&me.is_portal_admin);
 const empName=id=>{const e=emps.find(x=>x.id===id);return e?e.full_name:''};
 function mgrsOf(id){const out=[];let e=emps.find(x=>x.id===id);while(e&&e.manager_id&&!out.includes(e.manager_id)){out.push(e.manager_id);e=emps.find(x=>x.id===e.manager_id)}return out}
@@ -1884,14 +1890,17 @@ function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||
     <div style="margin-top:10px"><label class="req" for="rj-${id}">Reason</label><textarea id="rj-${id}" data-td="rejReason" placeholder="e.g. I am at the Valsad camp all next week">${esc(d.rejReason||'')}</textarea></div>
     <button class="btn warn" style="margin-top:8px" data-tact="reject" data-id="${id}">${armed['rj'+id]?'Click again to reject':'Reject task'}</button>
     <p class="sub" style="font-size:12.5px;margin:8px 0 0">${esc(t.creator?t.creator.full_name:'The person who assigned it')} is told, with your reason.</p></details>`);
-  const canEdit=t.created_by===me.id&&!t.edited_at&&!['Completed','Cancelled','Archived','Rejected','Pending Approval'].includes(t.status);
-  if(canEdit){const e=d.edit;parts.push(e?`<div class="card"><h2>Edit task</h2><p class="sub" style="margin:0 0 10px">You can edit a task once after creating it. ${t.assigned_to!==me.id?esc(empName(t.assigned_to))+' is told what changed.':''}</p>
+  // Normal rule: only the creator, only once, only while the task is still open.
+  // Super Admins skip all three (the database task_edit() applies the same rule).
+  const sa=isSA();
+  const canEdit=sa||(t.created_by===me.id&&!t.edited_at&&!['Completed','Cancelled','Archived','Rejected','Pending Approval'].includes(t.status));
+  if(canEdit){const e=d.edit;parts.push(e?`<div class="card"><h2>Edit task</h2><p class="sub" style="margin:0 0 10px">${sa?'As Super Admin you can edit any task, as often as needed.':'You can edit a task once after creating it.'} ${t.assigned_to!==me.id?esc(empName(t.assigned_to))+' is told what changed.':''}</p>
     <label class="req" for="ed-t-${id}">Task</label><input id="ed-t-${id}" data-ted="title" value="${esc(e.title)}" maxlength="200">
     <div class="grid2" style="margin-top:10px"><div><label for="ed-d-${id}">Due date</label><input type="date" id="ed-d-${id}" data-ted="due" value="${esc(e.due||'')}"></div>
      <div><label>Priority</label><div class="row" style="gap:6px">${[['Medium','Normal'],['High','High'],['Critical','Urgent']].map(([v,l])=>`<button type="button" class="qd ${e.pr===v||(v==='Medium'&&e.pr==='Low')?'on':''}" data-tedpr="${v}">${l}</button>`).join('')}</div></div></div>
     <label for="ed-n-${id}" style="margin-top:10px;display:block">Notes</label><textarea id="ed-n-${id}" data-ted="desc">${esc(e.desc||'')}</textarea>
-    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-tact="editsave" data-id="${id}">${armed['ed'+id]?'Click again to save (no more edits after this)':'Save changes'}</button><button class="btn alt" data-tact="editcancel" data-id="${id}">Cancel</button></div></div>`
-    :`<div class="card editone"><div><b>Need to change something?</b><div class="sub" style="margin:2px 0 0;font-size:13px">You can edit this task once.</div></div><button class="btn alt sm" data-tact="editopen" data-id="${id}">Edit task</button></div>`)}
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-tact="editsave" data-id="${id}">${armed['ed'+id]?(sa?'Click again to save':'Click again to save (no more edits after this)'):'Save changes'}</button><button class="btn alt" data-tact="editcancel" data-id="${id}">Cancel</button></div></div>`
+    :`<div class="card editone"><div><b>Need to change something?</b><div class="sub" style="margin:2px 0 0;font-size:13px">${sa?'As Super Admin you can edit any task, as often as needed.':'You can edit this task once.'}</div></div><button class="btn alt sm" data-tact="editopen" data-id="${id}">Edit task</button></div>`)}
   if(t.status==='Rejected'){const R=(Array.isArray(tHist[id])?tHist[id]:[]).filter(h=>h.action==='Rejected').pop();
     const canRe=t.created_by===me.id||auth;
     parts.push(`<div class="card rejected"><h2>Rejected by ${esc(t.assignee?t.assignee.full_name:'')}</h2><p style="margin:0 0 4px"><b>Reason:</b> ${esc(R&&R.remarks?R.remarks:'(loading…)')}</p>
@@ -1899,6 +1908,17 @@ function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||
       <div><label for="rn-${id}">Note for them (optional)</label><input id="rn-${id}" data-td="reNote" value="${esc(d.reNote||'')}"></div></div>
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-tact="reassign" data-id="${id}">Reassign</button></div>
       <p class="sub" style="font-size:12.5px;margin:8px 0 0">Or cancel it below with a reason.</p>`:''}</div>`);parts.unshift(parts.pop())}
+  // Super Admin only: reassign any open task (rejected tasks already have their own reassign box above).
+  if(sa&&!['Completed','Cancelled','Archived','Rejected'].includes(t.status))parts.push(`<details class="card" ${d.reTo?'open':''}><summary><b>Reassign task</b> <span class="sub" style="margin:0">Give it to someone else</span></summary>
+    <div class="grid2" style="margin-top:12px"><div><label for="sra-${id}">Give it to</label><select id="sra-${id}" data-td="reTo"><option value="">Choose a person</option>${assignable.filter(a=>a.id!==t.assigned_to).map(a=>`<option value="${a.id}" ${String(d.reTo)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)}${noLogin(a.id)?' (not signed in yet)':''}</option>`).join('')}</select></div>
+      <div><label for="srn-${id}">Note for them (optional)</label><input id="srn-${id}" data-td="reNote" value="${esc(d.reNote||'')}"></div></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-tact="reassign" data-id="${id}">Reassign</button></div>
+    <p class="sub" style="font-size:12.5px;margin:8px 0 0">It starts again at 0% for the new person, and they are told.</p></details>`);
+  // Super Admin only: delete permanently. Two clicks are needed; the database keeps a copy in the audit log.
+  if(sa)parts.push(`<details class="card delbox" ${d.delReason?'open':''}><summary><b>Delete task permanently</b></summary>
+    <p class="sub" style="margin:10px 0 8px">This removes the task, its history, comments, steps and alerts. It can't be undone. A copy is kept in the audit log.</p>
+    <label for="dl-${id}">Reason (optional)</label><textarea id="dl-${id}" data-td="delReason" placeholder="e.g. Created twice by mistake">${esc(d.delReason||'')}</textarea>
+    <button class="btn warn" style="margin-top:8px" data-tact="delete" data-id="${id}">${armed['del'+id]?'Click again to delete for good':'Delete task'}</button></details>`);
   if(mine&&NEXT[t.status])parts.push(`<div class="card"><h2>${(t.shares||[]).length?(myShare(t)?'Update your part ('+myShare(t).pct+'%) and status':'Update status'):'Update progress'}</h2>
     ${t.kind==='Main task'&&Array.isArray(tChk[t.id])&&tChk[t.id].some(c=>!c.removed)&&!(t.shares||[]).length?`<p class="sub" style="margin:0 0 8px">Progress comes from the steps you tick (now ${t.progress}%). You can still change the status here.</p>`:(t.shares||[]).length&&!myShare(t)?`<p class="sub" style="margin:0 0 8px">Progress comes from your team's parts (now ${t.progress}%). You can still change the status here.</p>`:`<label for="tp-${id}">${(t.shares||[]).length?'Your part':'Progress'}: <b id="pv-${id}">${d.progress}%</b></label><input id="tp-${id}" type="range" min="0" max="100" step="5" value="${d.progress}" data-td="progress" style="padding:0;min-height:30px">`}
     <div class="grid2" style="margin-top:8px"><div><label>Status</label><select data-td="status">${NEXT[t.status].map(s=>`<option ${(d.status||NEXT[t.status][0])===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
@@ -2033,6 +2053,13 @@ document.addEventListener('click',async ev=>{
   if(a==='editsave'&&d.edit){if((d.edit.title||'').trim().length<3){d.err='Write the task (at least 3 characters).';return render()}if(!twice(b,'ed'+id))return render();
     return tcall(t,'task_edit',{p_id:id,j:{title:d.edit.title,due_date:d.edit.due,priority:d.edit.pr,description:d.edit.desc}},x=>{x.edit=null})}
   if(a==='reject'){if((d.rejReason||'').trim().length<5){d.err='Write the reason for rejecting (at least 5 characters).';return render()}if(!twice(b,'rj'+id))return render();return tcall(t,'task_reject',{p_id:id,p_reason:d.rejReason},x=>{x.rejReason=''})}
+  if(a==='delete'){if(!twice(b,'del'+id))return render();d.err='';busy=true;render();
+    try{await q(sb.rpc('task_delete',{p_id:id,p_reason:(d.delReason||'').trim()||null}));
+      // Gone from the database, so remove it from everything the page has in memory too.
+      tasks=tasks.filter(x=>x.id!==id);notifs=notifs.filter(n=>n.task_id!==id);
+      delete tHist[id];delete tComm[id];delete tChk[id];delete tReq[id];delete tShare[id];delete tdd[id];
+      actRows=null;if(t.group_no)delete gSum[t.group_no];busy=false;updBadge();note('Task '+t.task_no+' deleted');location.hash='#tasks-all';render()}
+    catch(e){busy=false;d.err=e.message||'Could not delete';render()}return}
   if(a==='reassign'){if(!d.reTo){d.err='Choose who should take the task.';return render()}return tcall(t,'task_reassign',{p_id:id,p_to:Number(d.reTo),p_note:d.reNote||null},x=>{x.reTo='';x.reNote=''})}
   if(a==='progress')return tcall(t,'task_progress',{p_id:id,p_progress:Number(d.progress),p_status:d.status||NEXT[t.status][0],p_remarks:d.remarks},x=>{x.remarks='';x.status=''});
   if(a==='submit')return tcall(t,'task_submit',{p_id:id,p_remarks:d.subRemarks,p_completion_date:d.subDate},x=>{x.subRemarks=''});
