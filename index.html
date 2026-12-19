@@ -745,6 +745,23 @@ html[data-theme=dark] .tp-Rejected{background:rgba(255,120,110,.15);color:#ffaaa
 .askbox h2{margin:0 0 12px;font-size:18px}.askbox textarea{min-height:96px}.askbox .err{margin:8px 0 0}
 .askbtns{justify-content:flex-end;gap:8px;margin-top:16px}
 html[data-theme=dark] .askbox{background:#152019;color:#e6eee9}
+
+/* quick task */
+.qfab{position:fixed;right:28px;bottom:28px;z-index:60;display:none;align-items:center;gap:8px;padding:14px 20px 14px 16px;border:0;border-radius:999px;background:var(--dg);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 14px 30px -12px rgba(20,83,45,.7)}
+.qfab:hover{background:#0f4123}.qfab:focus-visible{outline:3px solid rgba(47,154,99,.45);outline-offset:3px}
+body.mod-tasks:not(.out) .qfab{display:inline-flex}
+@media (max-width:900px){body.mod-tasks .qfab{display:none!important}}
+.qbox .qseg{display:flex;margin:12px 0 0}.qbox .qseg button{flex:1;justify-content:center}
+.qbox #qb-title{font-size:17px;padding:14px 16px;min-height:52px}
+.qok{flex-basis:100%;font-size:13px;color:var(--dg);font-weight:600;margin:0}
+html[data-theme=dark] .qfab{background:#2a8a57}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:1100;background:#16231b;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;max-width:min(520px,calc(100% - 32px));box-shadow:0 14px 30px -12px rgba(0,0,0,.5);transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){.toast{bottom:96px}}
+html[data-theme=dark] .toast{background:#e6eee9;color:#10231a}
+
+@media (max-width:900px),(hover:none){.qtip{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -829,6 +846,7 @@ html[data-theme=dark] .askbox{background:#152019;color:#e6eee9}
 <div class="umenu" id="umenu" hidden></div>
 <div class="content">
   <div id="note" class="note" hidden></div>
+  <button type="button" class="qfab" data-quick aria-label="Quick task (Q)" title="Quick task (press Q)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Quick task</span></button>
   <main id="view"><p class="sub">Loading…</p></main>
 </div>
 <nav class="bnav" id="bnav" hidden aria-label="Section menu"></nav>
@@ -966,14 +984,14 @@ function navItems(mod){const adm=me&&me.is_portal_admin,mgr=me&&(me.has_reports|
     bottom:[['tickets','ticket','Tickets'],['complaints','cmp','Complaints'],['new','plus','New issue',1],['library','lib','Library'],['notifications','bell','Alerts']]};
   const canA=assignable.some(a=>!a.is_self);
   return{side:[['home','home','Overview'],['tasks-daily','tasks','Daily tasks'],['tasks-assigned','list','Assigned to me'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','Add daily task'],canA&&['task-assign','send','Assign a task'],['activity','act','Activity'],canStats&&['stats','chart','Team statistics'],['cover','book','Cover guide'],['notifications','bell','Notifications'],['settings','gear','Settings'],adm&&['team','users','Employees','Administration']].filter(Boolean),
-    bottom:[['home','home','Home'],['tasks-daily','tasks','Daily'],['task-new','plus','Add',1],['tasks-assigned','list','Assigned'],['notifications','bell','Alerts']]}}
+    bottom:[['home','home','Home'],['tasks-daily','tasks','Daily'],['task-new','plus','Quick',1],['tasks-assigned','list','Assigned'],['notifications','bell','Alerts']]}}
 function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=true;return}
   const r=route();curMod=modOf(r);document.body.classList.toggle('mod-service',curMod==='service');document.body.classList.toggle('mod-tasks',curMod!=='service');
   const key=navKeyOf(r),it=navItems(curMod);let lastH='';
   const sw=`<a href="#home" title="Tasks" class="${curMod==='tasks'?'on':''}">${ic('check')}<span>Tasks</span></a><a href="#tickets" title="Service" class="${curMod==='service'?'on':''}">${ic('wrench')}<span>Service</span></a>`;
   $('#modsw').innerHTML=sw;$('#modsw2').innerHTML=sw;
   $('#nav').innerHTML=it.side.map(([k,i,l,h])=>{const head=h&&h!==lastH?`<div class="navh">${h}</div>`:'';lastH=h||lastH;return head+`<a href="#${k}" class="${key===k?'on':''}" title="${l}">${ic(i)}<span>${l}</span>${k==='notifications'?'<b class="nbadge" data-badge hidden>0</b>':''}</a>`}).join('');
-  $('#bnav').innerHTML=it.bottom.map(([k,i,l,fab])=>`<a href="#${k}" class="${key===k?'on':''}${fab?' fab':''}" aria-label="${l}"><span class="ic">${ic(i)}${k==='notifications'?'<b class="nbadge" data-badge hidden>0</b>':''}</span><span class="lbl">${l}</span></a>`).join('');
+  $('#bnav').innerHTML=it.bottom.map(([k,i,l,fab])=>`<a href="#${k}" class="${key===k?'on':''}${fab?' fab':''}" aria-label="${k==='task-new'?'Quick task':l}"${k==='task-new'?' data-quick':''}><span class="ic">${ic(i)}${k==='notifications'?'<b class="nbadge" data-badge hidden>0</b>':''}</span><span class="lbl">${l}</span></a>`).join('');
   for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=false;
   $('#ubtn').textContent=(me.full_name||'?').trim().charAt(0).toUpperCase();
   if(typeof updBadge==='function')updBadge()}
@@ -1408,10 +1426,32 @@ document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset&&el.dat
 /* --- Quick add, today, checklist, reminders --- */
 const tChk={};let qaBusy=false,qaErr='';
 function quickAdd(){return `<form class="qadd card" id="qadd" autocomplete="off"><span class="qic">${ic('plus')}</span><input id="qa-title" placeholder="Add a task for yourself… (press Enter)" maxlength="200" aria-label="Quick task">
-  <select id="qa-when" aria-label="When"><option value="${todayIST()}">Today</option><option value="${addDays(todayIST(),1)}">Tomorrow</option><option value="">No date</option></select>
+  <select id="qa-when" aria-label="When"><option value="${todayIST()}">To do today</option><option value="${addDays(todayIST(),1)}">To do tomorrow</option><option value="">To do, no date</option><option value="done">Done today ✓</option></select>
   <button class="btn sm" ${qaBusy?'disabled':''}>Add</button><a class="sub qmore" href="#task-new">More options</a>${qaErr?`<span class="err" style="flex-basis:100%;margin:0">${esc(qaErr)}</span>`:''}</form>`}
 document.addEventListener('submit',async ev=>{if(ev.target.id!=='qadd')return;ev.preventDefault();const t=$('#qa-title').value.trim();if(t.length<3){qaErr='Write at least 3 characters.';return render()}
-  qaBusy=true;qaErr='';render();try{await q(sb.rpc('task_quick_create',{j:{title:t,due_date:$('#qa-when').value,kind:'Task'}}));await loadTaskData();actRows=null}catch(e){qaErr=e.message||'Could not add'}qaBusy=false;render();const i=$('#qa-title');if(i&&!qaErr)i.focus()});
+  const w=$('#qa-when').value;qaBusy=true;qaErr='';render();try{await quickSave(t,w==='done'?'done':w);flashQa(w==='done'?'Logged as done: '+t:'Added: '+t)}catch(e){qaErr=e.message||'Could not add'}qaBusy=false;render();const i=$('#qa-title');if(i&&!qaErr)i.focus()});
+let qaMsg='';
+function flashQa(m){qaMsg=m;let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=m;el.classList.add('on');clearTimeout(flashQa.t);flashQa.t=setTimeout(()=>{el.classList.remove('on');if(qaMsg===m){qaMsg='';render()}},4000)}
+async function quickSave(title,when){if(when==='done')await q(sb.rpc('task_create',{j:{title,completed:true,completion_date:todayIST(),completion_remarks:title}}));
+  else await q(sb.rpc('task_quick_create',{j:{title,due_date:when||'',kind:'Task'}}));await loadTaskData();actRows=null}
+/* Quick task box: one line, to do or done, from anywhere in Tasks (button, phone +, or the Q key) */
+async function quickBox(){if(!me||document.querySelector('.askwrap'))return;const prev=document.activeElement;
+  const w=document.createElement('div');w.className='askwrap';w.innerHTML=`<form class="askbox qbox" role="dialog" aria-modal="true" aria-labelledby="qbt" autocomplete="off"><h2 id="qbt">Quick task</h2>
+   <input id="qb-title" maxlength="200" placeholder="What did you do, or need to do?" aria-label="Task">
+   <div class="tseg qseg" role="radiogroup" aria-label="Status"><button type="button" role="radio" data-qw="${todayIST()}" class="on" aria-checked="true">To do today</button><button type="button" role="radio" data-qw="${addDays(todayIST(),1)}" aria-checked="false">Tomorrow</button><button type="button" role="radio" data-qw="done" aria-checked="false">Done ✓</button></div>
+   <p class="err" hidden></p><div class="row askbtns"><a class="linkbtn" href="#task-new" data-qb="more" style="margin-right:auto">More options</a><button type="button" class="btn alt" data-qb="no">Cancel</button><button class="btn" data-qb="ok">Add</button></div>
+   <p class="sub qtip" style="margin:10px 0 0;font-size:12.5px">Tip: press <b>Q</b> anywhere in Tasks to open this.</p></form>`;
+  document.body.append(w);const f=w.querySelector('form'),inp=w.querySelector('#qb-title'),err=w.querySelector('.err'),ok=w.querySelector('[data-qb=ok]');let when=todayIST();
+  const close=()=>{w.remove();document.removeEventListener('keydown',key,true);if(prev&&prev.focus)prev.focus()};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();close()}};document.addEventListener('keydown',key,true);
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-qw],[data-qb]');if(e.target===w)return close();if(!b)return;
+    if(b.dataset.qw){when=b.dataset.qw;w.querySelectorAll('[data-qw]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});ok.textContent=when==='done'?'Log as done':'Add';inp.focus()}
+    else if(b.dataset.qb==='no')close();else if(b.dataset.qb==='more')close()});
+  f.addEventListener('submit',async e=>{e.preventDefault();const t=inp.value.trim();if(t.length<3){err.textContent='Write at least 3 characters.';err.hidden=false;inp.focus();return}
+    ok.disabled=true;ok.textContent='Saving…';try{await quickSave(t,when);close();flashQa((when==='done'?'Logged as done: ':'Added: ')+t);render()}catch(x){err.textContent=x.message||'Could not save';err.hidden=false;ok.disabled=false;ok.textContent=when==='done'?'Log as done':'Add'}});
+  setTimeout(()=>inp.focus(),0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-quick]');if(b){e.preventDefault();quickBox()}});
+document.addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&me&&!document.body.classList.contains('out')&&!document.body.classList.contains('mod-service')&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))&&!e.target.isContentEditable){e.preventDefault();quickBox()}});
 function todayCard(){const d=todayIST(),mine=tasks.filter(t=>t.assigned_to===me.id&&T_OPEN.includes(t.status));
   const meet=mine.filter(t=>t.kind==='Meeting'&&t.meeting_at&&new Date(t.meeting_at).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})===d).sort((a,b)=>a.meeting_at.localeCompare(b.meeting_at));
   const fu=mine.filter(t=>t.remind_at&&new Date(t.remind_at).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})<=d);
