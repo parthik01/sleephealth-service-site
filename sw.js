@@ -1,8 +1,10 @@
 /* SleepHealth Portal service worker: makes the portal installable, keeps the app
    shell available on weak connections, and shows phone notifications. */
-const CACHE = 'sh-portal-v1';
+const CACHE = 'sh-portal-v2';
 const ASSETS = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'SleepHealth_Logo_Color.svg', 'Meril_Logo_Color.svg',
-  'icon-192.png', 'icon-512.png', 'badge-96.png', 'apple-touch-icon.png'];
+  'icon-192.png', 'icon-512.png', 'badge-96.png', 'apple-touch-icon.png',
+  'vendor/supabase.min.js', 'fonts/plus-jakarta-sans-latin-400-normal.woff2', 'fonts/plus-jakarta-sans-latin-500-normal.woff2',
+  'fonts/plus-jakarta-sans-latin-600-normal.woff2', 'fonts/plus-jakarta-sans-latin-700-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -14,19 +16,19 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// Pages and settings: network first (always the latest), cached copy only when offline.
-// Images and icons: cached copy first. Database requests are never cached.
+// App files (page, scripts, fonts, icons): show the saved copy at once and refresh it in the background,
+// so the app opens instantly on a phone even on a slow connection; the next start uses the refreshed copy.
+// Database requests (another origin) are never touched.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  const fresh = e.request.mode === 'navigate' || /\.(html|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
-  if (fresh) {
-    e.respondWith(fetch(e.request)
-      .then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
-    return;
-  }
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  const key = e.request.mode === 'navigate' ? 'index.html' : e.request;
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const cached = await c.match(key, { ignoreSearch: true });
+    const fresh = fetch(e.request).then(r => { if (r.ok) c.put(key, r.clone()); return r; }).catch(() => cached || c.match('index.html'));
+    if (cached) { e.waitUntil(fresh.catch(() => {})); return cached; }
+    return fresh;
+  }));
 });
 
 self.addEventListener('push', e => {

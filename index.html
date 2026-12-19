@@ -14,9 +14,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SleepHealth">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://lvjlpwgtrqrjevhhqtxl.supabase.co" crossorigin>
+<link rel="preload" href="vendor/supabase.min.js" as="script">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+
 /* SleepHealth Solutions · glass theme (deep blue → teal, frosted panels) */
 :root{color-scheme:light;
 --navy:#06243f;--blue:#0b4f7c;--blue2:#1673b3;--teal:#0f9f93;--teal2:#14c2b0;--mint:#7ee8d9;
@@ -798,6 +804,30 @@ body.out .side-th{display:none}
 .umth span{display:inline-flex;align-items:center;gap:10px}
 
 .umenu .umth{color:var(--ink)}
+
+/* smooth arrival after the loading screen (start and sign-in) */
+body.entering .side{animation:enSide .5s cubic-bezier(.2,.7,.2,1) both}
+body.entering #view{animation:enView .55s cubic-bezier(.2,.7,.2,1) .05s both}
+body.entering .mtop,body.entering .bnav{animation:enFade .5s ease both}
+@keyframes enSide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes enView{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes enFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){body.entering .side,body.entering #view,body.entering .mtop,body.entering .bnav{animation:none}}
+
+/* timeline: grouped by day, plain sentences */
+.timeline{list-style:none;margin:0;padding:0}
+.timeline .tl-day{font-size:12.5px;font-weight:700;color:var(--mute);margin:14px 0 6px;letter-spacing:.01em}
+.timeline .tl-day:first-child{margin-top:0}
+.timeline .tl-item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 0 8px;border-left:2px solid var(--line);margin-left:6px;padding-left:12px;position:relative}
+.timeline .tl-item::before{content:"";position:absolute;left:-6px;top:13px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--dg2)}
+.timeline .tl-time{font-size:12.5px;color:var(--mute);padding-top:1px}
+.timeline .tl-body{font-size:14px;line-height:1.4}
+.timeline .tl-extra{color:var(--mute);font-size:13px}
+.timeline .tl-note{margin-top:4px;font-size:13.5px;color:var(--ink);background:rgba(105,178,77,.08);border-radius:10px;padding:6px 10px}
+@media (max-width:600px){.timeline .tl-item{grid-template-columns:1fr;gap:2px}.timeline .tl-time{order:2;font-size:12px}}
+html[data-theme=dark] .timeline .tl-item::before{background:#152019}
+html[data-theme=dark] .timeline .tl-note{background:rgba(124,196,94,.1)}
+.card.editone{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -953,7 +983,7 @@ body.out .side-th{display:none}
 </div>
 
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase.min.js"></script>
 <script>
 (function(){
 /* ---- Connection (publishable key: safe to be public; access is enforced by database rules) ---- */
@@ -985,7 +1015,7 @@ const canWrite=()=>me&&(me.role==='Admin'||me.role==='Engineer');
 sb.auth.onAuthStateChange((ev,s)=>{session=s;if(ev==='PASSWORD_RECOVERY'){recovery=true}start()});
 async function start(){
   if(!session){me=null;buildNav();document.body.classList.add('out');$('#who').innerHTML='';renderAuth();return}
-  document.body.classList.remove('out');$('#who').innerHTML=`<div class="wname">${esc(session.user.email)}</div><button id="signout">Sign out</button>`;
+  if(document.body.classList.contains('out')&&window.shSplash)shSplash.show();document.body.classList.remove('out');$('#who').innerHTML=`<div class="wname">${esc(session.user.email)}</div><button id="signout">Sign out</button>`;
   if(recovery){renderRecovery();return}
   if(!me){const {data,error}=await sb.rpc('portal_profile');
     if(error){view.innerHTML=`<div class="empty">Could not check your access: ${esc(error.message)}</div>`;return}
@@ -1045,13 +1075,13 @@ function norm(r){const d=r.device_units||{},p=d.products||{},c=d.customers||{};c
     photos:(r.issue_photos||[]).filter(x=>!x.is_deleted).map(x=>x.file_url)}}
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 async function loadAll(){
-  try{[cats,products,library,spares,checks]=await Promise.all([
+  try{[cats,products,library,spares,checks]=(await Promise.all([Promise.all([
       q(sb.from('categories').select('id,name').order('id')),
       q(sb.from('products').select('id,name,category_id,product_type,is_active').order('name')),
       q(sb.from('issue_library').select('*').order('code')),
       q(sb.from('spare_parts').select('*')),
-      q(sb.from('repair_checks').select('*').order('sort_order'))]);
-    await loadTickets();if(isAdmin())await loadTeam();await loadTaskData();loaded=true;note('');try{if(!location.hash&&localStorage.getItem('sh-start')==='service')location.hash='#tickets'}catch(e){}}
+      q(sb.from('repair_checks').select('*').order('sort_order'))]),loadTickets(),isAdmin()?loadTeam():null,loadTaskData()]))[0];
+    loaded=true;if(window.shSplash)shSplash.hide();note('');try{if(!location.hash&&localStorage.getItem('sh-start')==='service')location.hash='#tickets'}catch(e){}}
   catch(e){note('Could not load data: '+e.message)}}
 async function loadTickets(){const rows=await q(sb.from('issues').select(TSEL).order('updated_at',{ascending:false}).limit(2000));tickets=rows.map(norm)}
 async function loadTeam(){team=await q(sb.from('app_users').select('id,full_name,email,role,is_active,auth_user_id').order('full_name'))}
@@ -1080,7 +1110,7 @@ function navKeyOf(r){if(r.name==='ticket')return 'tickets';if(r.name==='complain
 function navItems(mod){const adm=me&&me.is_portal_admin,mgr=me&&(me.has_reports||me.is_vertical_head);
   if(mod==='service')return{side:[['tickets','ticket','Service tickets'],['complaints','cmp','Complaints'],['new','plus','New issue'],['library','lib','Issue library'],['products','box','Products'],['settings','gear','Settings'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['tickets','ticket','Tickets'],['complaints','cmp','Complaints'],['new','plus','New issue',1],['library','lib','Library'],['notifications','bell','Alerts']]};
-  const canA=assignable.some(a=>!a.is_self);
+  const canA=assignable.some(a=>!a.is_self)||emps.some(e=>e.is_active&&e.id!==me.id);
   return{side:[['home','home','Overview'],['tasks-daily','tasks','Daily tasks'],['tasks-assigned','list','Assigned to me'],mgr&&['tasks-team','team','Team tasks'],['tasks-approvals','appr','Approvals'],['task-new','plus','Add daily task'],canA&&['task-assign','send','Assign a task'],['activity','act','Activity'],canStats&&['stats','chart','Team statistics'],['cover','book','Cover guide'],['notifications','bell','Notifications'],['settings','gear','Settings'],adm&&['team','users','Employees','Administration']].filter(Boolean),
     bottom:[['home','home','Home'],['tasks-daily','tasks','Daily'],['task-new','plus','Quick',1],['tasks-assigned','list','Assigned'],['notifications','bell','Alerts']]}}
 function buildNav(){if(!me){for(const id of ['nav','modsw','mtop','bnav'])$('#'+id).hidden=true;return}
@@ -1262,11 +1292,13 @@ const isOverdue=t=>t.current_due&&t.current_due<todayIST()&&T_OPEN.includes(t.st
 const dueSoon=t=>t.current_due&&!isOverdue(t)&&T_OPEN.includes(t.status)&&t.current_due<=addDays(todayIST(),2);
 const SL=s=>s==='Accepted'||s==='Awaiting Acceptance'?'To do':s;
 const tPill=s=>`<span class="pill tp-${String(s).replace(/\s+/g,'-')}">${esc(SL(s))}</span>`;
-const prPill=p=>`<span class="pill pr-${esc(p)}">${esc(p)}</span>`;
+const PRL={Low:'Low',Medium:'Normal',High:'High',Critical:'Urgent'};const prName=p=>PRL[p]||p;
+const prPill=p=>`<span class="pill pr-${esc(p)}">${esc(prName(p))}</span>`;
 const KIND_PILL={'Main task':'tp-Group','Meeting':'tp-Pending-Approval','Follow-up':'tp-Awaiting-Acceptance','Reminder':'tp-In-Progress'};
 const fmtTime=d=>d?new Date(d).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
 const fmtWhen=d=>d?new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
-function flags(t){return `${t.kind&&t.kind!=='Task'?`<span class="pill ${KIND_PILL[t.kind]}">${esc(t.kind)}${t.kind==='Meeting'&&t.meeting_at?' · '+esc(fmtWhen(t.meeting_at)):''}</span>`:''}${t.group_no?'<span class="pill tp-Group">Group</span>':''}${isOverdue(t)?'<span class="pill flag-od">Overdue</span>':''}${dueSoon(t)?'<span class="pill flag-ds">Due soon</span>':''}${t.concern_open?'<span class="pill flag-cn">Concern</span>':''}`}
+function flags(t){return flagsBase(t)+(t.cross_functional?' <span class="pill tp-Group">Cross-functional</span>':'')}
+function flagsBase(t){return `${t.kind&&t.kind!=='Task'?`<span class="pill ${KIND_PILL[t.kind]}">${esc(t.kind)}${t.kind==='Meeting'&&t.meeting_at?' · '+esc(fmtWhen(t.meeting_at)):''}</span>`:''}${t.group_no?'<span class="pill tp-Group">Group</span>':''}${isOverdue(t)?'<span class="pill flag-od">Overdue</span>':''}${dueSoon(t)?'<span class="pill flag-ds">Due soon</span>':''}${t.concern_open?'<span class="pill flag-cn">Concern</span>':''}`}
 const progBar=p=>`<div class="pbar" title="${p}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="ptxt">${p}%</span>`;
 
 async function loadTaskData(){
@@ -1318,7 +1350,7 @@ function renderHome(){if(!tasksReady)return taskNotReady();
   const mx=Math.max(1,...wl.map(w=>w.open));
   view.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1>Good ${new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening'}, ${esc((me.full_name||'').split(' ')[0])}</h1>
   <p class="sub" style="margin:0">${isVH()?'Everything across Sleep Health Solutions':subs.length?'Your tasks and your team’s':'Your tasks'} · ${S.length} task${S.length===1?'':'s'}</p></div>
-  <div class="row"><a class="btn alt" href="#task-done">Record completed work</a>${assignable.some(a=>!a.is_self)?'<a class="btn alt" href="#task-assign">Assign a task</a>':''}<a class="btn" href="#task-new">+ Add daily task</a></div></div>
+  <div class="row"><a class="btn alt" href="#task-done">Record completed work</a><a class="btn alt" href="#task-assign">Assign a task</a><a class="btn" href="#task-new">+ Add daily task</a></div></div>
   ${quickAdd()}
   <div class="stats tstats kpis" style="--k:${cards.length}">${cards.map((c,i)=>`<a class="stat kpi${i===0?' hero':''}" href="${c[4]==='Rejected'?'#tasks-rejected':isVH()||subs.length?'#tasks-team':'#tasks-my'}" data-tstat="${c[4]==='Rejected'?'':c[4]}"><span class="kl">${c[0]}</span><span class="n">${c[1]}</span><span class="kh"><i class="dot d-${c[2]}"></i>${c[3]}</span></a>`).join('')}</div>
   <div class="detail"><div>
@@ -1352,24 +1384,26 @@ function renderTaskList(kind){if(!tasksReady)return taskNotReady();
   let rows=listRows(kind);if(tFilter.status)rows=rows.filter(t=>tFilter.status==='Overdue'?isOverdue(t):t.status===tFilter.status);
   if(tFilter.prio)rows=rows.filter(t=>t.priority===tFilter.prio);
   if(tFilter.q){const s=tFilter.q.toLowerCase();rows=rows.filter(t=>[t.task_no,t.title,t.assignee&&t.assignee.full_name,t.creator&&t.creator.full_name].join(' ').toLowerCase().includes(s))}
-  const [title,sub]=LISTS[kind];const canAssign=assignable.some(a=>!a.is_self);const tabs=[['tasks-daily','Daily'],['tasks-assigned','Assigned to me'],(me.has_reports||me.is_vertical_head)&&['tasks-team','Team'],canAssign&&['tasks-created','Assigned by me'],!me.is_vertical_head&&['tasks-shared','Shared with me'],canAssign&&['tasks-rejected','Rejected'],['tasks-approvals','Approvals'],me.is_vertical_head&&['tasks-all','All']].filter(Boolean);
+  const [title,sub]=LISTS[kind];const canAssign=assignable.some(a=>!a.is_self)||emps.some(e=>e.is_active&&e.id!==me.id);const tabs=[['tasks-daily','Daily'],['tasks-assigned','Assigned to me'],(me.has_reports||me.is_vertical_head)&&['tasks-team','Team'],canAssign&&['tasks-created','Assigned by me'],!me.is_vertical_head&&['tasks-shared','Shared with me'],canAssign&&['tasks-rejected','Rejected'],['tasks-approvals','Approvals'],me.is_vertical_head&&['tasks-all','All']].filter(Boolean);
   view.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1>${title}</h1><p class="sub" style="margin:0">${sub} · ${rows.length} shown</p></div>${kind==='tasks-daily'||kind==='tasks-my'?'<a class="btn hide-m" href="#task-new">+ Add daily task</a>':['tasks-created','tasks-team','tasks-rejected'].includes(kind)&&canAssign?'<a class="btn hide-m" href="#task-assign">+ Assign a task</a>':''}</div>
   ${kind==='tasks-daily'||kind==='tasks-my'?quickAdd():''}
   <div class="tabs2" role="tablist">${tabs.map(([k,l])=>`<a href="#${k}" role="tab" class="${k===kind?'on':''}" aria-selected="${k===kind}">${l}<span>${listRows(k).filter(t=>T_OPEN.includes(t.status)).length}</span></a>`).join('')}</div>
   <div class="row tfilters" style="margin:18px 0 14px"><input id="tq" placeholder="Search task ID, title or person" value="${esc(tFilter.q)}" style="flex:2 1 240px">
   <select id="tstat" style="flex:1 1 160px"><option value="">All statuses</option>${T_ALL.concat(['Overdue']).map(s=>`<option value="${s}" ${tFilter.status===s?'selected':''}>${SL(s)}</option>`).join('')}</select>
-  <select id="tprio" style="flex:1 1 120px"><option value="">All priorities</option>${PRIOS.map(p=>`<option ${tFilter.prio===p?'selected':''}>${p}</option>`).join('')}</select></div>
+  <select id="tprio" style="flex:1 1 120px"><option value="">All priorities</option>${PRIOS.map(p=>`<option value="${p}" ${tFilter.prio===p?'selected':''}>${prName(p)}</option>`).join('')}</select></div>
   ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:38%">Task</th><th>${kind==='tasks-daily'?'Type':kind==='tasks-assigned'?'Given by':'Assigned to'}</th><th>Priority</th><th>Status</th><th style="width:150px">Progress</th><th>Due</th></tr></thead><tbody>
   ${rows.map(t=>`<tr class="click" data-tact="open" data-no="${esc(t.task_no)}"><td><a class="ttitle" href="#task-${esc(t.task_no)}">${esc(t.title)}</a> ${flags(t)}<div class="sub" style="margin:2px 0 0;font-size:12.5px"><span class="mono">${esc(t.task_no)}</span> · by ${esc(t.creator?t.creator.full_name:'')}${t.cat?' · '+esc(t.cat.name):''}</div></td><td>${kind==='tasks-daily'?esc(t.kind||'Task'):kind==='tasks-assigned'?esc(t.creator?t.creator.full_name:''):esc(t.assignee?t.assignee.full_name:'')}</td><td>${prPill(t.priority)}</td><td>${tPill(t.status)}</td><td><div class="pcell">${progBar(t.progress)}</div></td><td class="mono">${esc(fdate(t.current_due))}</td></tr>`).join('')}
   </tbody></table></div>
   <div class="tcards">${rows.map(t=>`<a class="tcard" href="#task-${esc(t.task_no)}"><div class="tc1"><b>${esc(t.title)}</b>${prPill(t.priority)}</div><div class="tc2">${tPill(t.status)}${flags(t)}</div><div class="pcell">${progBar(t.progress)}</div><div class="tc3"><span>${esc(t.assignee?t.assignee.full_name:'')}</span><span>${t.current_due?'Due '+esc(fdate(t.current_due)):esc(t.task_no)}</span></div></a>`).join('')}</div>`:`<div class="empty">${tasks.length?'No tasks match these filters.':'No tasks yet. Create the first one with “New task”.'}</div>`}`}
 
 /* --- Create task --- */
-function blankTForm(done,assign){const firstOther=(assignable.find(a=>!a.is_self)||{}).id;return{done:!!done,assign:!!assign,kind:'Task',meet_date:todayIST(),meet_time:'10:00',fu_date:todayIST(),fu_time:'10:00',repeat_days:'',remind_date:'',remind_time:'09:00',steps:'',title:'',assigned_to:assign&&firstOther?String(firstOther):String(me.id),priority:'Medium',due_date:'',description:'',adv:false,category_parent:'',category_id:'',product_id:'',related_ticket:'',start_date:'',deliverables:'',acceptance_criteria:'',vh_final_approval:false,completion_date:todayIST(),completion_remarks:'',multi:false,group:[],err:''}}
+function blankTForm(done,assign){const firstOther=(assignable.find(a=>!a.is_self)||{}).id;const xf=assign&&!firstOther;const firstX=(emps.find(e=>e.is_active&&e.id!==me.id)||{}).id;return{done:!!done,assign:!!assign,kind:'Task',meet_date:todayIST(),meet_time:'10:00',fu_date:todayIST(),fu_time:'10:00',repeat_days:'',remind_date:'',remind_time:'09:00',steps:'',title:'',xf,assigned_to:assign?String(xf?firstX:firstOther):String(me.id),priority:'Medium',due_date:'',description:'',adv:false,category_parent:'',category_id:'',product_id:'',related_ticket:'',start_date:'',deliverables:'',acceptance_criteria:'',vh_final_approval:false,completion_date:todayIST(),completion_remarks:'',multi:false,group:[],err:''}}
 const noLogin=id=>{const e=emps.find(x=>x.id===id);return !!e&&!e.auth_user_id};
 function renderTaskForm(done,assign){if(!tasksReady)return taskNotReady();
   if(!tForm||tForm.done!==!!done||!!tForm.assign!==!!assign)tForm=blankTForm(done,assign);const f=tForm;const self=!f.assign&&String(f.assigned_to)===String(me.id);
-  if(f.assign&&!assignable.some(a=>!a.is_self)){view.innerHTML='<h1>Assign a task</h1><div class="empty">Nobody reports to you, so there is nobody to assign tasks to. Use <a href="#task-new">Add daily task</a> for your own work.</div>';return}
+  const hasTeam=assignable.some(a=>!a.is_self),others=emps.filter(e=>e.is_active&&e.id!==me.id);
+  if(f.assign&&!others.length){view.innerHTML='<h1>Assign a task</h1><div class="empty">There is nobody else on the team list yet.</div>';return}
+  if(f.assign&&!hasTeam)f.xf=true;
   const parents=tcats.filter(c=>!c.parent_id&&c.is_active),subcats=tcats.filter(c=>c.parent_id&&String(c.parent_id)===String(f.category_parent)&&c.is_active);
   const K=f.done?'Task':f.kind==='Main task'?'Task':f.kind;
   const PH={'Task':'What needs to be done?','Meeting':'Meeting with or about…','Follow-up':'Follow up with or on…','Reminder':'Remind me about…'};
@@ -1377,6 +1411,8 @@ function renderTaskForm(done,assign){if(!tasksReady)return taskNotReady();
   const PRI=[['Medium','Normal'],['High','High'],['Critical','Urgent']];
   view.innerHTML=`<h1>${f.done?'Record completed work':f.assign?'Assign a task':'Add daily task'}</h1>${f.assign?'<p class="sub">The person sees it on their list straight away. They can reject it, with a reason, if they cannot take it.</p>':''}${f.done?'<p class="sub">Work you have already finished. It is marked complete straight away and your reporting head is notified.</p>':''}
   <form id="ttform" class="card tform" novalidate>
+   ${f.assign?`<div class="tseg" role="radiogroup" aria-label="Who">${hasTeam?`<button type="button" role="radio" aria-checked="${!f.xf}" class="${!f.xf?'on':''}" data-txf="0">My team</button>`:''}<button type="button" role="radio" aria-checked="${!!f.xf}" class="${f.xf?'on':''}" data-txf="1">Other teams (cross-functional)</button></div>
+   ${f.xf?'<p class="sub" style="margin:-4px 0 10px;font-size:13px">Their manager is told. You review the work when it is done, and they can reject it with a reason.</p>':''}`:''}
    ${f.done||f.assign?'':`<div class="tseg" role="radiogroup" aria-label="Type">${['Task','Meeting','Follow-up','Reminder'].map(k=>`<button type="button" role="radio" aria-checked="${K===k}" class="${K===k?'on':''}" data-tkind="${k}">${k}</button>`).join('')}</div>`}
    <input id="tt-title" class="tbig" data-tf="title" value="${esc(f.title)}" maxlength="200" placeholder="${f.done?'What did you finish?':f.assign?'What should they do?':PH[K]}" autocomplete="off" aria-label="Title">
    ${!f.done&&K==='Task'?(f.showSteps||f.steps?`<div class="tsteps"><label for="tt-steps">Steps <span class="sub" style="font-weight:400">· one per line</span></label><textarea id="tt-steps" data-tf="steps" placeholder="Collect test reports&#10;Write risk section&#10;Send for review">${esc(f.steps)}</textarea></div>`:`<button type="button" class="linkbtn" data-tsteps="1">+ Add steps (for bigger work)</button>`):''}
@@ -1385,7 +1421,7 @@ function renderTaskForm(done,assign){if(!tasksReady)return taskNotReady();
      :K==='Meeting'?`<div class="row" style="gap:6px"><input type="date" data-tf="meet_date" value="${esc(f.meet_date)}" min="${todayIST()}"><input type="time" data-tf="meet_time" value="${esc(f.meet_time)}" style="min-width:140px;max-width:160px"></div>`
      :K==='Follow-up'||K==='Reminder'?`<div class="row" style="gap:6px;flex-wrap:wrap"><input type="date" data-tf="fu_date" value="${esc(f.fu_date)}" min="${todayIST()}" style="flex:1 1 150px"><input type="time" data-tf="fu_time" value="${esc(f.fu_time)}" style="min-width:140px;max-width:160px"><select data-tf="repeat_days" style="flex:1 1 150px" aria-label="Repeat">${[['','Once'],['1','Every day'],['2','Every 2 days'],['3','Every 3 days'],['7','Every week'],['14','Every 2 weeks'],['30','Every month']].map(([v,l])=>`<option value="${v}" ${String(f.repeat_days)===v?'selected':''}>${l}</option>`).join('')}</select></div>`
      :`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${chip('data-tquick',todayIST(),f.due_date===todayIST(),'Today')}${chip('data-tquick',addDays(todayIST(),1),f.due_date===addDays(todayIST(),1),'Tomorrow')}<input type="date" data-tf="due_date" value="${esc(f.due_date)}" min="${todayIST()}" style="flex:1 1 150px" aria-label="Due date"></div>`}</div>
-    ${f.done||K==='Reminder'||!f.assign?'':`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.filter(a=>!a.is_self).map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)+(noLogin(a.id)?' (not signed in yet)':'')}</option>`).join('')}${K==='Task'&&assignable.length>1?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
+    ${f.done||K==='Reminder'||!f.assign?'':f.xf?`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${others.map(e=>`<option value="${e.id}" ${String(f.assigned_to)===String(e.id)?'selected':''}>${esc(e.full_name)}${e.manager_id?' · '+esc(empName(e.manager_id))+'’s team':''}${noLogin(e.id)?' (not signed in yet)':''}</option>`).join('')}</select></div>`:`<div class="tfield"><span class="tlab">For</span><select data-tf="assigned_to" aria-label="For">${assignable.filter(a=>!a.is_self).map(a=>`<option value="${a.id}" ${!f.multi&&String(f.assigned_to)===String(a.id)?'selected':''}>${a.is_self?'Me':esc(a.full_name)+(noLogin(a.id)?' (not signed in yet)':'')}</option>`).join('')}${K==='Task'&&assignable.length>2?`<option value="__multi" ${f.multi?'selected':''}>Several people…</option>`:''}</select></div>`}
     ${K==='Task'?`<div class="tfield"><span class="tlab">Priority</span><div class="row" style="gap:6px">${PRI.map(([v,l])=>chip('data-tprio',v,f.priority===v||(v==='Medium'&&f.priority==='Low'),l)).join('')}</div></div>`:''}
    </div>
    ${!f.done&&!f.multi&&!self&&noLogin(Number(f.assigned_to))?`<div class="hint" style="margin-top:12px">${esc(empName(Number(f.assigned_to)))} has not signed in to the portal yet, so they will not see this task until they do. Ask them to sign in with their work email.</div>`:''}
@@ -1422,7 +1458,7 @@ async function saveTask(){const f=tForm;f.err='';
   if(K==='Follow-up'&&!f.fu_date){busy=false;f.err='Choose when to follow up.';render();return}
   if(K==='Reminder'&&(!f.fu_date||!f.fu_time)){busy=false;f.err='Choose the date and time for the reminder.';render();return}
   if(K==='Reminder'&&new Date(f.fu_date+'T'+f.fu_time+':00')<new Date()){busy=false;f.err='That time has already passed. Choose a later time.';render();return}
-  try{const J={title:f.title,assigned_to:f.done||K==='Reminder'?me.id:f.assigned_to,priority:f.priority,due_date:f.done?'':f.due_date,description:f.description,
+  try{const J={cross_functional:!!(f.assign&&f.xf),title:f.title,assigned_to:f.done||K==='Reminder'?me.id:f.assigned_to,priority:f.priority,due_date:f.done?'':f.due_date,description:f.description,
       category_id:f.category_id||f.category_parent,product_id:f.product_id,related_ticket:f.related_ticket,start_date:f.done?'':f.start_date,deliverables:f.deliverables,
       acceptance_criteria:f.acceptance_criteria,vh_final_approval:f.vh_final_approval,completed:f.done,completion_date:f.completion_date,completion_remarks:f.completion_remarks};
     let no;if(f.multi&&!f.done){delete J.assigned_to;delete J.completed;const rows=await q(sb.rpc('task_create_group',{j:J,p_assignees:f.group.map(Number)}));no=rows[0].task_no}
@@ -1447,14 +1483,15 @@ function groupCard(t){const g=t.group_no;loadGroup(g);const R=gSum[g];
 const SHARE_OPEN=['Awaiting Acceptance','Accepted','In Progress','Blocked','On Hold','Rework Required'];
 const shareEligible=t=>[t.assigned_to,...subsOf(t.assigned_to)].filter(id=>{const e=emps.find(x=>x.id===id);return e&&e.is_active});
 const shareNow=t=>(t.shares||[]).length?[...t.shares].sort((a,b)=>b.pct-a.pct).map(s=>({user_id:s.user_id,pct:s.pct})):[{user_id:t.assigned_to,pct:100}];
-const shareText=p=>p.map(x=>`${empName(x.user_id)} ${x.pct}%`).join(', ');
+const shareText=p=>p.map(x=>empName(x.user_id)).join(', ');
+const eqSplit=ids=>{const n=ids.length,base=Math.floor(100/n);return ids.map((id,i)=>({user_id:Number(id),pct:base+(i<100-base*n?1:0)}))};
 function shareCard(t){if(t.kind==='Reminder')return '';const S=[...(t.shares||[])].sort((a,b)=>b.pct-a.pct),owner=t.assigned_to===me.id,auth=false;
   const team=subsOf(t.assigned_to).includes(me.id),open=SHARE_OPEN.includes(t.status),mineS=myShare(t),ed=tShare[t.id];
   const R=Array.isArray(tReq[t.id])?tReq[t.id]:[],pend=R.filter(r=>r.status==='Pending'),past=R.filter(r=>r.status!=='Pending').slice(0,4);
   if(!S.length&&!pend.length&&!past.length&&!((owner||auth)&&open)&&!(team&&open))return '';
   const handed=S.length===1&&S[0].user_id!==t.assigned_to;
-  const rows=(handed?`<div class="hint" style="margin:0 0 8px">Handed over to <b>${esc(empName(S[0].user_id))}</b>. ${esc(empName(t.assigned_to))} stays the owner and submits it to ${esc(t.reviewer?t.reviewer.full_name:'the reviewer')} for approval.</div>`:'')+(S.length?`<ul class="slist">${S.map(s=>`<li${s.user_id===me.id?' class="me"':''}><span class="sname">${esc(empName(s.user_id))}${s.user_id===t.assigned_to?' <span class="sub" style="font-size:12px;margin:0">(owner)</span>':''}</span><span class="pill tp-Group">${s.pct}%</span><span class="sbar">${progBar(s.progress)}</span></li>`).join('')}</ul>`
-    :`<p class="sub" style="margin:0 0 6px">Not split. ${esc(empName(t.assigned_to))} is doing 100% of this task.</p>`);
+  const rows=(handed?`<div class="hint" style="margin:0 0 8px">Handed over to <b>${esc(empName(S[0].user_id))}</b>. ${esc(empName(t.assigned_to))} stays the owner and submits it to ${esc(t.reviewer?t.reviewer.full_name:'the reviewer')} for approval.</div>`:'')+(S.length?`<ul class="slist">${S.map(s=>`<li${s.user_id===me.id?' class="me"':''}><span class="sname">${esc(empName(s.user_id))}${s.user_id===t.assigned_to?' <span class="sub" style="font-size:12px;margin:0">(owner)</span>':''}</span><span class="sbar">${progBar(s.progress).replace(/>(\d+)%<\/span>$/,'>$1% done</span>')}</span></li>`).join('')}</ul>`
+    :`<p class="sub" style="margin:0 0 6px">Not shared. ${esc(empName(t.assigned_to))} is doing this task alone.</p>`);
   let body='';
   if(ed&&ed.mode==='handover'){const elig=shareEligible(t).filter(id=>id!==t.assigned_to);
     body=`<div class="sedit"><p class="sub" style="margin:0 0 8px">Give the whole task to someone in your team. You stay the owner: they update the work, and you submit it for approval when it's done.</p>
@@ -1462,24 +1499,20 @@ function shareCard(t){if(t.kind==='Reminder')return '';const S=[...(t.shares||[]
      <textarea data-shf="msg" data-id="${t.id}" placeholder="Note for them, e.g. I'm busy with the audit this week" style="min-height:56px;margin-top:8px">${esc(ed.msg||'')}</textarea>
      <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-shact="save" data-id="${t.id}" ${busy?'disabled':''}>Hand over</button><button class="btn alt" data-shact="cancel" data-id="${t.id}">Cancel</button></div>
      ${ed.err?`<p class="err" style="margin:8px 0 0">${esc(ed.err)}</p>`:''}</div>`}
-  else if(ed){const sum=ed.rows.reduce((a,r)=>a+(Number(r.pct)||0),0),elig=shareEligible(t);
-    body=`<div class="sedit"><p class="sub" style="margin:0 0 8px">${ed.mode==='offer'?`Propose how the work should be shared. ${esc(empName(t.assigned_to))} will approve or decline.`:'Choose who does what share of this task. Shares must add up to 100%.'}</p>
-     ${ed.rows.map((r,i)=>`<div class="srow"><select data-shf="user" data-i="${i}" aria-label="Person">${elig.map(id=>`<option value="${id}" ${Number(r.user_id)===id?'selected':''}>${esc(empName(id))}${id===me.id?' (me)':''}</option>`).join('')}</select>
-       <span class="spct"><input type="number" min="1" max="100" step="1" inputmode="numeric" value="${esc(r.pct)}" data-shf="pct" data-i="${i}" aria-label="Share in percent">%</span>
-       <button type="button" class="btn alt sm" data-shact="rm" data-id="${t.id}" data-i="${i}" ${ed.rows.length<2?'disabled':''} aria-label="Remove">✕</button></div>`).join('')}
-     <div class="row" style="gap:8px;margin:6px 0 10px;flex-wrap:wrap"><button type="button" class="btn alt sm" data-shact="add" data-id="${t.id}">+ Add person</button><button type="button" class="btn alt sm" data-shact="equal" data-id="${t.id}">Split equally</button>
-      <span class="stotal ${sum===100?'ok':'bad'}" id="stot-${t.id}">Total ${sum}%</span></div>
-     <textarea data-shf="msg" data-id="${t.id}" placeholder="${ed.mode==='offer'?'Message, e.g. Keval is busy, I can do his part':'Note for the team (optional)'}" style="min-height:56px">${esc(ed.msg||'')}</textarea>
-     <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-shact="save" data-id="${t.id}" ${busy?'disabled':''}>${ed.mode==='offer'?'Send offer':'Save split'}</button><button class="btn alt" data-shact="cancel" data-id="${t.id}">Cancel</button></div>
+  else if(ed){const elig=shareEligible(t),sel=ed.sel||[],offer=ed.mode==='offer';
+    body=`<div class="sedit"><p class="sub" style="margin:0 0 8px">${offer?`You will work on this together with ${esc(sel.filter(id=>id!==me.id).map(empName).join(', '))}. ${esc(empName(t.assigned_to))} will approve or decline.`:'Tick who works on this task together. The work is shared equally.'}</p>
+     ${offer?'':`<div class="gchips">${elig.map(id=>`<label class="chip ${sel.includes(id)?'on':''}"><input type="checkbox" data-shsel="${id}" data-id="${t.id}" ${sel.includes(id)?'checked':''}> ${esc(empName(id))}${id===me.id?' (me)':''}${id===t.assigned_to?' · owner':''}</label>`).join('')}</div>`}
+     <textarea data-shf="msg" data-id="${t.id}" placeholder="${offer?'Message, e.g. Keval is busy, I can help with this':'Note for the team (optional)'}" style="min-height:56px;margin-top:10px">${esc(ed.msg||'')}</textarea>
+     <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-shact="save" data-id="${t.id}" ${busy?'disabled':''}>${offer?'Send offer':'Save'}</button><button class="btn alt" data-shact="cancel" data-id="${t.id}">Cancel</button></div>
      ${ed.err?`<p class="err" style="margin:8px 0 0">${esc(ed.err)}</p>`:''}</div>`}
   else{
     const btns=[];
-    if(owner&&open){btns.push(`<button class="btn alt sm" data-shact="set" data-id="${t.id}">${S.length?'Change split':'Split work'}</button>`);
+    if(owner&&open){btns.push(`<button class="btn alt sm" data-shact="set" data-id="${t.id}">${S.length?'Change who works on it':'Share the work'}</button>`);
       if(shareEligible(t).length>1)btns.push(`<button class="btn alt sm" data-shact="handover" data-id="${t.id}">${handed?'Hand over to someone else':'Hand over to my team'}</button>`)}
-    if(team&&open&&!pend.some(r=>r.requested_by===me.id))btns.push(`<button class="btn sm" data-shact="offer" data-id="${t.id}">Offer to take more work</button>`);
+    if(team&&open&&!pend.some(r=>r.requested_by===me.id))btns.push(`<button class="btn sm" data-shact="offer" data-id="${t.id}">Offer to help</button>`);
     body=btns.length?`<div class="row" style="gap:8px;margin-top:10px">${btns.join('')}</div>`:'';
     if(mineS&&t.assigned_to!==me.id&&['Accepted','In Progress','Blocked','On Hold','Rework Required'].includes(t.status)){const m=tShare['my'+t.id]||(tShare['my'+t.id]={p:mineS.progress,rem:''});
-      body+=`<div class="smy"><label for="smy-${t.id}">My part (${mineS.pct}%): <b id="smyv-${t.id}">${m.p}%</b> done</label><input id="smy-${t.id}" type="range" min="0" max="100" step="5" value="${m.p}" data-shf="mypct" data-id="${t.id}" style="padding:0;min-height:30px">
+      body+=`<div class="smy"><label for="smy-${t.id}">My part: <b id="smyv-${t.id}">${m.p}%</b> done</label><input id="smy-${t.id}" type="range" min="0" max="100" step="5" value="${m.p}" data-shf="mypct" data-id="${t.id}" style="padding:0;min-height:30px">
        <textarea data-shf="myrem" data-id="${t.id}" placeholder="What did you do? (optional)" style="min-height:50px">${esc(m.rem)}</textarea>
        <button class="btn sm" style="margin-top:8px" data-shact="mypart" data-id="${t.id}" ${busy?'disabled':''}>Save my part</button>${m.err?`<p class="err" style="margin:6px 0 0">${esc(m.err)}</p>`:''}</div>`}}
   const offers=pend.length?`<h3 style="margin:14px 0 6px">Work offers waiting${owner?' for your decision':' for '+esc(empName(t.assigned_to))+'’s decision'}</h3><ul class="olist">${pend.map(r=>{const can=owner;const st=tShare['r'+r.id]||{};
@@ -1487,20 +1520,23 @@ function shareCard(t){if(t.kind==='Reminder')return '';const S=[...(t.shares||[]
       ${can?`<input data-shf="rrem" data-id="${r.id}" placeholder="Remarks (optional)" value="${esc(st.rem||'')}"><div class="row" style="gap:8px;margin-top:6px"><button class="btn sm" data-shact="approve" data-id="${t.id}" data-r="${r.id}" ${busy?'disabled':''}>Approve</button><button class="btn alt sm" data-shact="decline" data-id="${t.id}" data-r="${r.id}" ${busy?'disabled':''}>Decline</button></div>`
       :r.requested_by===me.id?`<button class="btn alt sm" data-shact="withdraw" data-id="${t.id}" data-r="${r.id}">Withdraw my offer</button>`:''}${st.err?`<p class="err" style="margin:6px 0 0">${esc(st.err)}</p>`:''}</li>`}).join('')}</ul>`:'';
   const hist=past.length?`<details style="margin-top:10px"><summary class="sub" style="cursor:pointer;margin:0">Earlier offers (${past.length})</summary><ul class="olist">${past.map(r=>`<li class="sub" style="margin:0">${esc(empName(r.requested_by))}: ${esc(shareText(r.proposal))} · <b>${esc(r.status)}</b>${r.decision_remarks?' · '+esc(r.decision_remarks):''}</li>`).join('')}</ul></details>`:'';
-  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Work split</h2>${S.length?`<span class="sub" style="margin:0;font-size:13px">Overall ${t.progress}% · weighted by share</span>`:''}</div>
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Work split</h2>${S.length?`<span class="sub" style="margin:0;font-size:13px">Overall ${t.progress}% done</span>`:''}</div>
     <div style="margin-top:10px">${rows}</div>${body}${offers}${hist}</div>`}
+document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset||!el.dataset.shsel)return;const ed=tShare[Number(el.dataset.id)];if(!ed||!ed.sel)return;const id=Number(el.dataset.shsel);
+  ed.sel=el.checked?[...new Set(ed.sel.concat(id))]:ed.sel.filter(x=>x!==id);ed.err='';render()});
 async function shareCall(t,fn,args,errKey,done){const st=errKey?(tShare[errKey]||(tShare[errKey]={})):null;if(st)st.err='';busy=true;render();
   try{await q(sb.rpc(fn,args));if(done)done();actRows=null;await refreshTask(t.id)}catch(e){(st||tdraft(t)).err=e.message||'Could not save'}busy=false;render()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-shact]');if(!b)return;ev.preventDefault();
   const a=b.dataset.shact,t=tasks.find(x=>x.id===Number(b.dataset.id));if(!t)return;const ed=tShare[t.id];
-  if(a==='set'||a==='offer'){let rows=shareNow(t);if(a==='offer'&&!rows.some(r=>r.user_id===me.id)){const half=Math.floor(rows[0].pct/2);if(half>=1){rows[0]=Object.assign({},rows[0],{pct:rows[0].pct-half});rows.push({user_id:me.id,pct:half})}else rows.push({user_id:me.id,pct:1})}
-    tShare[t.id]={mode:a,rows:rows.map(r=>({user_id:r.user_id,pct:r.pct})),msg:''};return render()}
+  if(a==='set'||a==='offer'){const cur=shareNow(t).map(r=>r.user_id);const sel=a==='offer'&&!cur.includes(me.id)?cur.concat(me.id):cur;
+    tShare[t.id]={mode:a,sel,rows:eqSplit(sel),msg:''};return render()}
   if(a==='handover'){const first=shareEligible(t).find(id=>id!==t.assigned_to);tShare[t.id]={mode:'handover',to:first,msg:''};return render()}
   if(a==='cancel'){delete tShare[t.id];return render()}
   if(a==='add'&&ed){const used=ed.rows.map(r=>Number(r.user_id)),next=shareEligible(t).find(id=>!used.includes(id));if(!next){ed.err='Everyone in the team is already in the split.';return render()}ed.rows.push({user_id:next,pct:0});ed.err='';return render()}
   if(a==='rm'&&ed){ed.rows.splice(Number(b.dataset.i),1);return render()}
   if(a==='equal'&&ed){const n=ed.rows.length,base=Math.floor(100/n);ed.rows.forEach((r,i)=>r.pct=base+(i<100-base*n?1:0));return render()}
   if(a==='save'&&ed&&ed.mode==='handover'){if(!ed.to){ed.err='Choose a person.';return render()}return shareCall(t,'task_set_shares',{p_id:t.id,p:[{user_id:Number(ed.to),pct:100}],p_remarks:ed.msg||''},t.id,()=>{delete tShare[t.id]})}
+  if(a==='save'&&ed&&ed.sel){if(!ed.sel.length){ed.err='Tick at least one person.';return render()}ed.rows=eqSplit(ed.sel)}
   if(a==='save'&&ed){const p=ed.rows.map(r=>({user_id:Number(r.user_id),pct:Number(r.pct)||0}));const sum=p.reduce((x,r)=>x+r.pct,0);
     if(new Set(p.map(r=>r.user_id)).size!==p.length){ed.err='A person appears twice.';return render()}
     if(p.some(r=>r.pct<1)){ed.err='Each person needs a share of at least 1%.';return render()}
@@ -1579,6 +1615,7 @@ function reminderCard(t){const own=[t.assigned_to,t.created_by].includes(me.id),
   return `<div class="card"><h2>${t.kind==='Meeting'?'Meeting and reminders':t.kind==='Follow-up'?'Follow-up':'Reminder'}</h2>${body}${doneBox}</div>`}
 document.addEventListener('click',async ev=>{const b=ev.target;
   const ks=b.closest('[data-tstat]');if(ks){tFilter.status=ks.dataset.tstat}
+  const xb=b.closest('[data-txf]');if(xb&&tForm){ev.preventDefault();tForm.xf=xb.dataset.txf==='1';tForm.multi=false;const o=tForm.xf?(emps.find(e=>e.is_active&&e.id!==me.id)||{}).id:(assignable.find(a=>!a.is_self)||{}).id;tForm.assigned_to=String(o||me.id);return render()}
   const sp=b.closest('[data-tsteps]');if(sp&&tForm){ev.preventDefault();tForm.showSteps=true;render();const t=$('#tt-steps');if(t)t.focus();return}
   const pr=b.closest('[data-tprio]');if(pr&&tForm){ev.preventDefault();tForm.priority=pr.dataset.tprio;render();return}
   const k=b.closest('[data-tkind]');if(k&&tForm){ev.preventDefault();tForm.kind=k.dataset.tkind;if(tForm.kind==='Reminder'&&new Date(tForm.fu_date+'T'+tForm.fu_time+':00')<new Date()){const n=new Date();n.setMinutes(0,0,0);n.setHours(n.getHours()+1);if(n.getHours()>=23||n.getHours()<7){tForm.fu_date=addDays(todayIST(),1);tForm.fu_time='09:00'}else{tForm.fu_date=todayIST();tForm.fu_time=String(n.getHours()).padStart(2,'0')+':00'}}if(tForm.kind!=='Task'){tForm.multi=false;if(String(tForm.assigned_to)==='__multi')tForm.assigned_to=String(me.id)}render();const i=$('#tt-title');if(i)i.focus();return}
@@ -1697,6 +1734,8 @@ document.addEventListener('submit',async ev=>{if(ev.target.id!=='gform')return;e
   gBusy=true;render();try{await q(sb.rpc('guide_save',{j:g}));gEdit=null;await loadGuides(true)}catch(e){g.err=e.message}gBusy=false;render()});
 
 
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.ted)return;const r=route();if(r.name!=='task')return;const t=tasks.find(x=>x.task_no===r.id);if(!t)return;const d=tdraft(t);if(!d.edit)return;d.edit[{title:'title',due:'due',desc:'desc'}[el.dataset.ted]]=el.value});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tedpr]');if(!b)return;const r=route();const t=tasks.find(x=>x.task_no===r.id);if(!t)return;const d=tdraft(t);if(d.edit){d.edit.pr=b.dataset.tedpr;render()}});
 document.addEventListener('toggle',e=>{const x=e.target;if(x.classList&&x.classList.contains('rejbox')){const t=tasks.find(k=>k.id===Number(x.dataset.id));if(t)tdraft(t).rejOpen=x.open}},true);
 /* --- Team statistics (only for people on the stats_viewers list) --- */
 let stData=null,stErr='',stLoading=false,stF={period:'year',team:''},stTable={};
@@ -1798,7 +1837,7 @@ function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks
   const info=[['Assigned to',t.assignee&&t.assignee.full_name],['Created by',t.creator&&t.creator.full_name],['Reviewer',t.reviewer&&t.reviewer.full_name],['Source',t.source],
     ['Category',t.cat?(t.cat.parent_id?(tcats.find(c=>c.id===t.cat.parent_id)||{}).name+' › ':'')+t.cat.name:''],['Product',t.product&&t.product.name],
     ['Start date',fdate(t.start_date)],['Original deadline',fdate(t.original_due)],['Current deadline',t.current_due!==t.original_due?fdate(t.current_due):''],
-    ['Assigned on',!t.is_self_created?fmt(t.created_at||t.accepted_at):''],['Completed on',fdate(t.actual_completion_date)],['Approved',t.approved_at?fmt(t.approved_at)+(t.approver?' by '+t.approver.full_name:''):'']].filter(r=>r[1]);
+    ['Assigned on',!t.is_self_created?fmt(t.created_at||t.accepted_at):''],['Cross-functional',t.cross_functional?'Yes, from '+esc(t.creator?t.creator.full_name:'another team'):''],['Edited',t.edited_at?'Once, by '+esc(empName(t.edited_by))+', '+fmt(t.edited_at):''],['Completed on',fdate(t.actual_completion_date)],['Approved',t.approved_at?fmt(t.approved_at)+(t.approver?' by '+t.approver.full_name:''):'']].filter(r=>r[1]);
   view.innerHTML=`<p style="margin:0 0 6px"><a href="#tasks-my">← Tasks</a></p>
   <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mono sub" style="margin:0">${esc(t.task_no)}</div><h1>${esc(t.title)}</h1>
   <div class="row">${tPill(t.status)}${prPill(t.priority)}${flags(t)}${t.is_self_created?'<span class="pill tp-Draft">Self-created</span>':''}</div></div>
@@ -1822,8 +1861,22 @@ function renderTaskDetail(no){if(!tasksReady)return taskNotReady();const t=tasks
    ${reminderCard(t)}
    ${canGuide(t.assigned_to)&&t.kind!=='Reminder'&&T_OPEN.includes(t.status)?`<div class="card"><h2>Help others cover this</h2><p class="sub" style="margin:0 0 8px">Turn this task into a how-to guide in the Cover guide, so someone can do it when ${t.assigned_to===me.id?'you are':esc(empName(t.assigned_to))+' is'} away.</p><button class="btn alt sm" data-fromtask="${t.id}">Write a how-to guide</button></div>`:''}
    ${taskActions(t,d)}
-   <div class="card"><h2>Activity history</h2>${H?`<ul class="hist">${[...H].reverse().map(h=>`<li><b>${esc(h.action)}</b>${h.new_status&&h.new_status!==h.old_status?' → '+tPill(h.new_status):''}${h.new_progress!==null&&h.new_progress!==h.old_progress?` <span class="sub" style="font-size:12.5px">${h.old_progress??0}% → ${h.new_progress}%</span>`:''}${h.remarks?`<div style="font-size:13.5px;margin-top:2px">${esc(h.remarks)}</div>`:''}<div class="when">${esc((h.app_users&&h.app_users.full_name)||'System')} · ${esc(fmt(h.at))}</div></li>`).join('')}</ul>`:'<p class="sub">Loading…</p>'}</div>
+   <div class="card"><h2>Timeline</h2>${H?timeline(H):'<p class="sub">Loading…</p>'}</div>
   </div></div>`}
+const ACT={'Created':'created this task','Recorded completed work':'logged this as done','Accepted':'took it on','Accepted automatically':'put it on the list','Progress update':'updated the progress',
+  'Submitted for approval':'sent it for approval','Approved':'approved it','Rework requested':'sent it back to fix','Returned for rework':'sent it back to fix','More information requested':'asked for more information','Rejected':'rejected it','Reassigned':'gave it to someone else',
+  'Cancelled':'cancelled it','Reopened':'reopened it','Concern raised':'raised a concern','Concern resolved':'answered the concern','Handed over':'handed it over','Edited':'edited the task','Completed (personal task)':'marked it complete',
+  'Meeting done':'marked the meeting done','Follow-up done':'marked the follow-up done','Reminder done':'marked it done','Reminder sent':'Reminder sent','Step added':'added a step','Step done':'ticked a step','Step reopened':'unticked a step',
+  'Step removed':'removed a step','Reminder changed':'changed the reminder','Updated my part':'updated their part','Offered to take more work':'offered to help','Work offer approved':'approved the offer to help','Work offer declined':'declined the offer to help',
+  'Work offer withdrawn':'withdrew the offer to help','Work offer withdrawn automatically':'Offer to help withdrawn','Part of group task':'Part of a group task','Work split':'shared the work','Split changed':'changed who works on it','Work split changed':'changed who works on it'};
+function timeline(H){const tz='Asia/Kolkata',today=todayIST(),yday=addDays(today,-1);let last='',out='';
+  for(const h of [...H].reverse()){const day=new Date(h.at).toLocaleDateString('en-CA',{timeZone:tz});
+    if(day!==last){last=day;out+=`<li class="tl-day">${day===today?'Today':day===yday?'Yesterday':esc(new Date(h.at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:day.slice(0,4)===today.slice(0,4)?undefined:'numeric',timeZone:tz}))}</li>`}
+    const who=h.app_users&&h.app_users.full_name,a=h.action||'',v=ACT[a];
+    const said=v?(who&&v.charAt(0)===v.charAt(0).toLowerCase()?`<b>${esc(who)}</b> ${esc(v)}`:esc(v.charAt(0).toUpperCase()+v.slice(1))):(who?`<b>${esc(who)}</b> · `:'')+esc(a);
+    const extra=[h.new_progress!==null&&h.new_progress!==undefined&&h.new_progress!==h.old_progress&&!(a==='Created'&&!h.new_progress)?h.new_progress+'% done':'',h.new_status&&h.new_status!==h.old_status&&!['Created','Accepted automatically'].includes(a)?'now '+SL(h.new_status):''].filter(Boolean).join(' · ');
+    out+=`<li class="tl-item"><span class="tl-time">${esc(new Date(h.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:tz}))}</span><div class="tl-body"><div>${said}${extra?` <span class="tl-extra">· ${esc(extra)}</span>`:''}</div>${h.remarks?`<div class="tl-note">${esc(h.remarks)}</div>`:''}</div></li>`}
+  return `<ul class="timeline">${out}</ul>`}
 function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||subsOf(me.id).includes(t.assigned_to),open=T_OPEN.includes(t.status);
   const canReview=t.status==='Pending Approval'&&(mine?isVH():(t.reviewer_id===me.id||auth));const parts=[];
   const err=d.err?`<div class="err">${esc(d.err)}</div>`:'';
@@ -1831,6 +1884,14 @@ function taskActions(t,d){const id=t.id,mine=t.assigned_to===me.id,auth=isVH()||
     <div style="margin-top:10px"><label class="req" for="rj-${id}">Reason</label><textarea id="rj-${id}" data-td="rejReason" placeholder="e.g. I am at the Valsad camp all next week">${esc(d.rejReason||'')}</textarea></div>
     <button class="btn warn" style="margin-top:8px" data-tact="reject" data-id="${id}">${armed['rj'+id]?'Click again to reject':'Reject task'}</button>
     <p class="sub" style="font-size:12.5px;margin:8px 0 0">${esc(t.creator?t.creator.full_name:'The person who assigned it')} is told, with your reason.</p></details>`);
+  const canEdit=t.created_by===me.id&&!t.edited_at&&!['Completed','Cancelled','Archived','Rejected','Pending Approval'].includes(t.status);
+  if(canEdit){const e=d.edit;parts.push(e?`<div class="card"><h2>Edit task</h2><p class="sub" style="margin:0 0 10px">You can edit a task once after creating it. ${t.assigned_to!==me.id?esc(empName(t.assigned_to))+' is told what changed.':''}</p>
+    <label class="req" for="ed-t-${id}">Task</label><input id="ed-t-${id}" data-ted="title" value="${esc(e.title)}" maxlength="200">
+    <div class="grid2" style="margin-top:10px"><div><label for="ed-d-${id}">Due date</label><input type="date" id="ed-d-${id}" data-ted="due" value="${esc(e.due||'')}"></div>
+     <div><label>Priority</label><div class="row" style="gap:6px">${[['Medium','Normal'],['High','High'],['Critical','Urgent']].map(([v,l])=>`<button type="button" class="qd ${e.pr===v||(v==='Medium'&&e.pr==='Low')?'on':''}" data-tedpr="${v}">${l}</button>`).join('')}</div></div></div>
+    <label for="ed-n-${id}" style="margin-top:10px;display:block">Notes</label><textarea id="ed-n-${id}" data-ted="desc">${esc(e.desc||'')}</textarea>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-tact="editsave" data-id="${id}">${armed['ed'+id]?'Click again to save (no more edits after this)':'Save changes'}</button><button class="btn alt" data-tact="editcancel" data-id="${id}">Cancel</button></div></div>`
+    :`<div class="card editone"><div><b>Need to change something?</b><div class="sub" style="margin:2px 0 0;font-size:13px">You can edit this task once.</div></div><button class="btn alt sm" data-tact="editopen" data-id="${id}">Edit task</button></div>`)}
   if(t.status==='Rejected'){const R=(Array.isArray(tHist[id])?tHist[id]:[]).filter(h=>h.action==='Rejected').pop();
     const canRe=t.created_by===me.id||auth;
     parts.push(`<div class="card rejected"><h2>Rejected by ${esc(t.assignee?t.assignee.full_name:'')}</h2><p style="margin:0 0 4px"><b>Reason:</b> ${esc(R&&R.remarks?R.remarks:'(loading…)')}</p>
@@ -1967,6 +2028,10 @@ document.addEventListener('click',async ev=>{
   if(a==='empcancel'){empEdit=null;empMsg='';render();return}
   const t=tasks.find(x=>x.id===id);if(!t)return;const d=tdraft(t);
   if(a==='accept')return tcall(t,'task_accept',{p_id:id});
+  if(a==='editopen'){d.edit={title:t.title,due:t.current_due||'',pr:t.priority,desc:t.description||''};return render()}
+  if(a==='editcancel'){d.edit=null;return render()}
+  if(a==='editsave'&&d.edit){if((d.edit.title||'').trim().length<3){d.err='Write the task (at least 3 characters).';return render()}if(!twice(b,'ed'+id))return render();
+    return tcall(t,'task_edit',{p_id:id,j:{title:d.edit.title,due_date:d.edit.due,priority:d.edit.pr,description:d.edit.desc}},x=>{x.edit=null})}
   if(a==='reject'){if((d.rejReason||'').trim().length<5){d.err='Write the reason for rejecting (at least 5 characters).';return render()}if(!twice(b,'rj'+id))return render();return tcall(t,'task_reject',{p_id:id,p_reason:d.rejReason},x=>{x.rejReason=''})}
   if(a==='reassign'){if(!d.reTo){d.err='Choose who should take the task.';return render()}return tcall(t,'task_reassign',{p_id:id,p_to:Number(d.reTo),p_note:d.reNote||null},x=>{x.reTo='';x.reNote=''})}
   if(a==='progress')return tcall(t,'task_progress',{p_id:id,p_progress:Number(d.progress),p_status:d.status||NEXT[t.status][0],p_remarks:d.remarks},x=>{x.remarks='';x.status=''});
@@ -2216,12 +2281,16 @@ return {onRoute,reload:()=>{loadedAt=0}};
   window.askConfirm=(title,message,okLabel,danger)=>{const p=document.createElement('p');p.style.whiteSpace='pre-line';p.style.margin='0';p.textContent=message;return box(title,p,okLabel||'Yes, continue',danger)};
 })();
 
-/* hide the loading screen once the first real screen is drawn (at least ~0.9 s so the animation is seen) */
-(function(){const sp=document.getElementById('splash');if(!sp)return;const t0=Date.now();let gone=false;
-  const hide=()=>{if(gone)return;gone=true;const wait=Math.max(0,900-(Date.now()-t0));setTimeout(()=>{sp.classList.add('done');setTimeout(()=>sp.remove(),600)},wait)};
+/* loading screen: hides once the first real screen is drawn; shown again while signing in */
+(function(){const sp=document.getElementById('splash');if(!sp)return;let t0=Date.now(),gone=false,timer=null;
+  const hide=()=>{if(gone)return;gone=true;clearTimeout(timer);const wait=Math.max(0,350-(Date.now()-t0));
+    setTimeout(()=>{sp.classList.add('done');document.body.classList.add('entering');setTimeout(()=>document.body.classList.remove('entering'),700)},wait)};
+  const show=()=>{t0=Date.now();gone=false;sp.classList.remove('done');clearTimeout(timer);timer=setTimeout(hide,12000);
+    const v=document.getElementById('view'),before=v?v.innerHTML:'';const mo=new MutationObserver(()=>{const t=v.textContent.trim();if(v.innerHTML!==before&&t&&t!=='Loading…'){mo.disconnect();hide()}});if(v)mo.observe(v,{childList:true,subtree:true})};
+  window.shSplash={show,hide};
   const ready=()=>{const v=document.getElementById('view');const t=v?v.textContent.trim():'';return document.body.classList.contains('out')||(t&&t!=='Loading…')};
   if(ready())hide();else{const mo=new MutationObserver(()=>{if(ready()){mo.disconnect();hide()}});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}
-  setTimeout(hide,12000)})();
+  timer=setTimeout(hide,12000)})();
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "name": "sleephealth-service-desk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "SleepHealth Solutions management portal: service tickets and task management",
   "main": "main.js",
   "scripts": {
@@ -24,19 +24,22 @@
       "index.html",
       "main.js",
       "manifest.webmanifest",
-      "sw.js"
+      "sw.js",
+      "vendor/**",
+      "fonts/**"
     ],
     "win": {
       "target": [
         "nsis"
       ],
-      "icon": "SleepHealth_Logo_Color.png"
+      "icon": "icon-512.png"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "artifactName": "SleepHealth-Portal-Setup-${version}.${ext}"
     }
   },
   "devDependencies": {
